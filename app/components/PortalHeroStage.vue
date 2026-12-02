@@ -11,8 +11,9 @@
     aria-label="めされよ！総合入口"
     @pointermove="onPointerMove"
     @pointerleave="onPointerLeave"
+    @wheel="onStageWheel"
   >
-    <!-- 1. ゼロ暗転カメラコンテナ（シーン切替とマウス位置に滑らかに追従） -->
+    <!-- 1. ゼロ暗転 60fps スムーズカメラコンテナ（シーン切替とマウス視差を滑らかに補間） -->
     <div class="hub-camera" :style="cameraStyle">
       <!-- 背面：IT / TECH 世界（左：メサニア） -->
       <div class="world-layer world-layer--tech">
@@ -66,7 +67,7 @@
       </div>
     </div>
 
-    <!-- 和紙のふんわり環境ヴェール（動き図鑑・案内シーンで滑らかに濃淡変化） -->
+    <!-- 和紙のふんわり環境ヴェール（案内シーンで柔らかな背景コントラストを作る） -->
     <div class="world-ambient-veil" :style="{ opacity: ambientVeilOpacity }" aria-hidden="true"></div>
 
     <!-- 2. 和モダン角飾り ＆ 柔らかい和紙ヴィネット -->
@@ -77,7 +78,7 @@
       <span class="washi-corner washi-corner--br"></span>
     </div>
 
-    <!-- 3. Canvas 2D: 風圧パーティクル ＋ バトンバースト -->
+    <!-- 3. Canvas 2D: 風圧パーティクル ＋ 境界光の軌跡 ＋ バトンバースト -->
     <canvas ref="canvasRef" class="hub-canvas" aria-hidden="true"></canvas>
 
     <!-- 4. 斜めスラッシュ光筆致ライン ＆ ドラッグ可能バトンハンドル -->
@@ -95,7 +96,7 @@
         :x2="geometry.bottomX"
         y2="100"
         stroke="url(#hub-slash-grad)"
-        :stroke-width="1.5 + slashEnergy * 1.4"
+        :stroke-width="1.7 + slashEnergy * 1.8"
         stroke-linecap="round"
         :style="{ opacity: slashGlowBackOpacity }"
       />
@@ -105,7 +106,7 @@
         :x2="geometry.bottomX"
         y2="100"
         stroke="url(#hub-slash-grad)"
-        :stroke-width="0.55 + slashEnergy * 0.35"
+        :stroke-width="0.6 + slashEnergy * 0.45"
         :style="{ opacity: boundaryGlowOpacity }"
       />
     </svg>
@@ -114,39 +115,70 @@
       type="button"
       role="slider"
       class="hub-baton-handle"
-      :class="{ 'is-dragging': isDragging }"
+      :class="{ 'is-dragging': isDragging, 'is-portal': activeScene === 'portal' }"
       aria-label="ITとROの世界切替スライダー"
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuenow="Math.round(targetRatio * 100)"
-      :style="{ left: `${geometry.midX}%`, opacity: activeScene === 'portal' || isDragging ? 1 : 0.72 }"
+      :style="{ left: `${geometry.midX}%`, opacity: activeScene === 'portal' || isDragging ? 1 : 0.78 }"
       @pointerdown="onHandlePointerDown"
       @keydown="onHandleKeydown"
     >
-      <span aria-hidden="true">⇄</span>
+      <span aria-hidden="true" class="hub-baton-handle__glyph">⇄</span>
+      <span v-if="activeScene === 'portal' && !hasInteracted" class="baton-hint" aria-hidden="true">
+        ドラッグ・スクロールで交代
+      </span>
     </button>
 
-    <!-- 5. 空間中央のシーン別コンテンツ（方向性＆和紙トランジション付き） -->
+    <!-- 5. 空間中央のシーン別コンテンツ（3D奥行き＆方向性アニメーション付き） -->
     <div class="hub-stage-body">
       <Transition :name="sceneTransitionClass">
-        <!-- 玄関 (portal): 中央を塞がず絵を見せる極小フローティング・チップ -->
-        <div v-if="activeScene === 'portal'" key="portal" class="scene-layer">
-          <div class="scene-portal-overlay">
-            <p class="scene-portal-overlay__lead">ふたつの世界、ひとつの玄関</p>
-            <div class="scene-portal-overlay__pills">
-              <button type="button" class="scene-pill scene-pill--tech" @click="selectScene('tech')">
-                メサニア（IT解説）へ
-              </button>
-              <button type="button" class="scene-pill scene-pill--ro" @click="selectScene('ro')">
-                カーディナル（RO）へ
-              </button>
-            </div>
+        <!-- 玄関 (portal): キャラの顔を塞がず下部左右で世界へ誘うインタラクティブ入口カード -->
+        <div v-if="activeScene === 'portal'" key="portal" class="scene-layer scene-layer--portal">
+          <div class="scene-portal-stage">
+            <button
+              type="button"
+              data-world-card="tech"
+              class="world-entry world-entry--tech"
+              @click="selectScene('tech')"
+              @pointerenter="setHoverNudge(-0.09)"
+              @pointerleave="setHoverNudge(0)"
+            >
+              <img src="/character-icons/mesa_happy.png" alt="" class="world-entry__avatar" width="48" height="48" />
+              <div class="world-entry__body">
+                <span class="world-entry__badge world-entry__badge--tech">IT / TECH</span>
+                <strong class="world-entry__title">IT解説を読む</strong>
+                <small class="world-entry__desc">カタカナ語・仕組み・CSS図鑑</small>
+              </div>
+              <ArrowRight :size="18" class="world-entry__arrow" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              data-world-card="ro"
+              class="world-entry world-entry--ro"
+              @click="selectScene('ro')"
+              @pointerenter="setHoverNudge(0.09)"
+              @pointerleave="setHoverNudge(0)"
+            >
+              <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="" class="world-entry__avatar world-entry__avatar--sticker" width="52" height="52" />
+              <div class="world-entry__body">
+                <span class="world-entry__badge world-entry__badge--ro">RAGNAROK</span>
+                <strong class="world-entry__title">らぐなろくへ</strong>
+                <small class="world-entry__desc">エンチャント支援・MAP・攻略ログ</small>
+              </div>
+              <ArrowRight :size="18" class="world-entry__arrow" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        <!-- IT解説 (tech): 右空間に浮上する和紙すりガラスパネル -->
+        <!-- IT解説 (tech): 右空間に浮上する和紙すりガラスパネル（CSSアニメ図鑑を統合） -->
         <div v-else-if="activeScene === 'tech'" key="tech" class="scene-layer">
-          <article class="scene-hud scene-hud--right">
+          <article
+            class="scene-hud scene-hud--right scene-hud--tech"
+            @pointermove="onCardPointerMove"
+            @pointerleave="onCardPointerLeave"
+          >
             <div class="scene-hud__header">
               <img src="/logo_touka.webp" alt="めされよ！" class="scene-hud__logo" width="180" height="44" />
               <span class="scene-hud__tag scene-hud__tag--tech">IT解説</span>
@@ -160,11 +192,35 @@
               </div>
             </div>
 
-            <div class="scene-chips" aria-label="IT連載">
-              <NuxtLink to="/article/it-term/" class="scene-chip scene-chip--tech">ITことば帖</NuxtLink>
-              <NuxtLink to="/article/name-origin/" class="scene-chip scene-chip--tech">語源ものがたり</NuxtLink>
-              <NuxtLink to="/article/security-incident/" class="scene-chip scene-chip--tech">セキュリティ事件簿</NuxtLink>
-              <NuxtLink to="/motion/" class="scene-chip scene-chip--tech">CSSアニメ図鑑</NuxtLink>
+            <div class="scene-feature-grid" aria-label="ITコンテンツ一覧">
+              <NuxtLink to="/article/it-term/" class="feature-card feature-card--tech">
+                <span class="feature-card__kicker">基礎解説</span>
+                <strong class="feature-card__title">ITことば帖</strong>
+                <small>身近なたとえで理解</small>
+              </NuxtLink>
+
+              <NuxtLink to="/article/name-origin/" class="feature-card feature-card--tech">
+                <span class="feature-card__kicker">豆知識</span>
+                <strong class="feature-card__title">語源ものがたり</strong>
+                <small>名前の由来を辿る</small>
+              </NuxtLink>
+
+              <NuxtLink to="/article/security-incident/" class="feature-card feature-card--tech">
+                <span class="feature-card__kicker">実例学ぶ</span>
+                <strong class="feature-card__title">セキュリティ事件簿</strong>
+                <small>仕組みから防ぐコツ</small>
+              </NuxtLink>
+
+              <NuxtLink to="/motion/" data-motion-preview class="feature-card feature-card--motion">
+                <div class="feature-card__motion-head">
+                  <span class="feature-card__kicker">動く図鑑</span>
+                  <svg viewBox="0 0 64 20" class="feature-card__spark" aria-hidden="true">
+                    <path d="M 4 14 Q 20 3 34 11 T 60 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="feature-card__stroke" />
+                  </svg>
+                </div>
+                <strong class="feature-card__title">CSSアニメ図鑑</strong>
+                <small>動く見本とコード</small>
+              </NuxtLink>
             </div>
 
             <div v-if="latestTechArticles.length > 0" class="scene-list">
@@ -188,84 +244,13 @@
           </article>
         </div>
 
-        <!-- 動き図鑑 (motion): 和紙の色見本帳（扇状に展開・格納する双方向ファン・デッキ） -->
-        <div v-else-if="activeScene === 'motion'" key="motion" class="scene-layer">
-          <div class="scene-motion-wrap">
-            <div
-              data-motion-fan
-              :data-fan-open="String(isFanOpen)"
-              role="button"
-              tabindex="0"
-              :aria-expanded="isFanOpen"
-              aria-label="和紙のモーション見本帳をひらく"
-              class="fan-deck"
-              :class="{ 'is-open': isFanOpen }"
-              @click="toggleFan"
-              @keydown.enter.prevent="toggleFan"
-              @keydown.space.prevent="toggleFan"
-            >
-              <!-- 閉じた表紙（常時マウントし開閉トランジション） -->
-              <div class="fan-cover" :aria-hidden="isFanOpen">
-                <span class="fan-pin" aria-hidden="true"></span>
-                <span class="fan-cover__kicker">和紙の見本帳</span>
-                <strong class="fan-cover__title">CSSアニメ図鑑</strong>
-                <span class="fan-cover__hint">クリックで扇状にひらく ✿</span>
-              </div>
-
-              <!-- 扇状に開く 4 枚のカード（常時マウントし開閉トランジション） -->
-              <div class="fan-spread" :aria-hidden="!isFanOpen" @click.stop>
-                <span class="fan-spread__pin" aria-hidden="true"></span>
-
-                <!-- 葉1: 筆致ライン -->
-                <div class="fan-card fan-card--1">
-                  <span class="fan-card__tag">見本 01</span>
-                  <strong class="fan-card__title">筆致ライン</strong>
-                  <svg viewBox="0 0 120 44" class="fan-card__svg" aria-hidden="true">
-                    <path d="M 8 32 Q 40 6 62 24 T 112 12" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" class="fan-brush-path" />
-                  </svg>
-                  <small>SVGストローク描画</small>
-                </div>
-
-                <!-- 葉2: インク波紋 -->
-                <div class="fan-card fan-card--2">
-                  <span class="fan-card__tag">見本 02</span>
-                  <strong class="fan-card__title">インク波紋</strong>
-                  <div class="fan-ripple-box" aria-hidden="true">
-                    <span class="fan-ripple"></span>
-                    <span class="fan-ripple fan-ripple--delay"></span>
-                    <span class="fan-ripple-core"></span>
-                  </div>
-                  <small>波紋リップル展開</small>
-                </div>
-
-                <!-- 葉3: 弾む文字 -->
-                <div class="fan-card fan-card--3">
-                  <span class="fan-card__tag">見本 03</span>
-                  <strong class="fan-card__title">弾む文字</strong>
-                  <div class="fan-bounce-word" aria-hidden="true">
-                    <span style="--bi:0">め</span><span style="--bi:1">さ</span><span style="--bi:2">れ</span><span style="--bi:3">よ</span>
-                  </div>
-                  <small>弾性ディレイ波</small>
-                </div>
-
-                <!-- 葉4: 図鑑ページへ -->
-                <NuxtLink to="/motion/" class="fan-card fan-card--4 fan-card--cta" :tabindex="isFanOpen ? 0 : -1" @click.stop>
-                  <span class="fan-card__tag">CSSアニメ図鑑</span>
-                  <strong class="fan-card__title">図鑑をひらく ↗</strong>
-                  <small>動く見本とコード一覧へ</small>
-                </NuxtLink>
-
-                <button type="button" class="fan-close-btn" :tabindex="isFanOpen ? 0 : -1" @click.stop="closeFan">
-                  見本帳を閉じる
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- らぐなろく (ro): 左空間に浮上する和紙すりガラスパネル -->
         <div v-else-if="activeScene === 'ro'" key="ro" class="scene-layer">
-          <article class="scene-hud scene-hud--left">
+          <article
+            class="scene-hud scene-hud--left scene-hud--ro"
+            @pointermove="onCardPointerMove"
+            @pointerleave="onCardPointerLeave"
+          >
             <div class="scene-hud__header">
               <h2 class="scene-ro-heading">めされよ！<small>- らぐなろく -</small></h2>
               <span class="scene-hud__tag scene-hud__tag--ro">らぐなろく</span>
@@ -279,11 +264,15 @@
               </div>
             </div>
 
-            <div class="scene-chips" aria-label="RO公開ツール">
-              <NuxtLink v-for="tool in publicTools" :key="tool.path" :to="tool.path" class="scene-chip scene-chip--ro">
-                {{ tool.title }}
+            <div class="scene-tool-grid" aria-label="RO公開ツール">
+              <NuxtLink v-for="tool in publicTools" :key="tool.path" :to="tool.path" class="tool-card">
+                <strong class="tool-card__title">{{ tool.title }}</strong>
+                <small v-if="tool.description" class="tool-card__desc">{{ tool.description }}</small>
               </NuxtLink>
-              <NuxtLink to="/ro/tool" class="scene-chip scene-chip--ro">ツール一覧</NuxtLink>
+              <NuxtLink to="/ro/tool" class="tool-card tool-card--all">
+                <strong class="tool-card__title">ツール一覧 ↗</strong>
+                <small class="tool-card__desc">公開ツールをすべて見る</small>
+              </NuxtLink>
             </div>
 
             <div v-if="latestRoArticles.length > 0" class="scene-list">
@@ -309,10 +298,14 @@
 
         <!-- 案内 (about): 中央空間に浮上する案内パネル -->
         <div v-else-if="activeScene === 'about'" key="about" class="scene-layer">
-          <article class="scene-hud scene-hud--center">
+          <article
+            class="scene-hud scene-hud--center scene-hud--about"
+            @pointermove="onCardPointerMove"
+            @pointerleave="onCardPointerLeave"
+          >
             <div class="scene-hud__header">
               <h2 class="scene-about-heading">このサイトについて</h2>
-              <span class="scene-hud__tag scene-hud__tag--tech">めされよ！</span>
+              <span class="scene-hud__tag scene-hud__tag--honey">めされよ！</span>
             </div>
 
             <p class="scene-about-desc">
@@ -320,14 +313,20 @@
             </p>
 
             <div class="scene-about-casts">
-              <div class="about-cast-pill">
-                <img src="/character-icons/mesa_happy.png" alt="メサニア" width="40" height="40" />
-                <div><strong>メサニア</strong><small>IT用語・CSS図鑑案内</small></div>
-              </div>
-              <div class="about-cast-pill">
-                <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="カーディナル" width="40" height="40" class="is-sticker" />
-                <div><strong>カーディナル</strong><small>RO考察・自作ツール案内</small></div>
-              </div>
+              <button type="button" class="about-cast-pill about-cast-pill--tech" @click="selectScene('tech')">
+                <img src="/character-icons/mesa_happy.png" alt="メサニア" width="42" height="42" />
+                <div>
+                  <strong>メサニア</strong>
+                  <small>IT用語・CSS図鑑案内 →</small>
+                </div>
+              </button>
+              <button type="button" class="about-cast-pill about-cast-pill--ro" @click="selectScene('ro')">
+                <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="カーディナル" width="42" height="42" class="is-sticker" />
+                <div>
+                  <strong>カーディナル</strong>
+                  <small>RO考察・自作ツール案内 →</small>
+                </div>
+              </button>
             </div>
 
             <div class="scene-chips">
@@ -373,9 +372,9 @@
       </div>
     </div>
 
-    <!-- 画面下中央: 和紙ピル型「栞（しおり）ドック」 -->
+    <!-- 画面下中央: 和紙ピル型「栞（しおり）ドック」＋ 連続スプリット進捗インジケータ -->
     <nav class="bookmark-dock-wrap" aria-label="めされよ！案内タブ">
-      <div class="bookmark-dock" :class="{ 'has-slider': dockIndicator.ready }">
+      <div ref="dockRef" class="bookmark-dock" :class="{ 'has-slider': dockIndicator.ready }">
         <span
           data-dock-slider
           class="bookmark-dock__slider"
@@ -384,7 +383,11 @@
           aria-hidden="true"
         ></span>
         <ul class="bookmark-dock__list">
-          <li v-for="scene in PORTAL_SCENES" :key="scene.id">
+          <li
+            v-for="scene in PORTAL_SCENES"
+            :key="scene.id"
+            :class="{ 'is-separated': scene.id === 'about' }"
+          >
             <button
               :ref="(el) => setTabRef(scene.id, el)"
               type="button"
@@ -401,6 +404,9 @@
             </button>
           </li>
         </ul>
+        <div class="bookmark-dock__track" aria-hidden="true">
+          <span class="bookmark-dock__track-thumb" :style="{ left: `${(currentRatio * 100).toFixed(1)}%` }"></span>
+        </div>
       </div>
     </nav>
   </section>
@@ -412,12 +418,16 @@ import { ArrowRight } from 'lucide-vue-next'
 import { formatToJapaneseDate } from '~/utils/dateFormat'
 import {
   PORTAL_SCENES,
+  WHEEL_COOLDOWN_MS,
   clampSplitRatio,
   computeSlashGeometry,
   getNextBatonScene,
   getPortalScene,
   resolvePortalFocus,
+  resolveSceneFromRatio,
   resolveSceneTransition,
+  resolveSnapRatio,
+  resolveWheelNextScene,
   stepSpring,
   type PortalSceneAccent,
   type PortalSceneId,
@@ -449,14 +459,15 @@ const checkPrefersReducedMotion = (): boolean => {
 
 const prefersReducedMotion = ref<boolean>(checkPrefersReducedMotion())
 const stageRef = ref<HTMLElement | null>(null)
+const dockRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const roVideoRef = ref<HTMLVideoElement | null>(null)
 
 const activeScene = ref<PortalSceneId>('portal')
 const sceneTransition = ref<PortalSceneTransition>('instant')
-const isFanOpen = ref<boolean>(false)
 const batonSpinCount = ref<number>(0)
 const slashEnergy = ref<number>(0)
+const hasInteracted = ref<boolean>(false)
 
 const tabButtonRefs = new Map<PortalSceneId, HTMLElement>()
 const dockIndicator = ref<{ left: number; width: number; ready: boolean }>({
@@ -467,28 +478,33 @@ const dockIndicator = ref<{ left: number; width: number; ready: boolean }>({
 
 const targetRatio = ref<number>(0.5)
 const currentRatio = ref<number>(0.5)
+const hoverNudge = ref<number>(0)
 let velocity = 0
+let lastWheelAt = -WHEEL_COOLDOWN_MS
 const isDragging = ref<boolean>(false)
 
 const pointer = ref({ x: 0.5, y: 0.5, vx: 0, vy: 0, lastX: 0.5, lastY: 0.5 })
+const camState = ref({ scale: 1.02, x: 0, y: 0, blur: 0 })
 
 const activeSceneConfig = computed(() => getPortalScene(activeScene.value))
 const sceneTransitionClass = computed(() => `scene-${sceneTransition.value}`)
 const focus = computed(() => resolvePortalFocus(targetRatio.value))
 const geometry = computed(() => computeSlashGeometry(currentRatio.value, 7))
+
 const boundaryGlowOpacity = computed(() => {
   const r = currentRatio.value
   if (r <= 0.02 || r >= 0.98) return 0
   return Math.min(1, 0.85 + slashEnergy.value * 0.15)
 })
+
 const slashGlowBackOpacity = computed(() => {
   const r = currentRatio.value
   if (r <= 0.02 || r >= 0.98) return 0
-  const speedBoost = Math.min(0.45, Math.abs(velocity) * 6)
-  return Math.min(0.85, 0.14 + slashEnergy.value * 0.55 + speedBoost)
+  const speedBoost = Math.min(0.55, Math.abs(velocity) * 7)
+  return Math.min(0.9, 0.18 + slashEnergy.value * 0.58 + speedBoost)
 })
+
 const ambientVeilOpacity = computed(() => {
-  if (activeScene.value === 'motion') return 0.2
   if (activeScene.value === 'about') return 0.28
   return 0
 })
@@ -511,13 +527,9 @@ const cameraStyle = computed(() => {
       filter: cfg.blurPx > 0 ? `blur(${cfg.blurPx}px)` : 'none',
     }
   }
-  const px = (pointer.value.x - 0.5) * -1.4
-  const py = (pointer.value.y - 0.5) * -1.0
-  const tx = cfg.cameraX + px
-  const ty = cfg.cameraY + py
   return {
-    transform: `scale(${cfg.cameraScale}) translate3d(${tx.toFixed(2)}%, ${ty.toFixed(2)}%, 0)`,
-    filter: cfg.blurPx > 0 ? `blur(${cfg.blurPx}px)` : 'none',
+    transform: `scale(${camState.value.scale.toFixed(4)}) translate3d(${camState.value.x.toFixed(2)}%, ${camState.value.y.toFixed(2)}%, 0)`,
+    filter: camState.value.blur > 0.08 ? `blur(${camState.value.blur.toFixed(2)}px)` : 'none',
   }
 })
 
@@ -531,12 +543,29 @@ function setTabRef(id: PortalSceneId, el: unknown) {
 
 function updateDockIndicator() {
   const btn = tabButtonRefs.get(activeScene.value)
-  if (!btn) return
-  const width = btn.offsetWidth
-  const left = btn.offsetLeft
-  if (width > 0) {
-    dockIndicator.value = { left, width, ready: true }
+  const dockEl = dockRef.value
+  if (!btn || !dockEl) return
+  const btnRect = btn.getBoundingClientRect()
+  const dockRect = dockEl.getBoundingClientRect()
+  if (btnRect.width > 0 && dockRect.width > 0) {
+    dockIndicator.value = {
+      left: btnRect.left - dockRect.left + dockEl.scrollLeft,
+      width: btnRect.width,
+      ready: true,
+    }
+  } else if (btn.offsetWidth > 0) {
+    dockIndicator.value = {
+      left: btn.offsetLeft,
+      width: btn.offsetWidth,
+      ready: true,
+    }
   }
+}
+
+function setHoverNudge(nudge: number) {
+  if (activeScene.value !== 'portal' || isDragging.value || prefersReducedMotion.value) return
+  hoverNudge.value = nudge
+  ensureLoopRunning()
 }
 
 interface Particle {
@@ -578,17 +607,18 @@ const bursts: BurstDot[] = []
 let rafId: number | null = null
 let motionMediaQuery: MediaQueryList | null = null
 
+const paletteByAccent: Record<PortalSceneAccent, readonly [string, string, string]> = {
+  rose: ['#e11d48', '#fb7185', '#ffd451'],
+  honey: ['#f59e0b', '#ffd451', '#fb7185'],
+  ice: ['#0284c7', '#38bdf8', '#ffd451'],
+}
+
 function spawnBatonBurst(xNorm: number, accent: PortalSceneAccent = 'rose') {
   if (prefersReducedMotion.value) return
-  const paletteByAccent: Record<PortalSceneAccent, readonly [string, string, string]> = {
-    rose: ['#e11d48', '#fb7185', '#ffd451'],
-    honey: ['#f59e0b', '#ffd451', '#fb7185'],
-    ice: ['#0284c7', '#38bdf8', '#ffd451'],
-  }
   const palette = paletteByAccent[accent]
-  for (let i = 0; i < 16; i++) {
-    const angle = (Math.PI * 2 * i) / 16
-    const speed = 0.002 + (i % 3) * 0.0012
+  for (let i = 0; i < 18; i++) {
+    const angle = (Math.PI * 2 * i) / 18
+    const speed = 0.0022 + (i % 3) * 0.0014
     bursts.push({
       x: xNorm,
       y: 0.5,
@@ -596,7 +626,27 @@ function spawnBatonBurst(xNorm: number, accent: PortalSceneAccent = 'rose') {
       vy: Math.sin(angle) * speed,
       life: 1,
       color: palette[i % 3] ?? '#ffd451',
-      size: 2.8 + (i % 3) * 1.1,
+      size: 2.8 + (i % 3) * 1.2,
+    })
+  }
+}
+
+function spawnSlashTrail(count = 2) {
+  if (prefersReducedMotion.value || bursts.length > 72) return
+  const geo = geometry.value
+  const colors = ['#fb7185', '#ffd451', '#38bdf8']
+  for (let i = 0; i < count; i++) {
+    const yNorm = 0.08 + Math.random() * 0.84
+    const xNorm = (geo.topX + (geo.bottomX - geo.topX) * yNorm) / 100
+    if (xNorm <= 0.01 || xNorm >= 0.99) continue
+    bursts.push({
+      x: xNorm,
+      y: yNorm,
+      vx: (Math.random() - 0.5) * 0.0032,
+      vy: (Math.random() - 0.5) * 0.0022,
+      life: 0.88,
+      color: colors[Math.floor(Math.random() * colors.length)] ?? '#ffd451',
+      size: 2.2 + Math.random() * 2.2,
     })
   }
 }
@@ -605,6 +655,7 @@ function applyRatio(next: number, emitBurst: boolean, accent: PortalSceneAccent 
   const clamped = clampSplitRatio(next)
   const diff = Math.abs(targetRatio.value - clamped)
   targetRatio.value = clamped
+  hoverNudge.value = 0
   if (prefersReducedMotion.value) {
     currentRatio.value = clamped
     velocity = 0
@@ -617,14 +668,27 @@ function applyRatio(next: number, emitBurst: boolean, accent: PortalSceneAccent 
   }
 }
 
+function syncSceneFromRatio(ratio: number) {
+  const nextScene = resolveSceneFromRatio(ratio)
+  if (nextScene === activeScene.value) return
+  const prev = activeScene.value
+  sceneTransition.value = resolveSceneTransition(prev, nextScene, prefersReducedMotion.value)
+  activeScene.value = nextScene
+  hasInteracted.value = true
+  if (!prefersReducedMotion.value) {
+    slashEnergy.value = 1
+    const cfg = getPortalScene(nextScene)
+    spawnBatonBurst(geometry.value.midX / 100, cfg.accent)
+    ensureLoopRunning()
+  }
+}
+
 function selectScene(id: PortalSceneId) {
   const prev = activeScene.value
   const cfg = getPortalScene(id)
   sceneTransition.value = resolveSceneTransition(prev, cfg.id, prefersReducedMotion.value)
   activeScene.value = cfg.id
-  if (cfg.id !== 'motion') {
-    isFanOpen.value = false
-  }
+  hasInteracted.value = true
   const changed = prev !== cfg.id
   if (changed && !prefersReducedMotion.value) {
     slashEnergy.value = 1
@@ -638,14 +702,6 @@ function swapBaton() {
   }
   const nextScene = getNextBatonScene(focus.value)
   selectScene(nextScene)
-}
-
-function toggleFan() {
-  isFanOpen.value = !isFanOpen.value
-}
-
-function closeFan() {
-  isFanOpen.value = false
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -670,6 +726,12 @@ function onPointerMove(event: PointerEvent) {
     targetRatio.value = draggedRatio
     currentRatio.value = draggedRatio
     velocity = 0
+    hoverNudge.value = 0
+    syncSceneFromRatio(draggedRatio)
+    if (!prefersReducedMotion.value) {
+      slashEnergy.value = Math.max(slashEnergy.value, 0.72)
+      spawnSlashTrail(3)
+    }
   }
 }
 
@@ -677,8 +739,26 @@ function onPointerLeave() {
   pointer.value = { ...pointer.value, x: 0.5, y: 0.5, vx: 0, vy: 0 }
 }
 
+function onCardPointerMove(event: PointerEvent) {
+  if (prefersReducedMotion.value) return
+  if (!(event.currentTarget instanceof HTMLElement)) return
+  const rect = event.currentTarget.getBoundingClientRect()
+  if (rect.width <= 0 || rect.height <= 0) return
+  const x = ((event.clientX - rect.left) / rect.width) * 100
+  const y = ((event.clientY - rect.top) / rect.height) * 100
+  event.currentTarget.style.setProperty('--card-mx', `${x.toFixed(1)}%`)
+  event.currentTarget.style.setProperty('--card-my', `${y.toFixed(1)}%`)
+}
+
+function onCardPointerLeave(event: PointerEvent) {
+  if (!(event.currentTarget instanceof HTMLElement)) return
+  event.currentTarget.style.removeProperty('--card-mx')
+  event.currentTarget.style.removeProperty('--card-my')
+}
+
 function onHandlePointerDown(event: PointerEvent) {
   isDragging.value = true
+  hasInteracted.value = true
   const target = event.currentTarget as HTMLElement | null
   if (target && typeof target.setPointerCapture === 'function') {
     try {
@@ -692,24 +772,57 @@ function onHandlePointerDown(event: PointerEvent) {
 function onGlobalPointerUp() {
   if (!isDragging.value) return
   isDragging.value = false
-  if (currentRatio.value <= 0.22) applyRatio(0, false)
-  else if (currentRatio.value >= 0.78) applyRatio(1, false)
+  const snapped = resolveSnapRatio(currentRatio.value)
+  syncSceneFromRatio(snapped)
+  applyRatio(snapped, false)
 }
 
 function onHandleKeydown(event: KeyboardEvent) {
   if (event.key === 'ArrowLeft') {
     event.preventDefault()
-    applyRatio(targetRatio.value - 0.18, false)
+    const next = clampSplitRatio(targetRatio.value - 0.18)
+    syncSceneFromRatio(next)
+    applyRatio(next, false)
   } else if (event.key === 'ArrowRight') {
     event.preventDefault()
-    applyRatio(targetRatio.value + 0.18, false)
+    const next = clampSplitRatio(targetRatio.value + 0.18)
+    syncSceneFromRatio(next)
+    applyRatio(next, false)
+  }
+}
+
+function canScrollInsideHud(target: EventTarget | null, deltaY: number): boolean {
+  if (!(target instanceof Element)) return false
+  const hud = target.closest('.scene-hud')
+  if (!(hud instanceof HTMLElement)) return false
+  if (hud.scrollHeight <= hud.clientHeight + 2) return false
+  if (deltaY > 0 && hud.scrollTop + hud.clientHeight < hud.scrollHeight - 2) return true
+  if (deltaY < 0 && hud.scrollTop > 2) return true
+  return false
+}
+
+function onStageWheel(event: WheelEvent) {
+  const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+  if (Math.abs(rawDelta) < 12) return
+  if (Math.abs(event.deltaY) >= Math.abs(event.deltaX) && canScrollInsideHud(event.target, event.deltaY)) {
+    return
+  }
+
+  event.preventDefault()
+  const now = Date.now()
+  if (now - lastWheelAt < WHEEL_COOLDOWN_MS) return
+
+  const nextScene = resolveWheelNextScene(activeScene.value, rawDelta)
+  if (nextScene !== activeScene.value) {
+    lastWheelAt = now
+    selectScene(nextScene)
   }
 }
 
 function onGlobalKeydown(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
-  const index = ['1', '2', '3', '4', '5'].indexOf(event.key)
+  const index = ['1', '2', '3', '4'].indexOf(event.key)
   if (index >= 0 && PORTAL_SCENES[index]) {
     selectScene(PORTAL_SCENES[index]!.id)
   }
@@ -790,7 +903,7 @@ function drawCanvasFrame() {
     if (!b) continue
     b.x += b.vx
     b.y += b.vy
-    b.life -= 0.032
+    b.life -= 0.03
     if (b.life <= 0) {
       bursts.splice(i, 1)
       continue
@@ -809,14 +922,35 @@ function tick() {
   if (typeof document !== 'undefined' && document.hidden) return
 
   let keepGoing = !prefersReducedMotion.value
-  if (!isDragging.value && !prefersReducedMotion.value) {
-    const step = stepSpring(currentRatio.value, targetRatio.value, velocity)
-    currentRatio.value = step.value
-    velocity = step.velocity
+  if (!prefersReducedMotion.value) {
+    if (!isDragging.value) {
+      const effectiveTarget = clampSplitRatio(targetRatio.value + hoverNudge.value)
+      const step = stepSpring(currentRatio.value, effectiveTarget, velocity)
+      currentRatio.value = step.value
+      velocity = step.velocity
+      if (Math.abs(velocity) > 0.004) {
+        spawnSlashTrail(2)
+      }
+      keepGoing = !step.settled || bursts.length > 0 || slashEnergy.value > 0 || !prefersReducedMotion.value
+    }
+
     if (slashEnergy.value > 0) {
       slashEnergy.value = slashEnergy.value < 0.01 ? 0 : slashEnergy.value * 0.9
     }
-    keepGoing = !step.settled || bursts.length > 0 || slashEnergy.value > 0 || !prefersReducedMotion.value
+
+    // 60fps カメラ＆視差補間（CSS transition と競合せずに滑らか追従）
+    const cfg = activeSceneConfig.value
+    const px = (pointer.value.x - 0.5) * -1.8
+    const py = (pointer.value.y - 0.5) * -1.3
+    const dragCamX = isDragging.value ? (currentRatio.value - 0.5) * 4.4 : cfg.cameraX
+    const dragScale = isDragging.value ? 1.02 + Math.abs(currentRatio.value - 0.5) * 0.08 : cfg.cameraScale
+    const lerp = 0.14
+    camState.value = {
+      scale: camState.value.scale + (dragScale - camState.value.scale) * lerp,
+      x: camState.value.x + ((dragCamX + px) - camState.value.x) * lerp,
+      y: camState.value.y + ((cfg.cameraY + py) - camState.value.y) * lerp,
+      blur: camState.value.blur + (cfg.blurPx - camState.value.blur) * lerp,
+    }
   }
 
   drawCanvasFrame()
@@ -835,6 +969,7 @@ function handleReducedMotionChange(event: MediaQueryListEvent) {
   prefersReducedMotion.value = event.matches
   if (event.matches) {
     currentRatio.value = targetRatio.value
+    hoverNudge.value = 0
     velocity = 0
     slashEnergy.value = 0
     sceneTransition.value = 'instant'
@@ -883,12 +1018,12 @@ onMounted(() => {
   const nuxtApp = typeof useNuxtApp === 'function' ? (useNuxtApp() as { $gsap?: any }) : null
   if (!prefersReducedMotion.value && nuxtApp?.$gsap && stageRef.value) {
     try {
-      const chrome = stageRef.value.querySelectorAll('.corner, .bookmark-dock-wrap')
+      const chrome = stageRef.value.querySelectorAll('.corner, .bookmark-dock-wrap, .world-entry')
       if (chrome.length > 0 && typeof nuxtApp.$gsap.fromTo === 'function') {
         nuxtApp.$gsap.fromTo(
           chrome,
-          { opacity: 0.25, y: 10 },
-          { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' }
+          { opacity: 0.25, y: 12 },
+          { opacity: 1, y: 0, duration: 0.62, stagger: 0.07, ease: 'power2.out', clearProps: 'transform,opacity' }
         )
       }
     } catch {
@@ -935,8 +1070,7 @@ onBeforeUnmount(() => {
 
 .hub-camera {
   position: absolute;
-  inset: -3%;
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+  inset: -4%;
   will-change: transform, filter;
 }
 
@@ -1009,12 +1143,12 @@ onBeforeUnmount(() => {
   top: -6rem;
   width: clamp(250px, 32vw, 440px);
   height: clamp(250px, 32vw, 440px);
-  color: rgba(56, 189, 248, 0.3);
+  color: rgba(56, 189, 248, 0.32);
   pointer-events: none;
-  animation: haloSpin 38s linear infinite;
+  animation: haloSpin 36s linear infinite;
 
   &__gold {
-    stroke: rgba(255, 212, 81, 0.45);
+    stroke: rgba(255, 212, 81, 0.48);
   }
 }
 
@@ -1032,28 +1166,28 @@ onBeforeUnmount(() => {
   pointer-events: none;
   user-select: none;
   opacity: 0.075;
-  transition: opacity 0.55s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 
   &--tech {
     left: 4%;
-    bottom: 15%;
+    bottom: 18%;
     color: #e11d48;
   }
 
   &--ro {
     right: 4%;
-    bottom: 15%;
+    bottom: 18%;
     color: #0284c7;
   }
 
   &.is-emphasized {
-    opacity: 0.13;
-    transform: translate3d(0, -6px, 0) scale(1.03);
+    opacity: 0.14;
+    transform: translate3d(0, -10px, 0) scale(1.04);
   }
 
   &.is-receded {
-    opacity: 0.03;
-    transform: translate3d(0, 6px, 0) scale(0.97);
+    opacity: 0.025;
+    transform: translate3d(0, 8px, 0) scale(0.96);
   }
 }
 
@@ -1063,7 +1197,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   pointer-events: none;
   background: radial-gradient(circle at 50% 45%, rgba(255, 250, 247, 0.72), rgba(255, 241, 242, 0.48));
-  transition: opacity 0.5s ease;
+  transition: opacity 0.55s ease;
 }
 
 /* 和モダン角飾り & 柔らかい和紙ヴィネット */
@@ -1110,30 +1244,40 @@ onBeforeUnmount(() => {
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 12;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.7rem;
+  height: 2.7rem;
   border-radius: 9999px;
   border: 2px solid rgba(255, 255, 255, 0.96);
   background: linear-gradient(135deg, #e11d48, #f59e0b 50%, #0284c7);
   color: #fff;
   font-weight: 900;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   display: grid;
   place-items: center;
-  box-shadow: 0 10px 24px rgba(43, 37, 40, 0.22);
+  box-shadow: 0 10px 26px rgba(43, 37, 40, 0.24);
   cursor: ew-resize;
   touch-action: none;
   transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, box-shadow 0.24s ease;
 
+  &.is-portal::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 9999px;
+    border: 2px solid rgba(255, 212, 81, 0.65);
+    animation: batonPulseRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    pointer-events: none;
+  }
+
   &:hover {
-    transform: translate(-50%, -50%) scale(1.1);
+    transform: translate(-50%, -50%) scale(1.12);
   }
 
   &.is-dragging {
-    transform: translate(-50%, -50%) scale(1.18);
+    transform: translate(-50%, -50%) scale(1.22);
     box-shadow:
-      0 0 0 8px rgba(255, 212, 81, 0.28),
-      0 14px 32px rgba(43, 37, 40, 0.28);
+      0 0 0 10px rgba(255, 212, 81, 0.32),
+      0 16px 36px rgba(43, 37, 40, 0.32);
   }
 
   &:focus-visible {
@@ -1142,11 +1286,40 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 中央ステージ＆シーン遷移トランジション */
+.baton-hint {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.24rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(255, 250, 247, 0.94);
+  border: 1px solid rgba(225, 29, 72, 0.22);
+  color: #4a3f45;
+  font-size: 0.68rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(43, 37, 40, 0.12);
+  pointer-events: none;
+  animation: batonHintFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes batonPulseRing {
+  0% { transform: scale(0.92); opacity: 0.85; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes batonHintFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* 中央ステージ＆ 3D シーン遷移トランジション */
 .hub-stage-body {
   position: absolute;
   inset: 0;
   z-index: 9;
+  perspective: 1200px;
   pointer-events: none;
 }
 
@@ -1156,74 +1329,79 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4.75rem clamp(1rem, 4vw, 3.5rem) 5.5rem;
+  padding: 4.75rem clamp(1rem, 4vw, 3.5rem) 5.8rem;
   pointer-events: none;
+
+  &--portal {
+    align-items: flex-end;
+    padding-bottom: 5.5rem;
+  }
 }
 
 .scene-from-right-enter-active,
 .scene-from-left-enter-active {
   transition:
-    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.52s ease;
+    opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.62s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.58s ease;
 }
 
 .scene-from-right-leave-active,
 .scene-from-left-leave-active {
   transition:
-    opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.34s cubic-bezier(0.4, 0, 0.2, 1),
-    filter 0.34s ease;
+    opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.38s ease;
 }
 
 .scene-from-right-enter-from {
   opacity: 0;
-  transform: translate3d(38px, 6px, 0) scale(0.96);
-  filter: blur(6px);
+  transform: translate3d(110px, 16px, 0) scale(0.92) rotateY(-6deg);
+  filter: blur(10px);
 }
 
 .scene-from-right-leave-to {
   opacity: 0;
-  transform: translate3d(-26px, 0, 0) scale(0.97);
-  filter: blur(4px);
+  transform: translate3d(-72px, -8px, 0) scale(0.94) rotateY(4deg);
+  filter: blur(8px);
 }
 
 .scene-from-left-enter-from {
   opacity: 0;
-  transform: translate3d(-38px, 6px, 0) scale(0.96);
-  filter: blur(6px);
+  transform: translate3d(-110px, 16px, 0) scale(0.92) rotateY(6deg);
+  filter: blur(10px);
 }
 
 .scene-from-left-leave-to {
   opacity: 0;
-  transform: translate3d(26px, 0, 0) scale(0.97);
-  filter: blur(4px);
+  transform: translate3d(72px, -8px, 0) scale(0.94) rotateY(-4deg);
+  filter: blur(8px);
 }
 
 .scene-bloom-enter-active {
   transition:
-    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.48s ease;
+    opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.52s ease;
 }
 
 .scene-bloom-leave-active {
   transition:
-    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    filter 0.3s ease;
+    opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.34s ease;
 }
 
 .scene-bloom-enter-from {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.94);
-  filter: blur(6px);
+  transform: translate3d(0, 44px, 0) scale(0.91);
+  filter: blur(10px);
 }
 
 .scene-bloom-leave-to {
   opacity: 0;
-  transform: translate3d(0, -14px, 0) scale(0.96);
-  filter: blur(4px);
+  transform: translate3d(0, -28px, 0) scale(0.95);
+  filter: blur(7px);
 }
 
 .scene-instant-enter-active,
@@ -1234,94 +1412,199 @@ onBeforeUnmount(() => {
 @keyframes hudChildReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 24px, 0) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-.scene-portal-overlay {
-  margin-top: auto;
-  margin-bottom: 0.75rem;
-  text-align: center;
+@keyframes avatarPop {
+  from {
+    opacity: 0;
+    transform: scale(0.65) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* 玄関（portal）下部左右のインタラクティブ入口カード */
+.scene-portal-stage {
   pointer-events: auto;
-}
-
-.scene-portal-overlay__lead {
-  display: inline-block;
-  margin: 0 0 0.6rem;
-  padding: 0.3rem 0.95rem;
-  border-radius: 9999px;
-  background: rgba(255, 250, 247, 0.9);
-  border: 1px solid rgba(225, 29, 72, 0.16);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: 0 8px 20px rgba(43, 37, 40, 0.08);
-  animation: hudChildReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.scene-portal-overlay__pills {
+  width: min(100%, 66rem);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  animation: hudChildReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
 }
 
-.scene-pill {
-  border: 0;
-  border-radius: 9999px;
-  padding: 0.55rem 1.15rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #fff;
+.world-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 19.5rem;
+  padding: 0.65rem 0.95rem 0.65rem 0.7rem;
+  border-radius: 1.25rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 252, 249, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px rgba(43, 37, 40, 0.14);
+  text-align: left;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(43, 37, 40, 0.16);
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: #2b2528;
+  transition:
+    transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.32s ease,
+    border-color 0.25s ease;
 
   &:hover {
-    transform: translateY(-2px) scale(1.03);
+    transform: translateY(-6px) scale(1.02);
+
+    .world-entry__arrow {
+      transform: translateX(4px);
+    }
   }
 
   &:active {
-    transform: translateY(0) scale(0.97);
+    transform: translateY(-2px) scale(0.99);
   }
 
   &--tech {
-    background: linear-gradient(135deg, #e11d48, #fb7185);
+    animation: hudChildReveal 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+    &:hover {
+      border-color: rgba(225, 29, 72, 0.45);
+      box-shadow: 0 22px 44px rgba(225, 29, 72, 0.2);
+    }
   }
 
   &--ro {
-    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    animation: hudChildReveal 0.56s cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+
+    &:hover {
+      border-color: rgba(2, 132, 199, 0.45);
+      box-shadow: 0 22px 44px rgba(2, 132, 199, 0.2);
+    }
+  }
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid rgba(225, 29, 72, 0.25);
+    background: #fff;
+
+    &--sticker {
+      width: 52px;
+      height: 52px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      object-fit: contain;
+      filter:
+        drop-shadow(1.5px 0 0 rgba(255, 255, 252, 0.98))
+        drop-shadow(-1.5px 0 0 rgba(255, 255, 252, 0.98))
+        drop-shadow(0 1.5px 0 rgba(255, 255, 252, 0.98))
+        drop-shadow(0 -1.5px 0 rgba(255, 255, 252, 0.98));
+    }
+  }
+
+  &__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  &__badge {
+    align-self: flex-start;
+    font-size: 0.62rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 0.08rem 0.45rem;
+    border-radius: 9999px;
+
+    &--tech { background: #fff1f2; color: #be123c; }
+    &--ro { background: #e0f2fe; color: #0369a1; }
+  }
+
+  &__title {
+    font-size: 0.94rem;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+
+  &__desc {
+    font-size: 0.69rem;
+    color: #5c4f55;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__arrow {
+    flex-shrink: 0;
+    color: #5c4f55;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 
-/* 和紙すりガラスパネル */
+/* 和紙すりガラスパネル（マウス追従ラジアル光彩付き） */
 .scene-hud {
-  pointer-events: auto;
-  width: min(100%, 30rem);
-  max-height: calc(100dvh - 10.5rem);
+  position: relative;
+  overflow-x: hidden;
   overflow-y: auto;
+  pointer-events: auto;
+  width: min(100%, 31.5rem);
+  max-height: calc(100dvh - 10.5rem);
   padding: 1.35rem 1.45rem;
-  border-radius: 1.5rem;
-  background: rgba(255, 252, 249, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 22px 48px rgba(43, 37, 40, 0.15);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border-radius: 1.55rem;
+  background: rgba(255, 252, 249, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 26px 56px rgba(43, 37, 40, 0.17);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  --card-mx: 50%;
+  --card-my: 30%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(360px circle at var(--card-mx) var(--card-my), rgba(225, 29, 72, 0.09), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  &--ro::before {
+    background: radial-gradient(360px circle at var(--card-mx) var(--card-my), rgba(56, 189, 248, 0.14), transparent 70%);
+  }
+
+  &--about::before {
+    background: radial-gradient(360px circle at var(--card-mx) var(--card-my), rgba(245, 158, 11, 0.11), transparent 70%);
+  }
 
   & > * {
-    animation: hudChildReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    position: relative;
+    z-index: 1;
+    animation: hudChildReveal 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   & > *:nth-child(1) { animation-delay: 40ms; }
-  & > *:nth-child(2) { animation-delay: 80ms; }
-  & > *:nth-child(3) { animation-delay: 120ms; }
-  & > *:nth-child(4) { animation-delay: 160ms; }
-  & > *:nth-child(5) { animation-delay: 200ms; }
+  & > *:nth-child(2) { animation-delay: 105ms; }
+  & > *:nth-child(3) { animation-delay: 170ms; }
+  & > *:nth-child(4) { animation-delay: 235ms; }
+  & > *:nth-child(5) { animation-delay: 300ms; }
 
   &--right { margin-left: auto; }
   &--left { margin-right: auto; }
@@ -1364,7 +1647,7 @@ onBeforeUnmount(() => {
 }
 
 .scene-hud__tag {
-  padding: 0.22rem 0.7rem;
+  padding: 0.22rem 0.72rem;
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 800;
@@ -1379,6 +1662,12 @@ onBeforeUnmount(() => {
     background: #e0f2fe;
     color: #0369a1;
     border: 1px solid rgba(2, 132, 199, 0.24);
+  }
+
+  &--honey {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid rgba(217, 119, 6, 0.26);
   }
 }
 
@@ -1397,6 +1686,7 @@ onBeforeUnmount(() => {
   border: 2px solid rgba(225, 29, 72, 0.28);
   background: #fff;
   flex-shrink: 0;
+  animation: avatarPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
 
   &--sticker {
     width: 56px;
@@ -1449,6 +1739,138 @@ onBeforeUnmount(() => {
   }
 }
 
+/* IT解説内 2x2 インタラクティブ・フィーチャーグリッド（CSSアニメ図鑑統合） */
+.scene-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(225, 29, 72, 0.18);
+  text-decoration: none;
+  color: #2b2528;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.22s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(225, 29, 72, 0.45);
+    box-shadow: 0 10px 22px rgba(225, 29, 72, 0.14);
+  }
+
+  &__kicker {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #be123c;
+  }
+
+  &__title {
+    font-size: 0.82rem;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+
+  small {
+    font-size: 0.66rem;
+    color: #6b5b63;
+    font-weight: 600;
+  }
+
+  &--motion {
+    background: linear-gradient(145deg, #fffaf0 0%, #fff1f2 100%);
+    border-color: rgba(217, 119, 6, 0.34);
+
+    .feature-card__kicker {
+      color: #b45309;
+    }
+
+    &:hover {
+      border-color: #d97706;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.22);
+    }
+  }
+
+  &__motion-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  &__spark {
+    width: 44px;
+    height: 14px;
+    color: #e11d48;
+  }
+
+  &__stroke {
+    stroke-dasharray: 80;
+    animation: previewStroke 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes previewStroke {
+  from { stroke-dashoffset: 80; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* RO 公開ツールカードグリッド */
+.scene-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  text-decoration: none;
+  color: #0f172a;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.22s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: #0284c7;
+    box-shadow: 0 10px 22px rgba(2, 132, 199, 0.16);
+  }
+
+  &__title {
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #075985;
+  }
+
+  &__desc {
+    font-size: 0.66rem;
+    color: #475569;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &--all {
+    background: linear-gradient(145deg, #f0f9ff 0%, #e0f2fe 100%);
+  }
+}
+
 .scene-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1459,15 +1881,15 @@ onBeforeUnmount(() => {
 .scene-chip {
   display: inline-flex;
   align-items: center;
-  padding: 0.3rem 0.7rem;
+  padding: 0.3rem 0.72rem;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
 
   &:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
 
   &--tech {
@@ -1496,7 +1918,7 @@ onBeforeUnmount(() => {
 .scene-list {
   padding: 0.65rem 0.8rem;
   border-radius: 0.9rem;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.74);
   border: 1px solid rgba(43, 37, 40, 0.08);
   margin-bottom: 0.95rem;
 
@@ -1524,9 +1946,11 @@ onBeforeUnmount(() => {
     font-weight: 600;
     color: #2b2528;
     text-decoration: none;
+    transition: transform 0.2s ease, color 0.2s ease;
 
     &:hover {
       color: #e11d48;
+      transform: translateX(4px);
       text-decoration: underline;
     }
   }
@@ -1549,338 +1973,39 @@ onBeforeUnmount(() => {
 }
 
 .scene-cta {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.68rem 1.3rem;
+  padding: 0.7rem 1.38rem;
   border-radius: 9999px;
   color: #fff;
   font-size: 0.86rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 10px 22px rgba(43, 37, 40, 0.16);
-  transition: transform 0.22s ease;
+  box-shadow: 0 12px 26px rgba(43, 37, 40, 0.18);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+    transform: translateX(-110%);
+    transition: transform 0.65s ease;
+  }
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px) scale(1.02);
+
+    &::after {
+      transform: translateX(110%);
+    }
   }
 
   &--tech { background: linear-gradient(135deg, #e11d48, #fb7185); }
   &--ro { background: linear-gradient(135deg, #0284c7, #38bdf8); }
-}
-
-/* 動き図鑑: 和紙の色見本帳（扇状に展開・格納する双方向ファン・デッキ） */
-.scene-motion-wrap {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fan-deck {
-  position: relative;
-  width: min(92vw, 560px);
-  height: 300px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  outline: none;
-
-  &.is-open {
-    cursor: default;
-  }
-}
-
-.fan-cover {
-  position: relative;
-  grid-area: 1 / 1;
-  z-index: 2;
-  width: 210px;
-  height: 256px;
-  border-radius: 18px;
-  border: 2px solid rgba(225, 29, 72, 0.3);
-  background: linear-gradient(160deg, #fffaf7 0%, #fff1f2 100%);
-  box-shadow:
-    0 20px 42px rgba(43, 37, 40, 0.18),
-    6px 6px 0 rgba(255, 212, 81, 0.55);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 1.5rem;
-  text-align: center;
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-  pointer-events: auto;
-  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-
-  &:hover {
-    transform: translateY(-5px) rotate(-1.5deg);
-  }
-
-  .fan-deck.is-open & {
-    opacity: 0;
-    transform: scale(0.84) translateY(14px) rotate(-5deg);
-    pointer-events: none;
-  }
-
-  &__kicker {
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: #be123c;
-    padding: 0.18rem 0.65rem;
-    border-radius: 9999px;
-    background: #fff;
-    border: 1px solid rgba(225, 29, 72, 0.2);
-  }
-
-  &__title {
-    font-size: 1.25rem;
-    font-weight: 900;
-    color: #2b2528;
-  }
-
-  &__hint {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #5c4f55;
-  }
-}
-
-.fan-pin,
-.fan-spread__pin {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #fff5c0, #d97706);
-  border: 1.5px solid #fff;
-  box-shadow: 0 2px 6px rgba(43, 37, 40, 0.28);
-}
-
-.fan-spread {
-  position: relative;
-  grid-area: 1 / 1;
-  z-index: 3;
-  width: 100%;
-  height: 300px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  pointer-events: none;
-
-  .fan-deck.is-open & {
-    pointer-events: auto;
-  }
-
-  &__pin {
-    opacity: 0;
-    transform: translateX(-50%) scale(0.6);
-    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-
-    .fan-deck.is-open & {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-  }
-}
-
-.fan-card {
-  position: absolute;
-  bottom: 44px;
-  left: 50%;
-  width: 146px;
-  height: 204px;
-  margin-left: -73px;
-  transform-origin: center 112%;
-  border-radius: 16px;
-  border: 1.5px solid rgba(43, 37, 40, 0.16);
-  background: rgba(255, 250, 247, 0.96);
-  box-shadow: 0 14px 30px rgba(43, 37, 40, 0.14);
-  padding: 0.8rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  text-align: center;
-  --fan-angle: 0deg;
-  --fan-y: 0px;
-  --fan-delay: 0ms;
-  opacity: 0;
-  transform: rotate(0deg) translateY(18px) scale(0.82);
-  pointer-events: none;
-  transition:
-    transform 0.42s cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 0.26s ease,
-    box-shadow 0.25s ease;
-
-  .fan-deck.is-open & {
-    opacity: 1;
-    transform: rotate(var(--fan-angle)) translateY(var(--fan-y)) scale(1);
-    pointer-events: auto;
-    transition:
-      transform 0.54s cubic-bezier(0.34, 1.48, 0.64, 1) var(--fan-delay),
-      opacity 0.32s ease var(--fan-delay),
-      box-shadow 0.25s ease;
-
-    &:hover {
-      transform: rotate(var(--fan-angle)) translateY(calc(var(--fan-y) - 10px)) scale(1.04);
-      z-index: 4;
-    }
-  }
-
-  &__tag {
-    font-size: 0.66rem;
-    font-weight: 800;
-    color: #be123c;
-    background: #fff1f2;
-    padding: 0.14rem 0.5rem;
-    border-radius: 9999px;
-  }
-
-  &__title {
-    font-size: 0.88rem;
-    font-weight: 900;
-    color: #2b2528;
-  }
-
-  small {
-    font-size: 0.68rem;
-    color: #5c4f55;
-    font-weight: 600;
-  }
-
-  &--1 { --fan-angle: -21deg; --fan-y: -6px; --fan-delay: 0ms; }
-  &--2 { --fan-angle: -7deg; --fan-y: -10px; --fan-delay: 45ms; }
-  &--3 { --fan-angle: 7deg; --fan-y: -10px; --fan-delay: 90ms; }
-  &--4 { --fan-angle: 21deg; --fan-y: -6px; --fan-delay: 135ms; }
-
-  &--cta {
-    text-decoration: none;
-    background: linear-gradient(155deg, #e11d48, #fb7185);
-    border-color: transparent;
-
-    .fan-card__tag {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
-
-    .fan-card__title,
-    small {
-      color: #fff;
-    }
-
-    &:hover {
-      box-shadow: 0 20px 38px rgba(225, 29, 72, 0.3);
-    }
-  }
-}
-
-.fan-card__svg {
-  width: 100%;
-  height: 44px;
-}
-
-.fan-brush-path {
-  stroke-dasharray: 160;
-  animation: fanStroke 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes fanStroke {
-  from { stroke-dashoffset: 160; }
-  to { stroke-dashoffset: 0; }
-}
-
-.fan-ripple-box {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-}
-
-.fan-ripple-core {
-  width: 10px;
-  height: 10px;
-  border-radius: 9999px;
-  background: #e11d48;
-}
-
-.fan-ripple {
-  position: absolute;
-  inset: 4px;
-  border-radius: 9999px;
-  border: 2px solid #fb7185;
-  animation: fanRipple 1.8s ease-out infinite;
-
-  &--delay {
-    animation-delay: 0.9s;
-  }
-}
-
-@keyframes fanRipple {
-  0% { transform: scale(0.35); opacity: 0.9; }
-  100% { transform: scale(1.25); opacity: 0; }
-}
-
-.fan-bounce-word {
-  display: flex;
-  gap: 0.12rem;
-  font-size: 1.05rem;
-  font-weight: 900;
-  color: #be123c;
-
-  span {
-    display: inline-block;
-    animation: fanBounceChar 1.4s ease-in-out infinite;
-    animation-delay: calc(var(--bi) * 140ms);
-  }
-}
-
-@keyframes fanBounceChar {
-  0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-7px); }
-}
-
-.fan-close-btn {
-  position: relative;
-  z-index: 5;
-  border: 1px solid rgba(43, 37, 40, 0.2);
-  border-radius: 9999px;
-  padding: 0.35rem 0.95rem;
-  background: rgba(255, 255, 255, 0.92);
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: #2b2528;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(10px) scale(0.94);
-  pointer-events: none;
-  transition:
-    opacity 0.24s ease,
-    transform 0.32s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-
-  .fan-deck.is-open & {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-    transition:
-      opacity 0.32s ease 0.16s,
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
-      border-color 0.2s ease,
-      color 0.2s ease;
-  }
-
-  &:hover {
-    border-color: #e11d48;
-    color: #e11d48;
-  }
 }
 
 /* 案内 */
@@ -1902,14 +2027,32 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.9rem;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(43, 37, 40, 0.1);
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(43, 37, 40, 0.12);
+  text-align: left;
+  color: #2b2528;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, box-shadow 0.24s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &--tech:hover {
+    border-color: rgba(225, 29, 72, 0.45);
+    box-shadow: 0 10px 20px rgba(225, 29, 72, 0.12);
+  }
+
+  &--ro:hover {
+    border-color: rgba(2, 132, 199, 0.45);
+    box-shadow: 0 10px 20px rgba(2, 132, 199, 0.12);
+  }
 
   img {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 9999px;
     object-fit: cover;
     flex-shrink: 0;
@@ -1920,7 +2063,7 @@ onBeforeUnmount(() => {
     }
   }
 
-  strong { display: block; font-size: 0.78rem; }
+  strong { display: block; font-size: 0.8rem; }
   small { display: block; font-size: 0.68rem; color: #5c4f55; }
 }
 
@@ -1951,6 +2094,11 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(12px);
   box-shadow: 0 8px 20px rgba(43, 37, 40, 0.08);
   cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .portal-logo-heading {
@@ -1968,17 +2116,22 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.22rem 0.45rem;
+  padding: 0.22rem 0.48rem;
   border-radius: 9999px;
   border: 1px solid rgba(43, 37, 40, 0.14);
   background: rgba(255, 250, 247, 0.9);
   backdrop-filter: blur(12px);
   box-shadow: 0 8px 20px rgba(43, 37, 40, 0.12);
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
 
   &:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(43, 37, 40, 0.16);
+  }
+
+  &:active {
+    transform: scale(0.96);
   }
 
   &__face {
@@ -1986,8 +2139,8 @@ onBeforeUnmount(() => {
     height: 26px;
     border-radius: 9999px;
     object-fit: cover;
-    opacity: 0.55;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    opacity: 0.52;
+    transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
 
     &--ro {
       object-fit: contain;
@@ -1996,7 +2149,7 @@ onBeforeUnmount(() => {
 
     &.is-lead {
       opacity: 1;
-      transform: scale(1.1);
+      transform: scale(1.14);
     }
   }
 
@@ -2012,7 +2165,7 @@ onBeforeUnmount(() => {
 
   &__glyph {
     display: inline-block;
-    transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.54s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 
@@ -2030,10 +2183,22 @@ onBeforeUnmount(() => {
   font-weight: 800;
   color: #be123c;
   text-decoration: none;
+  transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    background: #e11d48;
+    color: #fff;
+  }
 
   &--ro {
     border-color: rgba(2, 132, 199, 0.24);
     color: #0369a1;
+
+    &:hover {
+      background: #0284c7;
+      color: #fff;
+    }
   }
 }
 
@@ -2049,13 +2214,13 @@ onBeforeUnmount(() => {
 
 .bookmark-dock {
   position: relative;
-  padding: 0.38rem 0.5rem;
+  padding: 0.4rem 0.55rem 0.52rem;
   border-radius: 9999px;
-  background: rgba(255, 250, 247, 0.9);
+  background: rgba(255, 250, 247, 0.92);
   border: 1.5px solid rgba(225, 29, 72, 0.16);
-  box-shadow: 0 14px 32px rgba(43, 37, 40, 0.14);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 36px rgba(43, 37, 40, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   overflow-x: auto;
 
   &__list {
@@ -2066,21 +2231,36 @@ onBeforeUnmount(() => {
     padding: 0;
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.22rem;
+
+    li.is-separated {
+      position: relative;
+      margin-left: 0.55rem;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: -0.36rem;
+        top: 22%;
+        bottom: 22%;
+        width: 1px;
+        background: rgba(43, 37, 40, 0.16);
+      }
+    }
   }
 
   &__slider {
     position: absolute;
-    top: 0.38rem;
-    bottom: 0.38rem;
+    top: 0.4rem;
+    bottom: 0.52rem;
     left: 0;
     border-radius: 9999px;
     z-index: 0;
     pointer-events: none;
     background: #fff1f2;
     transition:
-      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.48s cubic-bezier(0.16, 1, 0.3, 1),
       background-color 0.32s ease,
       opacity 0.2s ease;
 
@@ -2092,6 +2272,28 @@ onBeforeUnmount(() => {
       background: #e0f2fe;
     }
   }
+
+  &__track {
+    position: absolute;
+    left: 1.4rem;
+    right: 1.4rem;
+    bottom: 0.22rem;
+    height: 2.5px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgba(225, 29, 72, 0.22), rgba(255, 212, 81, 0.28), rgba(2, 132, 199, 0.22));
+    pointer-events: none;
+  }
+
+  &__track-thumb {
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 4px;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, #e11d48, #f59e0b, #0284c7);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+  }
 }
 
 .bookmark-tab {
@@ -2100,7 +2302,7 @@ onBeforeUnmount(() => {
   border: 0;
   background: transparent;
   border-radius: 9999px;
-  padding: 0.42rem 0.82rem 0.48rem;
+  padding: 0.4rem 0.85rem 0.46rem;
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
@@ -2109,7 +2311,7 @@ onBeforeUnmount(() => {
   color: #5c4f55;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.24s ease, background-color 0.24s ease, transform 0.16s ease;
+  transition: color 0.24s ease, background-color 0.24s ease, transform 0.18s ease;
 
   &__dot {
     width: 6px;
@@ -2172,7 +2374,7 @@ onBeforeUnmount(() => {
 
     path {
       stroke-dasharray: 64;
-      animation: bookmarkBrushDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: bookmarkBrushDraw 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
   }
 }
@@ -2188,42 +2390,44 @@ onBeforeUnmount(() => {
   }
 
   .hub-baton-handle {
-    top: 4.4rem;
+    top: 4.5rem;
   }
 
-  .fan-card {
-    width: 112px;
-    height: 172px;
-    margin-left: -56px;
-    padding: 0.6rem 0.45rem;
+  .scene-portal-stage {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
   }
 
+  .world-entry {
+    max-width: none;
+  }
+
+  .scene-feature-grid,
+  .scene-tool-grid,
   .scene-about-casts {
     grid-template-columns: 1fr;
   }
 
   .bookmark-tab {
-    padding: 0.38rem 0.62rem 0.44rem;
+    padding: 0.36rem 0.64rem 0.42rem;
     font-size: 0.72rem;
   }
 }
 
 [data-reduced-motion='true'] {
   .world-halo-ring,
-  .fan-brush-path,
-  .fan-ripple,
-  .fan-bounce-word span,
+  .feature-card__stroke,
+  .hub-baton-handle.is-portal::after,
+  .baton-hint,
+  .world-entry--tech,
+  .world-entry--ro,
   .scene-hud > *,
-  .scene-portal-overlay__lead,
-  .scene-portal-overlay__pills,
+  .scene-dialogue__avatar,
   .bookmark-tab__brush path {
     animation: none;
   }
 
-  .hub-camera,
-  .fan-cover,
-  .fan-card,
-  .fan-close-btn,
   .bookmark-dock__slider,
   .baton-pill__glyph,
   .world-watermark,
@@ -2234,20 +2438,17 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .world-halo-ring,
-  .fan-brush-path,
-  .fan-ripple,
-  .fan-bounce-word span,
+  .feature-card__stroke,
+  .hub-baton-handle.is-portal::after,
+  .baton-hint,
+  .world-entry--tech,
+  .world-entry--ro,
   .scene-hud > *,
-  .scene-portal-overlay__lead,
-  .scene-portal-overlay__pills,
+  .scene-dialogue__avatar,
   .bookmark-tab__brush path {
     animation: none;
   }
 
-  .hub-camera,
-  .fan-cover,
-  .fan-card,
-  .fan-close-btn,
   .bookmark-dock__slider,
   .baton-pill__glyph,
   .world-watermark,

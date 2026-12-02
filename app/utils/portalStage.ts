@@ -1,7 +1,9 @@
 export type PortalFocus = 'tech' | 'split' | 'ro'
-export type PortalSceneId = 'portal' | 'tech' | 'motion' | 'ro' | 'about'
+export type PortalSceneId = 'tech' | 'portal' | 'ro' | 'about'
 export type PortalSceneAccent = 'rose' | 'honey' | 'ice'
 export type PortalSceneTransition = 'from-right' | 'from-left' | 'bloom' | 'instant'
+
+export const WHEEL_COOLDOWN_MS = 380
 
 export interface PortalSceneConfig {
   id: PortalSceneId
@@ -28,11 +30,10 @@ export interface SpringStepResult {
 }
 
 export const PORTAL_SCENES: readonly PortalSceneConfig[] = [
+  { id: 'tech', label: 'IT解説', accent: 'rose', ratio: 0, cameraScale: 1.07, cameraX: -2.6, cameraY: -0.6, blurPx: 1.5 },
   { id: 'portal', label: '玄関', accent: 'rose', ratio: 0.5, cameraScale: 1.02, cameraX: 0, cameraY: 0, blurPx: 0 },
-  { id: 'tech', label: 'IT解説', accent: 'rose', ratio: 0, cameraScale: 1.08, cameraX: -2.5, cameraY: -0.8, blurPx: 2 },
-  { id: 'motion', label: '動き図鑑', accent: 'honey', ratio: 0.28, cameraScale: 1.05, cameraX: 0, cameraY: -0.8, blurPx: 5 },
-  { id: 'ro', label: 'らぐなろく', accent: 'ice', ratio: 1, cameraScale: 1.08, cameraX: 2.5, cameraY: -0.8, blurPx: 2 },
-  { id: 'about', label: '案内', accent: 'rose', ratio: 0.5, cameraScale: 1.04, cameraX: 0, cameraY: 0.6, blurPx: 7 },
+  { id: 'ro', label: 'らぐなろく', accent: 'ice', ratio: 1, cameraScale: 1.07, cameraX: 2.6, cameraY: -0.6, blurPx: 1.5 },
+  { id: 'about', label: '案内', accent: 'honey', ratio: 0.5, cameraScale: 1.04, cameraX: 0, cameraY: 0.6, blurPx: 6 },
 ]
 
 const clampPercent = (value: number): number => Math.min(100, Math.max(0, value))
@@ -75,10 +76,45 @@ export function resolvePortalFocus(ratio: number): PortalFocus {
 }
 
 /**
+ * スプリット比率に応じた表示シーンID（tech / portal / ro）を返す。
+ */
+export function resolveSceneFromRatio(ratio: number): PortalSceneId {
+  const focus = resolvePortalFocus(ratio)
+  if (focus === 'tech') return 'tech'
+  if (focus === 'ro') return 'ro'
+  return 'portal'
+}
+
+/**
+ * ドラッグ終了時に最寄りの静止比率（0 / 0.5 / 1）へスナップする。
+ */
+export function resolveSnapRatio(ratio: number): number {
+  const focus = resolvePortalFocus(ratio)
+  if (focus === 'tech') return 0
+  if (focus === 'ro') return 1
+  return 0.5
+}
+
+/**
+ * ホイール・トラックパッド操作の符号に応じて次の世界シーン（tech ⇄ portal ⇄ ro）を返す。
+ */
+export function resolveWheelNextScene(currentScene: PortalSceneId, delta: number): PortalSceneId {
+  if (!Number.isFinite(delta) || delta === 0) return currentScene
+  if (delta > 0) {
+    if (currentScene === 'tech') return 'portal'
+    if (currentScene === 'portal' || currentScene === 'about') return 'ro'
+    return 'ro'
+  }
+  if (currentScene === 'ro') return 'portal'
+  if (currentScene === 'portal' || currentScene === 'about') return 'tech'
+  return 'tech'
+}
+
+/**
  * シーンIDに対応するカメラ・バトン設定を返す。
  */
 export function getPortalScene(id: PortalSceneId): PortalSceneConfig {
-  return PORTAL_SCENES.find(scene => scene.id === id) ?? PORTAL_SCENES[0]!
+  return PORTAL_SCENES.find(scene => scene.id === id) ?? PORTAL_SCENES.find(scene => scene.id === 'portal') ?? PORTAL_SCENES[0]!
 }
 
 /**
