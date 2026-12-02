@@ -1,12 +1,11 @@
 export type PortalFocus = 'tech' | 'split' | 'ro'
 export type PortalSceneId = 'portal' | 'tech' | 'motion' | 'ro' | 'about'
-export type PortalMood = 'day' | 'dusk'
+export type PortalSceneAccent = 'rose' | 'honey' | 'ice'
 
 export interface PortalSceneConfig {
   id: PortalSceneId
-  index: string
   label: string
-  castLabel: string
+  accent: PortalSceneAccent
   ratio: number
   cameraScale: number
   cameraX: number
@@ -28,11 +27,11 @@ export interface SpringStepResult {
 }
 
 export const PORTAL_SCENES: readonly PortalSceneConfig[] = [
-  { id: 'portal', index: '01', label: 'Portal', castLabel: 'MESANIA ⇄ CARDINAL', ratio: 0.5, cameraScale: 1.02, cameraX: 0, cameraY: 0, blurPx: 0 },
-  { id: 'tech', index: '02', label: 'IT / Tech', castLabel: 'MESANIA', ratio: 0, cameraScale: 1.08, cameraX: -2.5, cameraY: -0.8, blurPx: 2 },
-  { id: 'motion', index: '03', label: 'Motion', castLabel: 'MOTION LAB', ratio: 0.28, cameraScale: 1.06, cameraX: 0, cameraY: -1, blurPx: 6 },
-  { id: 'ro', index: '04', label: 'Ragnarok', castLabel: 'CARDINAL', ratio: 1, cameraScale: 1.08, cameraX: 2.5, cameraY: -0.8, blurPx: 2 },
-  { id: 'about', index: '05', label: 'About', castLabel: 'MESA.INK', ratio: 0.5, cameraScale: 1.04, cameraX: 0, cameraY: 0.6, blurPx: 8 },
+  { id: 'portal', label: '玄関', accent: 'rose', ratio: 0.5, cameraScale: 1.02, cameraX: 0, cameraY: 0, blurPx: 0 },
+  { id: 'tech', label: 'IT解説', accent: 'rose', ratio: 0, cameraScale: 1.08, cameraX: -2.5, cameraY: -0.8, blurPx: 2 },
+  { id: 'motion', label: '動き図鑑', accent: 'honey', ratio: 0.28, cameraScale: 1.05, cameraX: 0, cameraY: -0.8, blurPx: 5 },
+  { id: 'ro', label: 'らぐなろく', accent: 'ice', ratio: 1, cameraScale: 1.08, cameraX: 2.5, cameraY: -0.8, blurPx: 2 },
+  { id: 'about', label: '案内', accent: 'rose', ratio: 0.5, cameraScale: 1.04, cameraX: 0, cameraY: 0.6, blurPx: 7 },
 ]
 
 const clampPercent = (value: number): number => Math.min(100, Math.max(0, value))

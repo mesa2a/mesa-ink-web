@@ -4,15 +4,14 @@
     data-portal-stage
     :data-scene="activeScene"
     :data-focus="focus"
-    :data-mood="mood"
     :data-reduced-motion="String(prefersReducedMotion)"
-    class="spatial-hub"
-    aria-label="めされよ！総合空間ハブ"
+    class="washi-hub"
+    aria-label="めされよ！総合入口"
     @pointermove="onPointerMove"
     @pointerleave="onPointerLeave"
   >
     <!-- 1. ゼロ暗転カメラコンテナ（シーン切替とマウス位置に滑らかに追従） -->
-    <div class="spatial-camera" :style="cameraStyle">
+    <div class="hub-camera" :style="cameraStyle">
       <!-- 背面：IT / TECH 世界（左：メサニア） -->
       <div class="world-layer world-layer--tech">
         <img
@@ -57,22 +56,21 @@
       </div>
     </div>
 
-    <!-- 2. 環境光ポストプロセスレイヤー (Day / Dusk) -->
-    <div class="spatial-atmosphere" aria-hidden="true"></div>
-
-    <!-- 3. 極細空間設計グリッド（5×4 ヘアライン） -->
-    <div class="spatial-grid" aria-hidden="true">
-      <span v-for="x in [20, 40, 60, 80]" :key="`vx-${x}`" class="spatial-grid__v" :style="{ left: `${x}%` }"></span>
-      <span v-for="y in [25, 50, 75]" :key="`hy-${y}`" class="spatial-grid__h" :style="{ top: `${y}%` }"></span>
+    <!-- 2. 和モダン角飾り ＆ 柔らかい和紙ヴィネット -->
+    <div class="washi-frame" aria-hidden="true">
+      <span class="washi-corner washi-corner--tl"></span>
+      <span class="washi-corner washi-corner--tr"></span>
+      <span class="washi-corner washi-corner--bl"></span>
+      <span class="washi-corner washi-corner--br"></span>
     </div>
 
-    <!-- 4. Canvas 2D: 風圧パーティクル ＋ バトンバースト -->
-    <canvas ref="canvasRef" class="spatial-canvas" aria-hidden="true"></canvas>
+    <!-- 3. Canvas 2D: 風圧パーティクル ＋ バトンバースト -->
+    <canvas ref="canvasRef" class="hub-canvas" aria-hidden="true"></canvas>
 
-    <!-- 5. 斜めスラッシュ光筆致ライン ＆ ドラッグ可能バトンハンドル -->
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="spatial-slash-svg" aria-hidden="true">
+    <!-- 4. 斜めスラッシュ光筆致ライン ＆ ドラッグ可能バトンハンドル -->
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="hub-slash-svg" aria-hidden="true">
       <defs>
-        <linearGradient id="spatial-slash-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <linearGradient id="hub-slash-grad" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#e11d48" />
           <stop offset="50%" stop-color="#ffd451" />
           <stop offset="100%" stop-color="#38bdf8" />
@@ -83,7 +81,7 @@
         y1="0"
         :x2="geometry.bottomX"
         y2="100"
-        stroke="url(#spatial-slash-grad)"
+        stroke="url(#hub-slash-grad)"
         stroke-width="0.55"
         :style="{ opacity: boundaryGlowOpacity }"
       />
@@ -92,7 +90,7 @@
     <button
       type="button"
       role="slider"
-      class="spatial-baton-handle"
+      class="hub-baton-handle"
       aria-label="ITとROの世界切替スライダー"
       aria-valuemin="0"
       aria-valuemax="100"
@@ -104,29 +102,29 @@
       <span aria-hidden="true">⇄</span>
     </button>
 
-    <!-- 6. 空間中央のシーン別コンテンツ（暗転ゼロでカメラの先に浮上） -->
-    <div class="spatial-stage-body">
-      <!-- 01 Portal: 中央を塞がず絵を見せる極小フローティング・チップ -->
+    <!-- 5. 空間中央のシーン別コンテンツ -->
+    <div class="hub-stage-body">
+      <!-- 玄関 (portal): 中央を塞がず絵を見せる極小フローティング・チップ -->
       <div v-if="activeScene === 'portal'" class="scene-portal-overlay">
         <p class="scene-portal-overlay__lead">ふたつの世界、ひとつの玄関</p>
         <div class="scene-portal-overlay__pills">
           <button type="button" class="scene-pill scene-pill--tech" @click="selectScene('tech')">
-            メサニア (IT) へ
+            メサニア（IT解説）へ
           </button>
           <button type="button" class="scene-pill scene-pill--ro" @click="selectScene('ro')">
-            カーディナル (RO) へ
+            カーディナル（RO）へ
           </button>
         </div>
       </div>
 
-      <!-- 02 IT / Tech: 右空間に浮上するすりガラス HUD パネル -->
-      <article v-else-if="activeScene === 'tech'" class="scene-hud scene-hud--right scene-hud--tech">
+      <!-- IT解説 (tech): 右空間に浮上する和紙すりガラスパネル -->
+      <article v-else-if="activeScene === 'tech'" class="scene-hud scene-hud--right">
         <div class="scene-hud__header">
           <img src="/logo_touka.webp" alt="めされよ！" class="scene-hud__logo" width="180" height="44" />
-          <span class="scene-hud__tag scene-hud__tag--tech">IT / TECH</span>
+          <span class="scene-hud__tag scene-hud__tag--tech">IT解説</span>
         </div>
 
-        <div class="scene-dialogue scene-dialogue--it">
+        <div class="scene-dialogue">
           <img src="/character-icons/mesa_excited.png" alt="メサニア" class="scene-dialogue__avatar" width="52" height="52" />
           <div class="scene-dialogue__bubble scene-dialogue__bubble--it">
             <span class="scene-dialogue__name">メサニア</span>
@@ -142,7 +140,7 @@
         </div>
 
         <div v-if="latestTechArticles.length > 0" class="scene-list">
-          <div class="scene-list__label">RECENT ARTICLES</div>
+          <div class="scene-list__label">新着のIT記事</div>
           <ul>
             <li v-for="article in latestTechArticles" :key="article.path">
               <NuxtLink :to="article.path" class="scene-list__link">
@@ -161,67 +159,87 @@
         </div>
       </article>
 
-      <!-- 03 Motion: クリックで立体から十字展開図へ変形するモーションキューブ -->
+      <!-- 動き図鑑 (motion): 和紙の色見本帳（扇状に展開するファン・デッキ） -->
       <div v-else-if="activeScene === 'motion'" class="scene-motion-wrap">
         <div
-          data-motion-cube
-          :data-cube-unfolded="String(isCubeUnfolded)"
+          data-motion-fan
+          :data-fan-open="String(isFanOpen)"
           role="button"
           tabindex="0"
-          :aria-expanded="isCubeUnfolded"
-          aria-label="モーションキューブを展開する"
-          class="motion-cube-stage"
-          :class="{ 'is-unfolded': isCubeUnfolded }"
-          @click="toggleCube"
-          @keydown.enter.prevent="toggleCube"
-          @keydown.space.prevent="toggleCube"
+          :aria-expanded="isFanOpen"
+          aria-label="和紙のモーション見本帳をひらく"
+          class="fan-deck"
+          :class="{ 'is-open': isFanOpen }"
+          @click="toggleFan"
+          @keydown.enter.prevent="toggleFan"
+          @keydown.space.prevent="toggleFan"
         >
-          <div v-if="!isCubeUnfolded" class="cube-3d-shell">
-            <div class="cube-3d">
-              <div class="cube-face cube-face--front"><span>MOTION</span><small>クリックで展開</small></div>
-              <div class="cube-face cube-face--right"><span>SVG</span></div>
-              <div class="cube-face cube-face--top"><span>CSS</span></div>
-              <div class="cube-face cube-face--left"><span>CLIP</span></div>
-              <div class="cube-face cube-face--bottom"><span>3D</span></div>
-              <div class="cube-face cube-face--back"><span>LAB</span></div>
-            </div>
-            <p class="cube-hint">立体キューブをクリックして展開図を見る</p>
+          <!-- 閉じた表紙 -->
+          <div v-if="!isFanOpen" class="fan-cover">
+            <span class="fan-pin" aria-hidden="true"></span>
+            <span class="fan-cover__kicker">和紙の見本帳</span>
+            <strong class="fan-cover__title">CSSアニメ図鑑</strong>
+            <span class="fan-cover__hint">クリックで扇状にひらく ✿</span>
           </div>
 
-          <div v-else class="cube-cross-net" @click.stop>
-            <div class="cross-cell cross-cell--top">
-              <span class="cross-cell__kicker">01 / SVG</span>
-              <strong>筆致ストローク</strong>
+          <!-- 扇状に開いた 4 枚のカード -->
+          <div v-else class="fan-spread" @click.stop>
+            <span class="fan-spread__pin" aria-hidden="true"></span>
+
+            <!-- 葉1: 筆致ライン -->
+            <div class="fan-card fan-card--1">
+              <span class="fan-card__tag">見本 01</span>
+              <strong class="fan-card__title">筆致ライン</strong>
+              <svg viewBox="0 0 120 44" class="fan-card__svg" aria-hidden="true">
+                <path d="M 8 32 Q 40 6 62 24 T 112 12" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" class="fan-brush-path" />
+              </svg>
+              <small>SVGストローク描画</small>
             </div>
-            <div class="cross-cell cross-cell--left">
-              <span class="cross-cell__kicker">02 / MASK</span>
-              <strong>斜めクリップ</strong>
+
+            <!-- 葉2: インク波紋 -->
+            <div class="fan-card fan-card--2">
+              <span class="fan-card__tag">見本 02</span>
+              <strong class="fan-card__title">インク波紋</strong>
+              <div class="fan-ripple-box" aria-hidden="true">
+                <span class="fan-ripple"></span>
+                <span class="fan-ripple fan-ripple--delay"></span>
+                <span class="fan-ripple-core"></span>
+              </div>
+              <small>波紋リップル展開</small>
             </div>
-            <div class="cross-cell cross-cell--center">
-              <span class="cross-cell__kicker">CSSアニメ図鑑</span>
-              <strong>{{ brandTitle }}</strong>
-              <button type="button" class="cross-close-btn" @click="isCubeUnfolded = false">立体に戻す</button>
+
+            <!-- 葉3: 弾む文字 -->
+            <div class="fan-card fan-card--3">
+              <span class="fan-card__tag">見本 03</span>
+              <strong class="fan-card__title">弾む文字</strong>
+              <div class="fan-bounce-word" aria-hidden="true">
+                <span style="--bi:0">め</span><span style="--bi:1">さ</span><span style="--bi:2">れ</span><span style="--bi:3">よ</span>
+              </div>
+              <small>弾性ディレイ波</small>
             </div>
-            <div class="cross-cell cross-cell--right">
-              <span class="cross-cell__kicker">03 / SPRING</span>
-              <strong>3D 紙チルト</strong>
-            </div>
-            <NuxtLink to="/motion/" class="cross-cell cross-cell--bottom cross-cell--link">
-              <span class="cross-cell__kicker">OPEN GALLERY</span>
-              <strong>図鑑を開く ↗</strong>
+
+            <!-- 葉4: 図鑑ページへ -->
+            <NuxtLink to="/motion/" class="fan-card fan-card--4 fan-card--cta">
+              <span class="fan-card__tag">CSSアニメ図鑑</span>
+              <strong class="fan-card__title">図鑑をひらく ↗</strong>
+              <small>動く見本とコード一覧へ</small>
             </NuxtLink>
+
+            <button type="button" class="fan-close-btn" @click="isFanOpen = false">
+              見本帳を閉じる
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- 04 Ragnarok: 左空間に浮上するすりガラス HUD パネル -->
-      <article v-else-if="activeScene === 'ro'" class="scene-hud scene-hud--left scene-hud--ro">
+      <!-- らぐなろく (ro): 左空間に浮上する和紙すりガラスパネル -->
+      <article v-else-if="activeScene === 'ro'" class="scene-hud scene-hud--left">
         <div class="scene-hud__header">
           <h2 class="scene-ro-heading">めされよ！<small>- らぐなろく -</small></h2>
-          <span class="scene-hud__tag scene-hud__tag--ro">RO</span>
+          <span class="scene-hud__tag scene-hud__tag--ro">らぐなろく</span>
         </div>
 
-        <div class="scene-dialogue scene-dialogue--ro">
+        <div class="scene-dialogue">
           <img src="/chara-icon/sticker-bust-display/cd_happy.png" alt="カーディナル" class="scene-dialogue__avatar scene-dialogue__avatar--sticker" width="56" height="56" />
           <div class="scene-dialogue__bubble scene-dialogue__bubble--ro">
             <span class="scene-dialogue__name">カーディナル</span>
@@ -237,7 +255,7 @@
         </div>
 
         <div v-if="latestRoArticles.length > 0" class="scene-list">
-          <div class="scene-list__label">RO NOTES</div>
+          <div class="scene-list__label">新着のRO記事</div>
           <ul>
             <li v-for="article in latestRoArticles" :key="article.path">
               <NuxtLink :to="article.path" class="scene-list__link">
@@ -256,11 +274,11 @@
         </div>
       </article>
 
-      <!-- 05 About: 中央空間に浮上する案内パネル -->
-      <article v-else-if="activeScene === 'about'" class="scene-hud scene-hud--center scene-hud--about">
+      <!-- 案内 (about): 中央空間に浮上する案内パネル -->
+      <article v-else-if="activeScene === 'about'" class="scene-hud scene-hud--center">
         <div class="scene-hud__header">
           <h2 class="scene-about-heading">このサイトについて</h2>
-          <span class="scene-hud__tag scene-hud__tag--tech">MESA.INK</span>
+          <span class="scene-hud__tag scene-hud__tag--tech">めされよ！</span>
         </div>
 
         <p class="scene-about-desc">
@@ -288,67 +306,49 @@
       </article>
     </div>
 
-    <!-- 7. 四隅ミニマル UI -->
-    <!-- 左上: 極小ブランドロゴ -->
+    <!-- 6. オリジナル外周 UI -->
+    <!-- 左上: 本物透過ロゴの和紙ピル -->
     <div class="corner corner--tl">
-      <button type="button" class="corner-brand" @click="selectScene('portal')" aria-label="めされよ！ポータル初期状態へ戻る">
-        <span class="corner-brand__mark" aria-hidden="true">め</span>
-        <h1 class="corner-brand__title">
-          <span>mesa.ink</span>
-          <small>{{ brandTitle }}</small>
+      <button type="button" class="portal-logo-btn" @click="selectScene('portal')" aria-label="めされよ！玄関へ戻る">
+        <h1 class="portal-logo-heading">
+          <img src="/logo_touka.webp" alt="めされよ！" class="portal-logo-img" width="150" height="36" />
         </h1>
       </button>
     </div>
 
-    <!-- 右上: Day / Dusk 環境光トグル ＋ 直通ミニリンク -->
+    <!-- 右上: メサニア ⇄ カーディナルの顔付き「交代 ⇄」ピル ＋ 直通リンク -->
     <div class="corner corner--tr">
-      <button
-        type="button"
-        data-mood-toggle
-        class="corner-mood-btn"
-        :aria-pressed="mood === 'dusk'"
-        @click="toggleMood"
-      >
-        <span :class="{ 'is-on': mood === 'day' }">Day</span>
-        <span aria-hidden="true">/</span>
-        <span :class="{ 'is-on': mood === 'dusk' }">Dusk</span>
+      <button type="button" data-baton-swap class="baton-pill" @click="swapBaton">
+        <img src="/character-icons/mesa_happy.png" alt="" class="baton-pill__face" :class="{ 'is-lead': focus !== 'ro' }" width="26" height="26" />
+        <span class="baton-pill__label">交代 ⇄</span>
+        <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="" class="baton-pill__face baton-pill__face--ro" :class="{ 'is-lead': focus === 'ro' }" width="26" height="26" />
       </button>
       <div class="corner-direct-links">
-        <NuxtLink to="/tech" class="corner-mini-link">/tech</NuxtLink>
-        <NuxtLink to="/ro" class="corner-mini-link">/ro</NuxtLink>
+        <NuxtLink to="/tech" class="corner-mini-link">ITへ</NuxtLink>
+        <NuxtLink to="/ro" class="corner-mini-link corner-mini-link--ro">ROへ</NuxtLink>
       </div>
     </div>
 
-    <!-- 左下: 01〜05 インデックス・ナビ（矩形カーソル点灯） -->
-    <nav class="corner corner--bl" aria-label="ポータル空間メニュー">
-      <ul class="index-nav">
+    <!-- 画面下中央: 和紙ピル型「栞（しおり）ドック」 -->
+    <nav class="bookmark-dock-wrap" aria-label="めされよ！案内タブ">
+      <ul class="bookmark-dock">
         <li v-for="scene in PORTAL_SCENES" :key="scene.id">
           <button
             type="button"
             :data-scene-nav="scene.id"
-            class="index-nav__btn"
-            :class="{ 'is-active': activeScene === scene.id }"
+            class="bookmark-tab"
+            :class="[`is-accent-${scene.accent}`, { 'is-active': activeScene === scene.id }]"
             @click="selectScene(scene.id)"
           >
-            <span class="index-nav__num">{{ scene.index }}</span>
-            <span class="index-nav__label">{{ scene.label }}</span>
-            <span v-if="activeScene === scene.id" class="index-nav__cursor" aria-hidden="true">▮</span>
+            <span class="bookmark-tab__dot" aria-hidden="true"></span>
+            <span class="bookmark-tab__text">{{ scene.label }}</span>
+            <svg v-if="activeScene === scene.id" viewBox="0 0 60 8" class="bookmark-tab__brush" aria-hidden="true">
+              <path d="M 3 5 Q 28 2 57 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
           </button>
         </li>
       </ul>
     </nav>
-
-    <!-- 右下: 現在の主役表示 ＋ バトンタッチ ⇄ ボタン -->
-    <div class="corner corner--br">
-      <div class="cast-telemetry">
-        <span class="cast-telemetry__label">CAST</span>
-        <strong class="cast-telemetry__name">{{ activeSceneConfig.castLabel }}</strong>
-      </div>
-      <button type="button" data-baton-swap class="baton-swap-btn" @click="swapBaton">
-        <span>バトンタッチ</span>
-        <span aria-hidden="true">⇄</span>
-      </button>
-    </div>
   </section>
 </template>
 
@@ -364,7 +364,6 @@ import {
   getPortalScene,
   resolvePortalFocus,
   stepSpring,
-  type PortalMood,
   type PortalSceneId,
 } from '~/utils/portalStage'
 
@@ -386,8 +385,6 @@ defineProps<{
   publicTools: PortalToolLink[]
 }>()
 
-const brandTitle = 'めされよ！'
-
 const checkPrefersReducedMotion = (): boolean => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -399,8 +396,7 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const roVideoRef = ref<HTMLVideoElement | null>(null)
 
 const activeScene = ref<PortalSceneId>('portal')
-const mood = ref<PortalMood>('day')
-const isCubeUnfolded = ref<boolean>(false)
+const isFanOpen = ref<boolean>(false)
 
 const targetRatio = ref<number>(0.5)
 const currentRatio = ref<number>(0.5)
@@ -510,7 +506,7 @@ function selectScene(id: PortalSceneId) {
   const cfg = getPortalScene(id)
   activeScene.value = cfg.id
   if (cfg.id !== 'motion') {
-    isCubeUnfolded.value = false
+    isFanOpen.value = false
   }
   applyRatio(cfg.ratio, true)
 }
@@ -520,12 +516,8 @@ function swapBaton() {
   selectScene(nextScene)
 }
 
-function toggleMood() {
-  mood.value = mood.value === 'day' ? 'dusk' : 'day'
-}
-
-function toggleCube() {
-  isCubeUnfolded.value = !isCubeUnfolded.value
+function toggleFan() {
+  isFanOpen.value = !isFanOpen.value
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -614,7 +606,6 @@ function drawCanvasFrame() {
   if (prefersReducedMotion.value) return
 
   const geo = geometry.value
-  const isDusk = mood.value === 'dusk'
   pointer.value.vx *= 0.9
   pointer.value.vy *= 0.9
 
@@ -644,8 +635,8 @@ function drawCanvasFrame() {
     ctx.save()
     ctx.translate(p.x * w, p.y * h)
     ctx.rotate(p.rot)
-    if (isInRo || isDusk) {
-      ctx.fillStyle = p.isAccent || isDusk ? 'rgba(255, 212, 81, 0.72)' : 'rgba(56, 189, 248, 0.48)'
+    if (isInRo) {
+      ctx.fillStyle = p.isAccent ? 'rgba(255, 212, 81, 0.72)' : 'rgba(56, 189, 248, 0.48)'
       ctx.beginPath()
       ctx.moveTo(0, -p.size * 0.72)
       ctx.lineTo(p.size * 0.48, 0)
@@ -654,7 +645,7 @@ function drawCanvasFrame() {
       ctx.closePath()
       ctx.fill()
     } else if (p.isAccent) {
-      ctx.font = '700 10px monospace'
+      ctx.font = '700 10px "M PLUS Rounded 1c", sans-serif'
       ctx.fillStyle = 'rgba(225, 29, 72, 0.34)'
       ctx.fillText(p.label, 0, 0)
     } else {
@@ -753,12 +744,12 @@ onMounted(() => {
   const nuxtApp = typeof useNuxtApp === 'function' ? (useNuxtApp() as { $gsap?: any }) : null
   if (!prefersReducedMotion.value && nuxtApp?.$gsap && stageRef.value) {
     try {
-      const corners = stageRef.value.querySelectorAll('.corner')
-      if (corners.length > 0 && typeof nuxtApp.$gsap.fromTo === 'function') {
+      const chrome = stageRef.value.querySelectorAll('.corner, .bookmark-dock-wrap')
+      if (chrome.length > 0 && typeof nuxtApp.$gsap.fromTo === 'function') {
         nuxtApp.$gsap.fromTo(
-          corners,
-          { opacity: 0.2, y: 8 },
-          { opacity: 1, y: 0, duration: 0.55, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' }
+          chrome,
+          { opacity: 0.25, y: 10 },
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' }
         )
       }
     } catch {
@@ -790,7 +781,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.spatial-hub {
+.washi-hub {
   position: relative;
   height: 100dvh;
   min-height: 540px;
@@ -799,9 +790,10 @@ onBeforeUnmount(() => {
   background: #fffaf7;
   isolation: isolate;
   color: #2b2528;
+  font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
 }
 
-.spatial-camera {
+.hub-camera {
   position: absolute;
   inset: -3%;
   transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
@@ -899,69 +891,52 @@ onBeforeUnmount(() => {
   line-height: 1;
   pointer-events: none;
   user-select: none;
-  opacity: 0.08;
+  opacity: 0.075;
 
   &--tech {
     left: 4%;
-    bottom: 14%;
+    bottom: 15%;
     color: #e11d48;
   }
 
   &--ro {
     right: 4%;
-    bottom: 14%;
+    bottom: 15%;
     color: #0284c7;
   }
 }
 
-/* 環境光 (Day / Dusk) */
-.spatial-atmosphere {
+/* 和モダン角飾り & 柔らかい和紙ヴィネット */
+.washi-frame {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-  background:
-    radial-gradient(circle at 20% 20%, rgba(251, 113, 133, 0.24), transparent 50%),
-    radial-gradient(circle at 80% 30%, rgba(129, 140, 248, 0.28), transparent 55%),
-    linear-gradient(180deg, rgba(24, 24, 52, 0.42) 0%, rgba(67, 24, 58, 0.34) 100%);
+  box-shadow: inset 0 0 68px rgba(255, 250, 247, 0.55);
 }
 
-[data-mood='dusk'] .spatial-atmosphere {
-  opacity: 1;
+.washi-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(225, 29, 72, 0.28);
+
+  &--tl { top: 0.75rem; left: 0.75rem; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+  &--tr { top: 0.75rem; right: 0.75rem; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; border-color: rgba(2, 132, 199, 0.28); }
+  &--bl { bottom: 0.75rem; left: 0.75rem; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+  &--br { bottom: 0.75rem; right: 0.75rem; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; border-color: rgba(2, 132, 199, 0.28); }
 }
 
-/* 極細空間設計グリッド */
-.spatial-grid {
+.hub-canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 4;
   pointer-events: none;
-
-  &__v {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: rgba(43, 37, 40, 0.08);
-  }
-
-  &__h {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: rgba(43, 37, 40, 0.08);
-  }
 }
 
-[data-mood='dusk'] .spatial-grid__v,
-[data-mood='dusk'] .spatial-grid__h {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.spatial-canvas {
+.hub-slash-svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -970,16 +945,7 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-.spatial-slash-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.spatial-baton-handle {
+.hub-baton-handle {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -994,7 +960,7 @@ onBeforeUnmount(() => {
   font-size: 0.9rem;
   display: grid;
   place-items: center;
-  box-shadow: 0 10px 24px rgba(24, 20, 32, 0.25);
+  box-shadow: 0 10px 24px rgba(43, 37, 40, 0.22);
   cursor: ew-resize;
   touch-action: none;
   transition: transform 0.2s ease, opacity 0.25s ease;
@@ -1009,36 +975,36 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 中央空間ステージ */
-.spatial-stage-body {
+/* 中央ステージ */
+.hub-stage-body {
   position: absolute;
   inset: 0;
   z-index: 9;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4.5rem clamp(1rem, 4vw, 3.5rem) 5.5rem;
+  padding: 4.75rem clamp(1rem, 4vw, 3.5rem) 5.5rem;
   pointer-events: none;
 }
 
 .scene-portal-overlay {
   margin-top: auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.75rem;
   text-align: center;
   pointer-events: auto;
 }
 
 .scene-portal-overlay__lead {
   display: inline-block;
-  margin: 0 0 0.65rem;
-  padding: 0.3rem 0.9rem;
+  margin: 0 0 0.6rem;
+  padding: 0.3rem 0.95rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(43, 37, 40, 0.12);
-  font-size: 0.78rem;
+  background: rgba(255, 250, 247, 0.9);
+  border: 1px solid rgba(225, 29, 72, 0.16);
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  backdrop-filter: blur(10px);
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 20px rgba(43, 37, 40, 0.08);
 }
 
 .scene-portal-overlay__pills {
@@ -1056,7 +1022,7 @@ onBeforeUnmount(() => {
   font-weight: 800;
   color: #fff;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(24, 20, 32, 0.18);
+  box-shadow: 0 10px 24px rgba(43, 37, 40, 0.16);
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 
   &:hover {
@@ -1072,7 +1038,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* すりガラス HUD パネル */
+/* 和紙すりガラスパネル */
 .scene-hud {
   pointer-events: auto;
   width: min(100%, 30rem);
@@ -1080,24 +1046,15 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   padding: 1.35rem 1.45rem;
   border-radius: 1.5rem;
-  background: rgba(255, 252, 249, 0.86);
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 22px 50px rgba(32, 24, 34, 0.18);
+  background: rgba(255, 252, 249, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 22px 48px rgba(43, 37, 40, 0.15);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
-  &--right {
-    margin-left: auto;
-  }
-
-  &--left {
-    margin-right: auto;
-  }
-
-  &--center {
-    margin: 0 auto;
-    width: min(100%, 34rem);
-  }
+  &--right { margin-left: auto; }
+  &--left { margin-right: auto; }
+  &--center { margin: 0 auto; width: min(100%, 34rem); }
 }
 
 .scene-hud__header {
@@ -1136,11 +1093,10 @@ onBeforeUnmount(() => {
 }
 
 .scene-hud__tag {
-  padding: 0.22rem 0.65rem;
+  padding: 0.22rem 0.7rem;
   border-radius: 9999px;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   &--tech {
     background: #fff1f2;
@@ -1274,12 +1230,10 @@ onBeforeUnmount(() => {
   margin-bottom: 0.95rem;
 
   &__label {
-    font-size: 0.66rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
     color: #6b5b63;
     margin-bottom: 0.35rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   ul {
@@ -1333,23 +1287,18 @@ onBeforeUnmount(() => {
   font-size: 0.86rem;
   font-weight: 800;
   text-decoration: none;
-  box-shadow: 0 10px 22px rgba(32, 24, 34, 0.16);
+  box-shadow: 0 10px 22px rgba(43, 37, 40, 0.16);
   transition: transform 0.22s ease;
 
   &:hover {
     transform: translateY(-2px);
   }
 
-  &--tech {
-    background: linear-gradient(135deg, #e11d48, #fb7185);
-  }
-
-  &--ro {
-    background: linear-gradient(135deg, #0284c7, #38bdf8);
-  }
+  &--tech { background: linear-gradient(135deg, #e11d48, #fb7185); }
+  &--ro { background: linear-gradient(135deg, #0284c7, #38bdf8); }
 }
 
-/* 03 Motion: 立体キューブ ＆ 十字展開図 */
+/* 動き図鑑: 和紙の色見本帳（扇状に展開するファン・デッキ） */
 .scene-motion-wrap {
   pointer-events: auto;
   display: flex;
@@ -1357,142 +1306,237 @@ onBeforeUnmount(() => {
   justify-content: center;
 }
 
-.motion-cube-stage {
+.fan-deck {
   cursor: pointer;
   outline: none;
 }
 
-.cube-3d-shell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-  perspective: 800px;
-}
-
-.cube-3d {
-  width: 132px;
-  height: 132px;
+.fan-cover {
   position: relative;
-  transform-style: preserve-3d;
-  animation: cubeFloat 12s linear infinite;
-}
-
-@keyframes cubeFloat {
-  0% { transform: rotateX(-16deg) rotateY(0deg); }
-  100% { transform: rotateX(-16deg) rotateY(360deg); }
-}
-
-.cube-face {
-  position: absolute;
-  inset: 0;
+  width: 210px;
+  height: 256px;
+  border-radius: 18px;
+  border: 2px solid rgba(225, 29, 72, 0.3);
+  background: linear-gradient(160deg, #fffaf7 0%, #fff1f2 100%);
+  box-shadow:
+    0 20px 42px rgba(43, 37, 40, 0.18),
+    6px 6px 0 rgba(255, 212, 81, 0.55);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 2px solid rgba(43, 37, 40, 0.72);
-  border-radius: 14px;
-  background: rgba(255, 250, 247, 0.92);
-  font-weight: 900;
-  font-size: 0.95rem;
-  color: #be123c;
-  box-shadow: 0 10px 25px rgba(43, 37, 40, 0.12);
+  gap: 0.55rem;
+  padding: 1.5rem;
+  text-align: center;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &:hover {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+
+  &__kicker {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #be123c;
+    padding: 0.18rem 0.65rem;
+    border-radius: 9999px;
+    background: #fff;
+    border: 1px solid rgba(225, 29, 72, 0.2);
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #2b2528;
+  }
+
+  &__hint {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #5c4f55;
+  }
+}
+
+.fan-pin,
+.fan-spread__pin {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff5c0, #d97706);
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(43, 37, 40, 0.28);
+}
+
+.fan-spread {
+  position: relative;
+  width: min(92vw, 560px);
+  height: 300px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.fan-card {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  width: 146px;
+  height: 204px;
+  margin-left: -73px;
+  transform-origin: center 112%;
+  border-radius: 16px;
+  border: 1.5px solid rgba(43, 37, 40, 0.16);
+  background: rgba(255, 250, 247, 0.96);
+  box-shadow: 0 14px 30px rgba(43, 37, 40, 0.14);
+  padding: 0.8rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+
+  &__tag {
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #be123c;
+    background: #fff1f2;
+    padding: 0.14rem 0.5rem;
+    border-radius: 9999px;
+  }
+
+  &__title {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: #2b2528;
+  }
 
   small {
     font-size: 0.68rem;
     color: #5c4f55;
-    margin-top: 0.2rem;
+    font-weight: 600;
   }
 
-  &--front  { transform: translateZ(66px); }
-  &--back   { transform: rotateY(180deg) translateZ(66px); }
-  &--right  { transform: rotateY(90deg) translateZ(66px); color: #0284c7; }
-  &--left   { transform: rotateY(-90deg) translateZ(66px); color: #0f766e; }
-  &--top    { transform: rotateX(90deg) translateZ(66px); color: #b45309; }
-  &--bottom { transform: rotateX(-90deg) translateZ(66px); }
-}
+  &--1 { transform: rotate(-21deg) translateY(-6px); animation: fanOpen1 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  &--2 { transform: rotate(-7deg) translateY(-10px); animation: fanOpen2 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  &--3 { transform: rotate(7deg) translateY(-10px); animation: fanOpen3 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  &--4 { transform: rotate(21deg) translateY(-6px); animation: fanOpen4 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
-.cube-hint {
-  margin: 0;
-  padding: 0.35rem 0.9rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.88);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.cube-cross-net {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(92px, 128px));
-  grid-template-rows: repeat(3, minmax(84px, 108px));
-  gap: 0.4rem;
-  animation: netUnfold 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes netUnfold {
-  from { opacity: 0; transform: scale(0.72) rotateX(18deg); }
-  to { opacity: 1; transform: scale(1) rotateX(0deg); }
-}
-
-.cross-cell {
-  border-radius: 14px;
-  border: 1.5px solid rgba(43, 37, 40, 0.75);
-  background: rgba(255, 250, 247, 0.95);
-  padding: 0.55rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 0.2rem;
-  box-shadow: 0 12px 26px rgba(32, 24, 34, 0.14);
-
-  &__kicker {
-    font-size: 0.64rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 800;
-    color: #be123c;
-  }
-
-  strong {
-    font-size: 0.82rem;
-    color: #2b2528;
-  }
-
-  &--top { grid-column: 2; grid-row: 1; }
-  &--left { grid-column: 1; grid-row: 2; }
-  &--center { grid-column: 2; grid-row: 2; background: #fff1f2; }
-  &--right { grid-column: 3; grid-row: 2; }
-  &--bottom { grid-column: 2; grid-row: 3; }
-
-  &--link {
+  &--cta {
     text-decoration: none;
-    background: linear-gradient(135deg, #e11d48, #fb7185);
+    background: linear-gradient(155deg, #e11d48, #fb7185);
     border-color: transparent;
 
-    .cross-cell__kicker,
-    strong {
+    .fan-card__tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .fan-card__title,
+    small {
       color: #fff;
     }
 
     &:hover {
-      filter: brightness(1.06);
+      box-shadow: 0 20px 38px rgba(225, 29, 72, 0.3);
     }
   }
 }
 
-.cross-close-btn {
-  margin-top: 0.2rem;
-  border: 1px solid rgba(43, 37, 40, 0.25);
-  border-radius: 9999px;
-  padding: 0.15rem 0.55rem;
-  background: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  cursor: pointer;
+@keyframes fanOpen1 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(-21deg) translateY(-6px); opacity: 1; } }
+@keyframes fanOpen2 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(-7deg) translateY(-10px); opacity: 1; } }
+@keyframes fanOpen3 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(7deg) translateY(-10px); opacity: 1; } }
+@keyframes fanOpen4 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(21deg) translateY(-6px); opacity: 1; } }
+
+.fan-card__svg {
+  width: 100%;
+  height: 44px;
 }
 
-/* 05 About */
+.fan-brush-path {
+  stroke-dasharray: 160;
+  animation: fanStroke 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes fanStroke {
+  from { stroke-dashoffset: 160; }
+  to { stroke-dashoffset: 0; }
+}
+
+.fan-ripple-box {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+.fan-ripple-core {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #e11d48;
+}
+
+.fan-ripple {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  border: 2px solid #fb7185;
+  animation: fanRipple 1.8s ease-out infinite;
+
+  &--delay {
+    animation-delay: 0.9s;
+  }
+}
+
+@keyframes fanRipple {
+  0% { transform: scale(0.35); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+.fan-bounce-word {
+  display: flex;
+  gap: 0.12rem;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #be123c;
+
+  span {
+    display: inline-block;
+    animation: fanBounceChar 1.4s ease-in-out infinite;
+    animation-delay: calc(var(--bi) * 140ms);
+  }
+}
+
+@keyframes fanBounceChar {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-7px); }
+}
+
+.fan-close-btn {
+  position: relative;
+  z-index: 5;
+  border: 1px solid rgba(43, 37, 40, 0.2);
+  border-radius: 9999px;
+  padding: 0.35rem 0.95rem;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #2b2528;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #e11d48;
+    color: #e11d48;
+  }
+}
+
+/* 案内 */
 .scene-about-desc {
   margin: 0 0 0.85rem;
   font-size: 0.82rem;
@@ -1529,226 +1573,202 @@ onBeforeUnmount(() => {
     }
   }
 
-  strong {
-    display: block;
-    font-size: 0.78rem;
-  }
-
-  small {
-    display: block;
-    font-size: 0.68rem;
-    color: #5c4f55;
-  }
+  strong { display: block; font-size: 0.78rem; }
+  small { display: block; font-size: 0.68rem; color: #5c4f55; }
 }
 
-/* 四隅ミニマル UI */
+/* 左上・右上・下中央のオリジナルUI */
 .corner {
   position: absolute;
   z-index: 15;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 
   &--tl {
-    top: clamp(0.75rem, 2vw, 1.35rem);
+    top: clamp(0.85rem, 2vw, 1.35rem);
     left: clamp(0.85rem, 2.5vw, 1.75rem);
   }
 
   &--tr {
-    top: clamp(0.75rem, 2vw, 1.35rem);
+    top: clamp(0.85rem, 2vw, 1.35rem);
     right: clamp(0.85rem, 2.5vw, 1.75rem);
-  }
-
-  &--bl {
-    bottom: clamp(0.75rem, 2vw, 1.35rem);
-    left: clamp(0.85rem, 2.5vw, 1.75rem);
-  }
-
-  &--br {
-    bottom: clamp(0.75rem, 2vw, 1.35rem);
-    right: clamp(0.85rem, 2.5vw, 1.75rem);
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.35rem;
   }
 }
 
-.corner-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.35rem 0.75rem 0.35rem 0.45rem;
+.portal-logo-btn {
+  border: 1px solid rgba(225, 29, 72, 0.16);
   border-radius: 9999px;
-  border: 1px solid rgba(43, 37, 40, 0.12);
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(10px);
+  padding: 0.35rem 0.9rem;
+  background: rgba(255, 250, 247, 0.88);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(43, 37, 40, 0.08);
   cursor: pointer;
-
-  &__mark {
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: 9999px;
-    background: linear-gradient(135deg, #e11d48, #fb7185);
-    color: #fff;
-    font-weight: 900;
-    font-size: 0.8rem;
-    display: grid;
-    place-items: center;
-  }
-
-  &__title {
-    margin: 0;
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    font-size: 0.86rem;
-    font-weight: 900;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-
-    small {
-      font-family: inherit;
-      font-size: 0.72rem;
-      color: #5c4f55;
-      font-weight: 700;
-    }
-  }
 }
 
-.corner-mood-btn {
+.portal-logo-heading {
+  margin: 0;
+  display: block;
+}
+
+.portal-logo-img {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.baton-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.38rem 0.78rem;
+  padding: 0.22rem 0.45rem;
   border-radius: 9999px;
   border: 1px solid rgba(43, 37, 40, 0.14);
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(10px);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #6b5b63;
+  background: rgba(255, 250, 247, 0.9);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(43, 37, 40, 0.12);
   cursor: pointer;
+  transition: transform 0.2s ease;
 
-  .is-on {
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &__face {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    object-fit: cover;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+
+    &--ro {
+      object-fit: contain;
+      border-radius: 0;
+    }
+
+    &.is-lead {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  &__label {
+    font-size: 0.75rem;
+    font-weight: 800;
     color: #2b2528;
-    text-decoration: underline;
-    font-weight: 900;
+    padding: 0 0.15rem;
   }
 }
 
 .corner-direct-links {
   display: flex;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 
 .corner-mini-link {
-  padding: 0.35rem 0.65rem;
+  padding: 0.34rem 0.65rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(43, 37, 40, 0.12);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgba(255, 250, 247, 0.86);
+  border: 1px solid rgba(225, 29, 72, 0.2);
   font-size: 0.72rem;
   font-weight: 800;
-  color: #2b2528;
+  color: #be123c;
   text-decoration: none;
 
-  &:hover {
-    border-color: #e11d48;
-    color: #e11d48;
+  &--ro {
+    border-color: rgba(2, 132, 199, 0.24);
+    color: #0369a1;
   }
 }
 
-.index-nav {
+/* 画面下中央：和紙ピル型「栞（しおり）ドック」 */
+.bookmark-dock-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(0.85rem, 2.2vw, 1.35rem);
+  transform: translateX(-50%);
+  z-index: 15;
+  max-width: calc(100% - 1.5rem);
+}
+
+.bookmark-dock {
   list-style: none;
   margin: 0;
-  padding: 0.45rem 0.7rem;
-  border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(43, 37, 40, 0.12);
-  backdrop-filter: blur(10px);
+  padding: 0.38rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 250, 247, 0.9);
+  border: 1.5px solid rgba(225, 29, 72, 0.16);
+  box-shadow: 0 14px 32px rgba(43, 37, 40, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-
-  &__btn {
-    border: 0;
-    background: transparent;
-    padding: 0.16rem 0.25rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #5c4f55;
-    cursor: pointer;
-    transition: transform 0.2s ease, color 0.2s ease;
-
-    &:hover,
-    &.is-active {
-      color: #2b2528;
-      transform: translateX(4px);
-    }
-
-    &.is-active .index-nav__label {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
-
-  &__num {
-    opacity: 0.65;
-    font-size: 0.7rem;
-  }
-
-  &__cursor {
-    color: #e11d48;
-    animation: cursorBlink 1.1s steps(2, start) infinite;
-  }
-}
-
-@keyframes cursorBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.2; }
-}
-
-.cast-telemetry {
-  padding: 0.22rem 0.68rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(43, 37, 40, 0.12);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.68rem;
-  display: inline-flex;
-  gap: 0.4rem;
   align-items: center;
-
-  &__label {
-    color: #6b5b63;
-  }
-
-  &__name {
-    color: #2b2528;
-  }
+  gap: 0.2rem;
+  overflow-x: auto;
 }
 
-.baton-swap-btn {
+.bookmark-tab {
+  position: relative;
   border: 0;
+  background: transparent;
   border-radius: 9999px;
-  padding: 0.52rem 1rem;
-  background: linear-gradient(135deg, #e11d48, #0284c7);
-  color: #fff;
+  padding: 0.42rem 0.82rem 0.48rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
   font-size: 0.78rem;
   font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  box-shadow: 0 10px 24px rgba(32, 24, 34, 0.22);
+  color: #5c4f55;
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
+
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #e11d48;
+    opacity: 0.45;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  &.is-accent-honey &__dot { background: #d97706; }
+  &.is-accent-ice &__dot { background: #0284c7; }
 
   &:hover {
-    transform: translateY(-2px);
+    color: #2b2528;
+    background: rgba(43, 37, 40, 0.04);
+  }
+
+  &.is-active {
+    color: #be123c;
+    background: #fff1f2;
+
+    .bookmark-tab__dot {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+  }
+
+  &.is-active.is-accent-honey {
+    color: #92400e;
+    background: #fef3c7;
+  }
+
+  &.is-active.is-accent-ice {
+    color: #075985;
+    background: #e0f2fe;
+  }
+
+  &__brush {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 2px;
+    width: 60%;
+    height: 6px;
+    pointer-events: none;
   }
 }
 
@@ -1757,43 +1777,38 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  .index-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    max-width: 58vw;
-    gap: 0.25rem 0.45rem;
-    padding: 0.35rem 0.55rem;
-
-    &__label {
-      display: none;
-    }
+  .hub-baton-handle {
+    top: 4.4rem;
   }
 
-  .spatial-baton-handle {
-    top: 4.3rem;
-  }
-
-  .cube-cross-net {
-    grid-template-columns: repeat(3, minmax(84px, 100px));
-    grid-template-rows: repeat(3, 80px);
+  .fan-card {
+    width: 112px;
+    height: 172px;
+    margin-left: -56px;
+    padding: 0.6rem 0.45rem;
   }
 
   .scene-about-casts {
     grid-template-columns: 1fr;
   }
+
+  .bookmark-tab {
+    padding: 0.38rem 0.62rem 0.44rem;
+    font-size: 0.72rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .world-halo-ring,
-  .cube-3d,
-  .index-nav__cursor {
+  .fan-brush-path,
+  .fan-ripple,
+  .fan-bounce-word span,
+  .fan-card {
     animation: none;
   }
 
-  .spatial-camera,
-  .cube-cross-net {
+  .hub-camera {
     transition: opacity 0.2s ease;
-    animation: none;
   }
 }
 </style>
