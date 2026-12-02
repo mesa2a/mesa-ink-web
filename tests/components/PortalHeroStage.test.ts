@@ -66,10 +66,13 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
 
     const html = wrapper.html()
     expect(html).not.toContain('▮')
-    expect(html).toContain('/logo_touka.webp')
+    expect(html).toContain('/logo.webp')
+    expect(html).not.toContain('/logo_touka.webp')
     expect(html).toContain('/hero.webp')
     expect(html).toContain('/top-hero-desk.mp4')
     expect(html).toContain('/top-hero-desk-poster.webp')
+
+    expect(wrapper.find('[data-motion-toggle]').exists()).toBe(false)
 
     const navTabs = wrapper.findAll('[data-scene-nav]')
     expect(navTabs.map(t => t.text().trim())).toEqual([
@@ -131,6 +134,7 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(glyph.exists()).toBe(true)
     expect(glyph.attributes('style')).toContain('rotate(180deg)')
     expect(wrapper.html()).toContain('/chara-icon/sticker-bust-display/cd_')
+    expect(wrapper.html()).toContain('/logo2.webp')
     expect(wrapper.text()).toContain('装備とエンチャント検索')
     const roLinks = wrapper.findAll('a').map(a => a.attributes('href'))
     expect(roLinks).toContain('/ro')
@@ -229,7 +233,7 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(root.attributes('data-transition')).toBe('from-right')
   })
 
-  it('respects prefers-reduced-motion, disables video autoplay, and keeps transitions instant', async () => {
+  it('animates user-triggered transitions even under prefers-reduced-motion and provides a full-motion toggle', async () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockImplementation((query: string) => ({
@@ -261,6 +265,18 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
 
     await wrapper.find('[data-scene-nav="tech"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('instant')
+    expect(root.attributes('data-transition')).toBe('from-right')
+
+    await wrapper.find('[data-baton-swap]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('ro')
+    expect(root.attributes('data-transition')).toBe('from-left')
+    expect(wrapper.find('[data-baton-glyph]').attributes('style')).toContain('rotate(180deg)')
+
+    const motionToggle = wrapper.find('[data-motion-toggle]')
+    expect(motionToggle.exists()).toBe(true)
+    await motionToggle.trigger('click')
+    expect(root.attributes('data-reduced-motion')).toBe('false')
+    await motionToggle.trigger('click')
+    expect(root.attributes('data-reduced-motion')).toBe('true')
   })
 })

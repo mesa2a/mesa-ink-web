@@ -103,14 +103,16 @@ describe('portalStage utilities', () => {
   })
 
   describe('resolveSceneTransition', () => {
-    it('resolves directional, bloom, and instant transition names based on target and reducedMotion', () => {
+    it('resolves directional, bloom, and instant transition names even under reducedMotion', () => {
       expect(resolveSceneTransition('portal', 'tech')).toBe('from-right')
       expect(resolveSceneTransition('tech', 'ro')).toBe('from-left')
       expect(resolveSceneTransition('ro', 'tech')).toBe('from-right')
       expect(resolveSceneTransition('tech', 'portal')).toBe('bloom')
       expect(resolveSceneTransition('portal', 'about')).toBe('bloom')
       expect(resolveSceneTransition('tech', 'tech')).toBe('instant')
-      expect(resolveSceneTransition('portal', 'tech', true)).toBe('instant')
+      expect(resolveSceneTransition('portal', 'tech', true)).toBe('from-right')
+      expect(resolveSceneTransition('tech', 'ro', true)).toBe('from-left')
+      expect(resolveSceneTransition('tech', 'portal', true)).toBe('bloom')
     })
   })
 
