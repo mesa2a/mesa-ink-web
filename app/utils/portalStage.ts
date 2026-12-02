@@ -1,6 +1,7 @@
 export type PortalFocus = 'tech' | 'split' | 'ro'
 export type PortalSceneId = 'portal' | 'tech' | 'motion' | 'ro' | 'about'
 export type PortalSceneAccent = 'rose' | 'honey' | 'ice'
+export type PortalSceneTransition = 'from-right' | 'from-left' | 'bloom' | 'instant'
 
 export interface PortalSceneConfig {
   id: PortalSceneId
@@ -85,6 +86,20 @@ export function getPortalScene(id: PortalSceneId): PortalSceneConfig {
  */
 export function getNextBatonScene(currentFocus: PortalFocus): PortalSceneId {
   return currentFocus === 'ro' ? 'tech' : 'ro'
+}
+
+/**
+ * シーン遷移の前後関係から画面切替アニメーションの方向種別を決定する。
+ */
+export function resolveSceneTransition(
+  from: PortalSceneId,
+  to: PortalSceneId,
+  reducedMotion = false
+): PortalSceneTransition {
+  if (reducedMotion || from === to) return 'instant'
+  if (to === 'tech') return 'from-right'
+  if (to === 'ro') return 'from-left'
+  return 'bloom'
 }
 
 /**

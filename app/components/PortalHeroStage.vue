@@ -4,8 +4,10 @@
     data-portal-stage
     :data-scene="activeScene"
     :data-focus="focus"
+    :data-transition="sceneTransition"
     :data-reduced-motion="String(prefersReducedMotion)"
     class="washi-hub"
+    :class="{ 'is-dragging': isDragging }"
     aria-label="めされよ！総合入口"
     @pointermove="onPointerMove"
     @pointerleave="onPointerLeave"
@@ -25,7 +27,11 @@
         />
         <div class="world-sayagata" aria-hidden="true"></div>
         <div class="world-wash world-wash--tech" aria-hidden="true"></div>
-        <span class="world-watermark world-watermark--tech" aria-hidden="true">IT / TECH</span>
+        <span
+          class="world-watermark world-watermark--tech"
+          :class="{ 'is-emphasized': focus === 'tech', 'is-receded': focus === 'ro' }"
+          aria-hidden="true"
+        >IT / TECH</span>
       </div>
 
       <!-- 前面：RAGNAROK ONLINE 世界（右：動くカーディナル） -->
@@ -52,9 +58,16 @@
           <polygon points="300,528 104,188 496,188" stroke-width="1.15" class="world-halo-ring__gold" />
         </svg>
 
-        <span class="world-watermark world-watermark--ro" aria-hidden="true">RAGNAROK</span>
+        <span
+          class="world-watermark world-watermark--ro"
+          :class="{ 'is-emphasized': focus === 'ro', 'is-receded': focus === 'tech' }"
+          aria-hidden="true"
+        >RAGNAROK</span>
       </div>
     </div>
+
+    <!-- 和紙のふんわり環境ヴェール（動き図鑑・案内シーンで滑らかに濃淡変化） -->
+    <div class="world-ambient-veil" :style="{ opacity: ambientVeilOpacity }" aria-hidden="true"></div>
 
     <!-- 2. 和モダン角飾り ＆ 柔らかい和紙ヴィネット -->
     <div class="washi-frame" aria-hidden="true">
@@ -82,7 +95,17 @@
         :x2="geometry.bottomX"
         y2="100"
         stroke="url(#hub-slash-grad)"
-        stroke-width="0.55"
+        :stroke-width="1.5 + slashEnergy * 1.4"
+        stroke-linecap="round"
+        :style="{ opacity: slashGlowBackOpacity }"
+      />
+      <line
+        :x1="geometry.topX"
+        y1="0"
+        :x2="geometry.bottomX"
+        y2="100"
+        stroke="url(#hub-slash-grad)"
+        :stroke-width="0.55 + slashEnergy * 0.35"
         :style="{ opacity: boundaryGlowOpacity }"
       />
     </svg>
@@ -91,6 +114,7 @@
       type="button"
       role="slider"
       class="hub-baton-handle"
+      :class="{ 'is-dragging': isDragging }"
       aria-label="ITとROの世界切替スライダー"
       aria-valuemin="0"
       aria-valuemax="100"
@@ -102,208 +126,220 @@
       <span aria-hidden="true">⇄</span>
     </button>
 
-    <!-- 5. 空間中央のシーン別コンテンツ -->
+    <!-- 5. 空間中央のシーン別コンテンツ（方向性＆和紙トランジション付き） -->
     <div class="hub-stage-body">
-      <!-- 玄関 (portal): 中央を塞がず絵を見せる極小フローティング・チップ -->
-      <div v-if="activeScene === 'portal'" class="scene-portal-overlay">
-        <p class="scene-portal-overlay__lead">ふたつの世界、ひとつの玄関</p>
-        <div class="scene-portal-overlay__pills">
-          <button type="button" class="scene-pill scene-pill--tech" @click="selectScene('tech')">
-            メサニア（IT解説）へ
-          </button>
-          <button type="button" class="scene-pill scene-pill--ro" @click="selectScene('ro')">
-            カーディナル（RO）へ
-          </button>
-        </div>
-      </div>
-
-      <!-- IT解説 (tech): 右空間に浮上する和紙すりガラスパネル -->
-      <article v-else-if="activeScene === 'tech'" class="scene-hud scene-hud--right">
-        <div class="scene-hud__header">
-          <img src="/logo_touka.webp" alt="めされよ！" class="scene-hud__logo" width="180" height="44" />
-          <span class="scene-hud__tag scene-hud__tag--tech">IT解説</span>
-        </div>
-
-        <div class="scene-dialogue">
-          <img src="/character-icons/mesa_excited.png" alt="メサニア" class="scene-dialogue__avatar" width="52" height="52" />
-          <div class="scene-dialogue__bubble scene-dialogue__bubble--it">
-            <span class="scene-dialogue__name">メサニア</span>
-            <p>むずかしいカタカナ語も、日常のたとえと会話でスッキリ解けるぞ。</p>
+      <Transition :name="sceneTransitionClass">
+        <!-- 玄関 (portal): 中央を塞がず絵を見せる極小フローティング・チップ -->
+        <div v-if="activeScene === 'portal'" key="portal" class="scene-layer">
+          <div class="scene-portal-overlay">
+            <p class="scene-portal-overlay__lead">ふたつの世界、ひとつの玄関</p>
+            <div class="scene-portal-overlay__pills">
+              <button type="button" class="scene-pill scene-pill--tech" @click="selectScene('tech')">
+                メサニア（IT解説）へ
+              </button>
+              <button type="button" class="scene-pill scene-pill--ro" @click="selectScene('ro')">
+                カーディナル（RO）へ
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="scene-chips" aria-label="IT連載">
-          <NuxtLink to="/article/it-term/" class="scene-chip scene-chip--tech">ITことば帖</NuxtLink>
-          <NuxtLink to="/article/name-origin/" class="scene-chip scene-chip--tech">語源ものがたり</NuxtLink>
-          <NuxtLink to="/article/security-incident/" class="scene-chip scene-chip--tech">セキュリティ事件簿</NuxtLink>
-          <NuxtLink to="/motion/" class="scene-chip scene-chip--tech">CSSアニメ図鑑</NuxtLink>
-        </div>
-
-        <div v-if="latestTechArticles.length > 0" class="scene-list">
-          <div class="scene-list__label">新着のIT記事</div>
-          <ul>
-            <li v-for="article in latestTechArticles" :key="article.path">
-              <NuxtLink :to="article.path" class="scene-list__link">
-                <span class="scene-list__title">{{ article.title }}</span>
-                <time v-if="article.created_at" class="scene-list__date">{{ formatToJapaneseDate(article.created_at) }}</time>
-              </NuxtLink>
-            </li>
-          </ul>
-        </div>
-
-        <div class="scene-hud__actions">
-          <NuxtLink to="/tech" class="scene-cta scene-cta--tech">
-            <span>ITブログへ進む</span>
-            <ArrowRight :size="16" aria-hidden="true" />
-          </NuxtLink>
-        </div>
-      </article>
-
-      <!-- 動き図鑑 (motion): 和紙の色見本帳（扇状に展開するファン・デッキ） -->
-      <div v-else-if="activeScene === 'motion'" class="scene-motion-wrap">
-        <div
-          data-motion-fan
-          :data-fan-open="String(isFanOpen)"
-          role="button"
-          tabindex="0"
-          :aria-expanded="isFanOpen"
-          aria-label="和紙のモーション見本帳をひらく"
-          class="fan-deck"
-          :class="{ 'is-open': isFanOpen }"
-          @click="toggleFan"
-          @keydown.enter.prevent="toggleFan"
-          @keydown.space.prevent="toggleFan"
-        >
-          <!-- 閉じた表紙 -->
-          <div v-if="!isFanOpen" class="fan-cover">
-            <span class="fan-pin" aria-hidden="true"></span>
-            <span class="fan-cover__kicker">和紙の見本帳</span>
-            <strong class="fan-cover__title">CSSアニメ図鑑</strong>
-            <span class="fan-cover__hint">クリックで扇状にひらく ✿</span>
-          </div>
-
-          <!-- 扇状に開いた 4 枚のカード -->
-          <div v-else class="fan-spread" @click.stop>
-            <span class="fan-spread__pin" aria-hidden="true"></span>
-
-            <!-- 葉1: 筆致ライン -->
-            <div class="fan-card fan-card--1">
-              <span class="fan-card__tag">見本 01</span>
-              <strong class="fan-card__title">筆致ライン</strong>
-              <svg viewBox="0 0 120 44" class="fan-card__svg" aria-hidden="true">
-                <path d="M 8 32 Q 40 6 62 24 T 112 12" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" class="fan-brush-path" />
-              </svg>
-              <small>SVGストローク描画</small>
+        <!-- IT解説 (tech): 右空間に浮上する和紙すりガラスパネル -->
+        <div v-else-if="activeScene === 'tech'" key="tech" class="scene-layer">
+          <article class="scene-hud scene-hud--right">
+            <div class="scene-hud__header">
+              <img src="/logo_touka.webp" alt="めされよ！" class="scene-hud__logo" width="180" height="44" />
+              <span class="scene-hud__tag scene-hud__tag--tech">IT解説</span>
             </div>
 
-            <!-- 葉2: インク波紋 -->
-            <div class="fan-card fan-card--2">
-              <span class="fan-card__tag">見本 02</span>
-              <strong class="fan-card__title">インク波紋</strong>
-              <div class="fan-ripple-box" aria-hidden="true">
-                <span class="fan-ripple"></span>
-                <span class="fan-ripple fan-ripple--delay"></span>
-                <span class="fan-ripple-core"></span>
+            <div class="scene-dialogue">
+              <img src="/character-icons/mesa_excited.png" alt="メサニア" class="scene-dialogue__avatar" width="52" height="52" />
+              <div class="scene-dialogue__bubble scene-dialogue__bubble--it">
+                <span class="scene-dialogue__name">メサニア</span>
+                <p>むずかしいカタカナ語も、日常のたとえと会話でスッキリ解けるぞ。</p>
               </div>
-              <small>波紋リップル展開</small>
             </div>
 
-            <!-- 葉3: 弾む文字 -->
-            <div class="fan-card fan-card--3">
-              <span class="fan-card__tag">見本 03</span>
-              <strong class="fan-card__title">弾む文字</strong>
-              <div class="fan-bounce-word" aria-hidden="true">
-                <span style="--bi:0">め</span><span style="--bi:1">さ</span><span style="--bi:2">れ</span><span style="--bi:3">よ</span>
-              </div>
-              <small>弾性ディレイ波</small>
+            <div class="scene-chips" aria-label="IT連載">
+              <NuxtLink to="/article/it-term/" class="scene-chip scene-chip--tech">ITことば帖</NuxtLink>
+              <NuxtLink to="/article/name-origin/" class="scene-chip scene-chip--tech">語源ものがたり</NuxtLink>
+              <NuxtLink to="/article/security-incident/" class="scene-chip scene-chip--tech">セキュリティ事件簿</NuxtLink>
+              <NuxtLink to="/motion/" class="scene-chip scene-chip--tech">CSSアニメ図鑑</NuxtLink>
             </div>
 
-            <!-- 葉4: 図鑑ページへ -->
-            <NuxtLink to="/motion/" class="fan-card fan-card--4 fan-card--cta">
-              <span class="fan-card__tag">CSSアニメ図鑑</span>
-              <strong class="fan-card__title">図鑑をひらく ↗</strong>
-              <small>動く見本とコード一覧へ</small>
-            </NuxtLink>
+            <div v-if="latestTechArticles.length > 0" class="scene-list">
+              <div class="scene-list__label">新着のIT記事</div>
+              <ul>
+                <li v-for="article in latestTechArticles" :key="article.path">
+                  <NuxtLink :to="article.path" class="scene-list__link">
+                    <span class="scene-list__title">{{ article.title }}</span>
+                    <time v-if="article.created_at" class="scene-list__date">{{ formatToJapaneseDate(article.created_at) }}</time>
+                  </NuxtLink>
+                </li>
+              </ul>
+            </div>
 
-            <button type="button" class="fan-close-btn" @click="isFanOpen = false">
-              見本帳を閉じる
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- らぐなろく (ro): 左空間に浮上する和紙すりガラスパネル -->
-      <article v-else-if="activeScene === 'ro'" class="scene-hud scene-hud--left">
-        <div class="scene-hud__header">
-          <h2 class="scene-ro-heading">めされよ！<small>- らぐなろく -</small></h2>
-          <span class="scene-hud__tag scene-hud__tag--ro">らぐなろく</span>
-        </div>
-
-        <div class="scene-dialogue">
-          <img src="/chara-icon/sticker-bust-display/cd_happy.png" alt="カーディナル" class="scene-dialogue__avatar scene-dialogue__avatar--sticker" width="56" height="56" />
-          <div class="scene-dialogue__bubble scene-dialogue__bubble--ro">
-            <span class="scene-dialogue__name">カーディナル</span>
-            <p>…ようこそ、らぐなろく側へ。エンチャント支援やMAP検索をすぐ使えますよ。</p>
-          </div>
-        </div>
-
-        <div class="scene-chips" aria-label="RO公開ツール">
-          <NuxtLink v-for="tool in publicTools" :key="tool.path" :to="tool.path" class="scene-chip scene-chip--ro">
-            {{ tool.title }}
-          </NuxtLink>
-          <NuxtLink to="/ro/tool" class="scene-chip scene-chip--ro">ツール一覧</NuxtLink>
-        </div>
-
-        <div v-if="latestRoArticles.length > 0" class="scene-list">
-          <div class="scene-list__label">新着のRO記事</div>
-          <ul>
-            <li v-for="article in latestRoArticles" :key="article.path">
-              <NuxtLink :to="article.path" class="scene-list__link">
-                <span class="scene-list__title">{{ article.title }}</span>
-                <time v-if="article.created_at" class="scene-list__date">{{ formatToJapaneseDate(article.created_at) }}</time>
+            <div class="scene-hud__actions">
+              <NuxtLink to="/tech" class="scene-cta scene-cta--tech">
+                <span>ITブログへ進む</span>
+                <ArrowRight :size="16" aria-hidden="true" />
               </NuxtLink>
-            </li>
-          </ul>
+            </div>
+          </article>
         </div>
 
-        <div class="scene-hud__actions">
-          <NuxtLink to="/ro" class="scene-cta scene-cta--ro">
-            <span>ROサイトへ進む</span>
-            <ArrowRight :size="16" aria-hidden="true" />
-          </NuxtLink>
-        </div>
-      </article>
+        <!-- 動き図鑑 (motion): 和紙の色見本帳（扇状に展開・格納する双方向ファン・デッキ） -->
+        <div v-else-if="activeScene === 'motion'" key="motion" class="scene-layer">
+          <div class="scene-motion-wrap">
+            <div
+              data-motion-fan
+              :data-fan-open="String(isFanOpen)"
+              role="button"
+              tabindex="0"
+              :aria-expanded="isFanOpen"
+              aria-label="和紙のモーション見本帳をひらく"
+              class="fan-deck"
+              :class="{ 'is-open': isFanOpen }"
+              @click="toggleFan"
+              @keydown.enter.prevent="toggleFan"
+              @keydown.space.prevent="toggleFan"
+            >
+              <!-- 閉じた表紙（常時マウントし開閉トランジション） -->
+              <div class="fan-cover" :aria-hidden="isFanOpen">
+                <span class="fan-pin" aria-hidden="true"></span>
+                <span class="fan-cover__kicker">和紙の見本帳</span>
+                <strong class="fan-cover__title">CSSアニメ図鑑</strong>
+                <span class="fan-cover__hint">クリックで扇状にひらく ✿</span>
+              </div>
 
-      <!-- 案内 (about): 中央空間に浮上する案内パネル -->
-      <article v-else-if="activeScene === 'about'" class="scene-hud scene-hud--center">
-        <div class="scene-hud__header">
-          <h2 class="scene-about-heading">このサイトについて</h2>
-          <span class="scene-hud__tag scene-hud__tag--tech">めされよ！</span>
-        </div>
+              <!-- 扇状に開く 4 枚のカード（常時マウントし開閉トランジション） -->
+              <div class="fan-spread" :aria-hidden="!isFanOpen" @click.stop>
+                <span class="fan-spread__pin" aria-hidden="true"></span>
 
-        <p class="scene-about-desc">
-          初心者向けのやさしいIT用語解説ブログ（メサニア＆ユイ）と、ラグナロクオンライン攻略・自作ツール置き場（カーディナル）をひとつにまとめた個人サイトです。
-        </p>
+                <!-- 葉1: 筆致ライン -->
+                <div class="fan-card fan-card--1">
+                  <span class="fan-card__tag">見本 01</span>
+                  <strong class="fan-card__title">筆致ライン</strong>
+                  <svg viewBox="0 0 120 44" class="fan-card__svg" aria-hidden="true">
+                    <path d="M 8 32 Q 40 6 62 24 T 112 12" fill="none" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round" class="fan-brush-path" />
+                  </svg>
+                  <small>SVGストローク描画</small>
+                </div>
 
-        <div class="scene-about-casts">
-          <div class="about-cast-pill">
-            <img src="/character-icons/mesa_happy.png" alt="メサニア" width="40" height="40" />
-            <div><strong>メサニア</strong><small>IT用語・CSS図鑑案内</small></div>
+                <!-- 葉2: インク波紋 -->
+                <div class="fan-card fan-card--2">
+                  <span class="fan-card__tag">見本 02</span>
+                  <strong class="fan-card__title">インク波紋</strong>
+                  <div class="fan-ripple-box" aria-hidden="true">
+                    <span class="fan-ripple"></span>
+                    <span class="fan-ripple fan-ripple--delay"></span>
+                    <span class="fan-ripple-core"></span>
+                  </div>
+                  <small>波紋リップル展開</small>
+                </div>
+
+                <!-- 葉3: 弾む文字 -->
+                <div class="fan-card fan-card--3">
+                  <span class="fan-card__tag">見本 03</span>
+                  <strong class="fan-card__title">弾む文字</strong>
+                  <div class="fan-bounce-word" aria-hidden="true">
+                    <span style="--bi:0">め</span><span style="--bi:1">さ</span><span style="--bi:2">れ</span><span style="--bi:3">よ</span>
+                  </div>
+                  <small>弾性ディレイ波</small>
+                </div>
+
+                <!-- 葉4: 図鑑ページへ -->
+                <NuxtLink to="/motion/" class="fan-card fan-card--4 fan-card--cta" :tabindex="isFanOpen ? 0 : -1" @click.stop>
+                  <span class="fan-card__tag">CSSアニメ図鑑</span>
+                  <strong class="fan-card__title">図鑑をひらく ↗</strong>
+                  <small>動く見本とコード一覧へ</small>
+                </NuxtLink>
+
+                <button type="button" class="fan-close-btn" :tabindex="isFanOpen ? 0 : -1" @click.stop="closeFan">
+                  見本帳を閉じる
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="about-cast-pill">
-            <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="カーディナル" width="40" height="40" class="is-sticker" />
-            <div><strong>カーディナル</strong><small>RO考察・自作ツール案内</small></div>
-          </div>
         </div>
 
-        <div class="scene-chips">
-          <NuxtLink to="/about" class="scene-chip scene-chip--tech">ITサイトについて</NuxtLink>
-          <NuxtLink to="/ro/about" class="scene-chip scene-chip--ro">ROサイトについて</NuxtLink>
-          <NuxtLink to="/privacy" class="scene-chip scene-chip--tech">プライバシー</NuxtLink>
-          <a href="https://x.com/mesa2a" target="_blank" rel="noopener noreferrer" class="scene-chip scene-chip--tech">X: @mesa2a</a>
-          <a href="https://x.com/kado_mesa" target="_blank" rel="noopener noreferrer" class="scene-chip scene-chip--ro">X: @kado_mesa</a>
+        <!-- らぐなろく (ro): 左空間に浮上する和紙すりガラスパネル -->
+        <div v-else-if="activeScene === 'ro'" key="ro" class="scene-layer">
+          <article class="scene-hud scene-hud--left">
+            <div class="scene-hud__header">
+              <h2 class="scene-ro-heading">めされよ！<small>- らぐなろく -</small></h2>
+              <span class="scene-hud__tag scene-hud__tag--ro">らぐなろく</span>
+            </div>
+
+            <div class="scene-dialogue">
+              <img src="/chara-icon/sticker-bust-display/cd_happy.png" alt="カーディナル" class="scene-dialogue__avatar scene-dialogue__avatar--sticker" width="56" height="56" />
+              <div class="scene-dialogue__bubble scene-dialogue__bubble--ro">
+                <span class="scene-dialogue__name">カーディナル</span>
+                <p>…ようこそ、らぐなろく側へ。エンチャント支援やMAP検索をすぐ使えますよ。</p>
+              </div>
+            </div>
+
+            <div class="scene-chips" aria-label="RO公開ツール">
+              <NuxtLink v-for="tool in publicTools" :key="tool.path" :to="tool.path" class="scene-chip scene-chip--ro">
+                {{ tool.title }}
+              </NuxtLink>
+              <NuxtLink to="/ro/tool" class="scene-chip scene-chip--ro">ツール一覧</NuxtLink>
+            </div>
+
+            <div v-if="latestRoArticles.length > 0" class="scene-list">
+              <div class="scene-list__label">新着のRO記事</div>
+              <ul>
+                <li v-for="article in latestRoArticles" :key="article.path">
+                  <NuxtLink :to="article.path" class="scene-list__link">
+                    <span class="scene-list__title">{{ article.title }}</span>
+                    <time v-if="article.created_at" class="scene-list__date">{{ formatToJapaneseDate(article.created_at) }}</time>
+                  </NuxtLink>
+                </li>
+              </ul>
+            </div>
+
+            <div class="scene-hud__actions">
+              <NuxtLink to="/ro" class="scene-cta scene-cta--ro">
+                <span>ROサイトへ進む</span>
+                <ArrowRight :size="16" aria-hidden="true" />
+              </NuxtLink>
+            </div>
+          </article>
         </div>
-      </article>
+
+        <!-- 案内 (about): 中央空間に浮上する案内パネル -->
+        <div v-else-if="activeScene === 'about'" key="about" class="scene-layer">
+          <article class="scene-hud scene-hud--center">
+            <div class="scene-hud__header">
+              <h2 class="scene-about-heading">このサイトについて</h2>
+              <span class="scene-hud__tag scene-hud__tag--tech">めされよ！</span>
+            </div>
+
+            <p class="scene-about-desc">
+              初心者向けのやさしいIT用語解説ブログ（メサニア＆ユイ）と、ラグナロクオンライン攻略・自作ツール置き場（カーディナル）をひとつにまとめた個人サイトです。
+            </p>
+
+            <div class="scene-about-casts">
+              <div class="about-cast-pill">
+                <img src="/character-icons/mesa_happy.png" alt="メサニア" width="40" height="40" />
+                <div><strong>メサニア</strong><small>IT用語・CSS図鑑案内</small></div>
+              </div>
+              <div class="about-cast-pill">
+                <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="カーディナル" width="40" height="40" class="is-sticker" />
+                <div><strong>カーディナル</strong><small>RO考察・自作ツール案内</small></div>
+              </div>
+            </div>
+
+            <div class="scene-chips">
+              <NuxtLink to="/about" class="scene-chip scene-chip--tech">ITサイトについて</NuxtLink>
+              <NuxtLink to="/ro/about" class="scene-chip scene-chip--ro">ROサイトについて</NuxtLink>
+              <NuxtLink to="/privacy" class="scene-chip scene-chip--tech">プライバシー</NuxtLink>
+              <a href="https://x.com/mesa2a" target="_blank" rel="noopener noreferrer" class="scene-chip scene-chip--tech">X: @mesa2a</a>
+              <a href="https://x.com/kado_mesa" target="_blank" rel="noopener noreferrer" class="scene-chip scene-chip--ro">X: @kado_mesa</a>
+            </div>
+          </article>
+        </div>
+      </Transition>
     </div>
 
     <!-- 6. オリジナル外周 UI -->
@@ -320,7 +356,15 @@
     <div class="corner corner--tr">
       <button type="button" data-baton-swap class="baton-pill" @click="swapBaton">
         <img src="/character-icons/mesa_happy.png" alt="" class="baton-pill__face" :class="{ 'is-lead': focus !== 'ro' }" width="26" height="26" />
-        <span class="baton-pill__label">交代 ⇄</span>
+        <span class="baton-pill__label">
+          交代
+          <span
+            data-baton-glyph
+            class="baton-pill__glyph"
+            :style="{ transform: `rotate(${batonSpinCount * 180}deg)` }"
+            aria-hidden="true"
+          >⇄</span>
+        </span>
         <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="" class="baton-pill__face baton-pill__face--ro" :class="{ 'is-lead': focus === 'ro' }" width="26" height="26" />
       </button>
       <div class="corner-direct-links">
@@ -331,29 +375,39 @@
 
     <!-- 画面下中央: 和紙ピル型「栞（しおり）ドック」 -->
     <nav class="bookmark-dock-wrap" aria-label="めされよ！案内タブ">
-      <ul class="bookmark-dock">
-        <li v-for="scene in PORTAL_SCENES" :key="scene.id">
-          <button
-            type="button"
-            :data-scene-nav="scene.id"
-            class="bookmark-tab"
-            :class="[`is-accent-${scene.accent}`, { 'is-active': activeScene === scene.id }]"
-            @click="selectScene(scene.id)"
-          >
-            <span class="bookmark-tab__dot" aria-hidden="true"></span>
-            <span class="bookmark-tab__text">{{ scene.label }}</span>
-            <svg v-if="activeScene === scene.id" viewBox="0 0 60 8" class="bookmark-tab__brush" aria-hidden="true">
-              <path d="M 3 5 Q 28 2 57 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-            </svg>
-          </button>
-        </li>
-      </ul>
+      <div class="bookmark-dock" :class="{ 'has-slider': dockIndicator.ready }">
+        <span
+          data-dock-slider
+          class="bookmark-dock__slider"
+          :class="`is-accent-${activeSceneConfig.accent}`"
+          :style="dockSliderStyle"
+          aria-hidden="true"
+        ></span>
+        <ul class="bookmark-dock__list">
+          <li v-for="scene in PORTAL_SCENES" :key="scene.id">
+            <button
+              :ref="(el) => setTabRef(scene.id, el)"
+              type="button"
+              :data-scene-nav="scene.id"
+              class="bookmark-tab"
+              :class="[`is-accent-${scene.accent}`, { 'is-active': activeScene === scene.id }]"
+              @click="selectScene(scene.id)"
+            >
+              <span class="bookmark-tab__dot" aria-hidden="true"></span>
+              <span class="bookmark-tab__text">{{ scene.label }}</span>
+              <svg v-if="activeScene === scene.id" viewBox="0 0 60 8" class="bookmark-tab__brush" aria-hidden="true">
+                <path d="M 3 5 Q 28 2 57 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </div>
     </nav>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowRight } from 'lucide-vue-next'
 import { formatToJapaneseDate } from '~/utils/dateFormat'
 import {
@@ -363,8 +417,11 @@ import {
   getNextBatonScene,
   getPortalScene,
   resolvePortalFocus,
+  resolveSceneTransition,
   stepSpring,
+  type PortalSceneAccent,
   type PortalSceneId,
+  type PortalSceneTransition,
 } from '~/utils/portalStage'
 
 export interface PortalArticleSummary {
@@ -396,7 +453,17 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const roVideoRef = ref<HTMLVideoElement | null>(null)
 
 const activeScene = ref<PortalSceneId>('portal')
+const sceneTransition = ref<PortalSceneTransition>('instant')
 const isFanOpen = ref<boolean>(false)
+const batonSpinCount = ref<number>(0)
+const slashEnergy = ref<number>(0)
+
+const tabButtonRefs = new Map<PortalSceneId, HTMLElement>()
+const dockIndicator = ref<{ left: number; width: number; ready: boolean }>({
+  left: 0,
+  width: 0,
+  ready: false,
+})
 
 const targetRatio = ref<number>(0.5)
 const currentRatio = ref<number>(0.5)
@@ -406,12 +473,35 @@ const isDragging = ref<boolean>(false)
 const pointer = ref({ x: 0.5, y: 0.5, vx: 0, vy: 0, lastX: 0.5, lastY: 0.5 })
 
 const activeSceneConfig = computed(() => getPortalScene(activeScene.value))
+const sceneTransitionClass = computed(() => `scene-${sceneTransition.value}`)
 const focus = computed(() => resolvePortalFocus(targetRatio.value))
 const geometry = computed(() => computeSlashGeometry(currentRatio.value, 7))
 const boundaryGlowOpacity = computed(() => {
   const r = currentRatio.value
   if (r <= 0.02 || r >= 0.98) return 0
-  return 0.9
+  return Math.min(1, 0.85 + slashEnergy.value * 0.15)
+})
+const slashGlowBackOpacity = computed(() => {
+  const r = currentRatio.value
+  if (r <= 0.02 || r >= 0.98) return 0
+  const speedBoost = Math.min(0.45, Math.abs(velocity) * 6)
+  return Math.min(0.85, 0.14 + slashEnergy.value * 0.55 + speedBoost)
+})
+const ambientVeilOpacity = computed(() => {
+  if (activeScene.value === 'motion') return 0.2
+  if (activeScene.value === 'about') return 0.28
+  return 0
+})
+
+const dockSliderStyle = computed(() => {
+  if (!dockIndicator.value.ready) {
+    return { opacity: 0 }
+  }
+  return {
+    opacity: 1,
+    width: `${dockIndicator.value.width}px`,
+    transform: `translate3d(${dockIndicator.value.left}px, 0, 0)`,
+  }
 })
 
 const cameraStyle = computed(() => {
@@ -430,6 +520,24 @@ const cameraStyle = computed(() => {
     filter: cfg.blurPx > 0 ? `blur(${cfg.blurPx}px)` : 'none',
   }
 })
+
+function setTabRef(id: PortalSceneId, el: unknown) {
+  if (el instanceof HTMLElement) {
+    tabButtonRefs.set(id, el)
+  } else {
+    tabButtonRefs.delete(id)
+  }
+}
+
+function updateDockIndicator() {
+  const btn = tabButtonRefs.get(activeScene.value)
+  if (!btn) return
+  const width = btn.offsetWidth
+  const left = btn.offsetLeft
+  if (width > 0) {
+    dockIndicator.value = { left, width, ready: true }
+  }
+}
 
 interface Particle {
   x: number
@@ -470,8 +578,14 @@ const bursts: BurstDot[] = []
 let rafId: number | null = null
 let motionMediaQuery: MediaQueryList | null = null
 
-function spawnBatonBurst(xNorm: number) {
+function spawnBatonBurst(xNorm: number, accent: PortalSceneAccent = 'rose') {
   if (prefersReducedMotion.value) return
+  const paletteByAccent: Record<PortalSceneAccent, readonly [string, string, string]> = {
+    rose: ['#e11d48', '#fb7185', '#ffd451'],
+    honey: ['#f59e0b', '#ffd451', '#fb7185'],
+    ice: ['#0284c7', '#38bdf8', '#ffd451'],
+  }
+  const palette = paletteByAccent[accent]
   for (let i = 0; i < 16; i++) {
     const angle = (Math.PI * 2 * i) / 16
     const speed = 0.002 + (i % 3) * 0.0012
@@ -481,43 +595,57 @@ function spawnBatonBurst(xNorm: number) {
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       life: 1,
-      color: i % 3 === 0 ? '#e11d48' : i % 3 === 1 ? '#ffd451' : '#38bdf8',
+      color: palette[i % 3] ?? '#ffd451',
       size: 2.8 + (i % 3) * 1.1,
     })
   }
 }
 
-function applyRatio(next: number, emitBurst: boolean) {
+function applyRatio(next: number, emitBurst: boolean, accent: PortalSceneAccent = activeSceneConfig.value.accent) {
   const clamped = clampSplitRatio(next)
   const diff = Math.abs(targetRatio.value - clamped)
   targetRatio.value = clamped
   if (prefersReducedMotion.value) {
     currentRatio.value = clamped
     velocity = 0
+    slashEnergy.value = 0
   } else {
-    if (emitBurst && diff > 0.25) {
-      spawnBatonBurst(geometry.value.midX / 100)
+    if (emitBurst && (diff > 0.05 || slashEnergy.value > 0.5)) {
+      spawnBatonBurst(geometry.value.midX / 100, accent)
     }
     ensureLoopRunning()
   }
 }
 
 function selectScene(id: PortalSceneId) {
+  const prev = activeScene.value
   const cfg = getPortalScene(id)
+  sceneTransition.value = resolveSceneTransition(prev, cfg.id, prefersReducedMotion.value)
   activeScene.value = cfg.id
   if (cfg.id !== 'motion') {
     isFanOpen.value = false
   }
-  applyRatio(cfg.ratio, true)
+  const changed = prev !== cfg.id
+  if (changed && !prefersReducedMotion.value) {
+    slashEnergy.value = 1
+  }
+  applyRatio(cfg.ratio, changed, cfg.accent)
 }
 
 function swapBaton() {
+  if (!prefersReducedMotion.value) {
+    batonSpinCount.value += 1
+  }
   const nextScene = getNextBatonScene(focus.value)
   selectScene(nextScene)
 }
 
 function toggleFan() {
   isFanOpen.value = !isFanOpen.value
+}
+
+function closeFan() {
+  isFanOpen.value = false
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -685,7 +813,10 @@ function tick() {
     const step = stepSpring(currentRatio.value, targetRatio.value, velocity)
     currentRatio.value = step.value
     velocity = step.velocity
-    keepGoing = !step.settled || bursts.length > 0 || !prefersReducedMotion.value
+    if (slashEnergy.value > 0) {
+      slashEnergy.value = slashEnergy.value < 0.01 ? 0 : slashEnergy.value * 0.9
+    }
+    keepGoing = !step.settled || bursts.length > 0 || slashEnergy.value > 0 || !prefersReducedMotion.value
   }
 
   drawCanvasFrame()
@@ -705,6 +836,8 @@ function handleReducedMotionChange(event: MediaQueryListEvent) {
   if (event.matches) {
     currentRatio.value = targetRatio.value
     velocity = 0
+    slashEnergy.value = 0
+    sceneTransition.value = 'instant'
     roVideoRef.value?.pause()
     if (rafId !== null && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(rafId)
@@ -729,6 +862,10 @@ function handleVisibilityChange() {
   }
 }
 
+watch(activeScene, () => {
+  nextTick(updateDockIndicator)
+})
+
 onMounted(() => {
   prefersReducedMotion.value = checkPrefersReducedMotion()
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -739,7 +876,9 @@ onMounted(() => {
   }
   window.addEventListener('pointerup', onGlobalPointerUp)
   window.addEventListener('keydown', onGlobalKeydown)
+  window.addEventListener('resize', updateDockIndicator)
   document.addEventListener('visibilitychange', handleVisibilityChange)
+  nextTick(updateDockIndicator)
 
   const nuxtApp = typeof useNuxtApp === 'function' ? (useNuxtApp() as { $gsap?: any }) : null
   if (!prefersReducedMotion.value && nuxtApp?.$gsap && stageRef.value) {
@@ -773,6 +912,7 @@ onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('pointerup', onGlobalPointerUp)
     window.removeEventListener('keydown', onGlobalKeydown)
+    window.removeEventListener('resize', updateDockIndicator)
   }
   if (typeof document !== 'undefined') {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
@@ -892,6 +1032,7 @@ onBeforeUnmount(() => {
   pointer-events: none;
   user-select: none;
   opacity: 0.075;
+  transition: opacity 0.55s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 
   &--tech {
     left: 4%;
@@ -904,6 +1045,25 @@ onBeforeUnmount(() => {
     bottom: 15%;
     color: #0284c7;
   }
+
+  &.is-emphasized {
+    opacity: 0.13;
+    transform: translate3d(0, -6px, 0) scale(1.03);
+  }
+
+  &.is-receded {
+    opacity: 0.03;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+}
+
+.world-ambient-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 250, 247, 0.72), rgba(255, 241, 242, 0.48));
+  transition: opacity 0.5s ease;
 }
 
 /* 和モダン角飾り & 柔らかい和紙ヴィネット */
@@ -963,10 +1123,17 @@ onBeforeUnmount(() => {
   box-shadow: 0 10px 24px rgba(43, 37, 40, 0.22);
   cursor: ew-resize;
   touch-action: none;
-  transition: transform 0.2s ease, opacity 0.25s ease;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, box-shadow 0.24s ease;
 
   &:hover {
     transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  &.is-dragging {
+    transform: translate(-50%, -50%) scale(1.18);
+    box-shadow:
+      0 0 0 8px rgba(255, 212, 81, 0.28),
+      0 14px 32px rgba(43, 37, 40, 0.28);
   }
 
   &:focus-visible {
@@ -975,16 +1142,104 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 中央ステージ */
+/* 中央ステージ＆シーン遷移トランジション */
 .hub-stage-body {
   position: absolute;
   inset: 0;
   z-index: 9;
+  pointer-events: none;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4.75rem clamp(1rem, 4vw, 3.5rem) 5.5rem;
   pointer-events: none;
+}
+
+.scene-from-right-enter-active,
+.scene-from-left-enter-active {
+  transition:
+    opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.52s ease;
+}
+
+.scene-from-right-leave-active,
+.scene-from-left-leave-active {
+  transition:
+    opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.34s ease;
+}
+
+.scene-from-right-enter-from {
+  opacity: 0;
+  transform: translate3d(38px, 6px, 0) scale(0.96);
+  filter: blur(6px);
+}
+
+.scene-from-right-leave-to {
+  opacity: 0;
+  transform: translate3d(-26px, 0, 0) scale(0.97);
+  filter: blur(4px);
+}
+
+.scene-from-left-enter-from {
+  opacity: 0;
+  transform: translate3d(-38px, 6px, 0) scale(0.96);
+  filter: blur(6px);
+}
+
+.scene-from-left-leave-to {
+  opacity: 0;
+  transform: translate3d(26px, 0, 0) scale(0.97);
+  filter: blur(4px);
+}
+
+.scene-bloom-enter-active {
+  transition:
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.48s ease;
+}
+
+.scene-bloom-leave-active {
+  transition:
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.3s ease;
+}
+
+.scene-bloom-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0) scale(0.94);
+  filter: blur(6px);
+}
+
+.scene-bloom-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.96);
+  filter: blur(4px);
+}
+
+.scene-instant-enter-active,
+.scene-instant-leave-active {
+  transition: none;
+}
+
+@keyframes hudChildReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .scene-portal-overlay {
@@ -1005,6 +1260,7 @@ onBeforeUnmount(() => {
   font-weight: 800;
   letter-spacing: 0.04em;
   box-shadow: 0 8px 20px rgba(43, 37, 40, 0.08);
+  animation: hudChildReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .scene-portal-overlay__pills {
@@ -1012,6 +1268,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
+  animation: hudChildReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
 }
 
 .scene-pill {
@@ -1027,6 +1284,10 @@ onBeforeUnmount(() => {
 
   &:hover {
     transform: translateY(-2px) scale(1.03);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.97);
   }
 
   &--tech {
@@ -1051,6 +1312,16 @@ onBeforeUnmount(() => {
   box-shadow: 0 22px 48px rgba(43, 37, 40, 0.15);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+
+  & > * {
+    animation: hudChildReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  & > *:nth-child(1) { animation-delay: 40ms; }
+  & > *:nth-child(2) { animation-delay: 80ms; }
+  & > *:nth-child(3) { animation-delay: 120ms; }
+  & > *:nth-child(4) { animation-delay: 160ms; }
+  & > *:nth-child(5) { animation-delay: 200ms; }
 
   &--right { margin-left: auto; }
   &--left { margin-right: auto; }
@@ -1298,7 +1569,7 @@ onBeforeUnmount(() => {
   &--ro { background: linear-gradient(135deg, #0284c7, #38bdf8); }
 }
 
-/* 動き図鑑: 和紙の色見本帳（扇状に展開するファン・デッキ） */
+/* 動き図鑑: 和紙の色見本帳（扇状に展開・格納する双方向ファン・デッキ） */
 .scene-motion-wrap {
   pointer-events: auto;
   display: flex;
@@ -1307,12 +1578,23 @@ onBeforeUnmount(() => {
 }
 
 .fan-deck {
+  position: relative;
+  width: min(92vw, 560px);
+  height: 300px;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   outline: none;
+
+  &.is-open {
+    cursor: default;
+  }
 }
 
 .fan-cover {
   position: relative;
+  grid-area: 1 / 1;
+  z-index: 2;
   width: 210px;
   height: 256px;
   border-radius: 18px;
@@ -1328,10 +1610,19 @@ onBeforeUnmount(() => {
   gap: 0.55rem;
   padding: 1.5rem;
   text-align: center;
-  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  pointer-events: auto;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
 
   &:hover {
     transform: translateY(-5px) rotate(-1.5deg);
+  }
+
+  .fan-deck.is-open & {
+    opacity: 0;
+    transform: scale(0.84) translateY(14px) rotate(-5deg);
+    pointer-events: none;
   }
 
   &__kicker {
@@ -1373,11 +1664,29 @@ onBeforeUnmount(() => {
 
 .fan-spread {
   position: relative;
-  width: min(92vw, 560px);
+  grid-area: 1 / 1;
+  z-index: 3;
+  width: 100%;
   height: 300px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  pointer-events: none;
+
+  .fan-deck.is-open & {
+    pointer-events: auto;
+  }
+
+  &__pin {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    .fan-deck.is-open & {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+  }
 }
 
 .fan-card {
@@ -1398,7 +1707,31 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  --fan-angle: 0deg;
+  --fan-y: 0px;
+  --fan-delay: 0ms;
+  opacity: 0;
+  transform: rotate(0deg) translateY(18px) scale(0.82);
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.26s ease,
+    box-shadow 0.25s ease;
+
+  .fan-deck.is-open & {
+    opacity: 1;
+    transform: rotate(var(--fan-angle)) translateY(var(--fan-y)) scale(1);
+    pointer-events: auto;
+    transition:
+      transform 0.54s cubic-bezier(0.34, 1.48, 0.64, 1) var(--fan-delay),
+      opacity 0.32s ease var(--fan-delay),
+      box-shadow 0.25s ease;
+
+    &:hover {
+      transform: rotate(var(--fan-angle)) translateY(calc(var(--fan-y) - 10px)) scale(1.04);
+      z-index: 4;
+    }
+  }
 
   &__tag {
     font-size: 0.66rem;
@@ -1421,10 +1754,10 @@ onBeforeUnmount(() => {
     font-weight: 600;
   }
 
-  &--1 { transform: rotate(-21deg) translateY(-6px); animation: fanOpen1 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  &--2 { transform: rotate(-7deg) translateY(-10px); animation: fanOpen2 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  &--3 { transform: rotate(7deg) translateY(-10px); animation: fanOpen3 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  &--4 { transform: rotate(21deg) translateY(-6px); animation: fanOpen4 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  &--1 { --fan-angle: -21deg; --fan-y: -6px; --fan-delay: 0ms; }
+  &--2 { --fan-angle: -7deg; --fan-y: -10px; --fan-delay: 45ms; }
+  &--3 { --fan-angle: 7deg; --fan-y: -10px; --fan-delay: 90ms; }
+  &--4 { --fan-angle: 21deg; --fan-y: -6px; --fan-delay: 135ms; }
 
   &--cta {
     text-decoration: none;
@@ -1446,11 +1779,6 @@ onBeforeUnmount(() => {
     }
   }
 }
-
-@keyframes fanOpen1 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(-21deg) translateY(-6px); opacity: 1; } }
-@keyframes fanOpen2 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(-7deg) translateY(-10px); opacity: 1; } }
-@keyframes fanOpen3 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(7deg) translateY(-10px); opacity: 1; } }
-@keyframes fanOpen4 { from { transform: rotate(0deg) scale(0.86); opacity: 0; } to { transform: rotate(21deg) translateY(-6px); opacity: 1; } }
 
 .fan-card__svg {
   width: 100%;
@@ -1529,6 +1857,25 @@ onBeforeUnmount(() => {
   font-weight: 800;
   color: #2b2528;
   cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px) scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.32s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  .fan-deck.is-open & {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition:
+      opacity 0.32s ease 0.16s,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
 
   &:hover {
     border-color: #e11d48;
@@ -1654,10 +2001,18 @@ onBeforeUnmount(() => {
   }
 
   &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
     font-size: 0.75rem;
     font-weight: 800;
     color: #2b2528;
     padding: 0 0.15rem;
+  }
+
+  &__glyph {
+    display: inline-block;
+    transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 }
 
@@ -1693,8 +2048,7 @@ onBeforeUnmount(() => {
 }
 
 .bookmark-dock {
-  list-style: none;
-  margin: 0;
+  position: relative;
   padding: 0.38rem 0.5rem;
   border-radius: 9999px;
   background: rgba(255, 250, 247, 0.9);
@@ -1702,14 +2056,47 @@ onBeforeUnmount(() => {
   box-shadow: 0 14px 32px rgba(43, 37, 40, 0.14);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
   overflow-x: auto;
+
+  &__list {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  &__slider {
+    position: absolute;
+    top: 0.38rem;
+    bottom: 0.38rem;
+    left: 0;
+    border-radius: 9999px;
+    z-index: 0;
+    pointer-events: none;
+    background: #fff1f2;
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.32s ease,
+      opacity 0.2s ease;
+
+    &.is-accent-honey {
+      background: #fef3c7;
+    }
+
+    &.is-accent-ice {
+      background: #e0f2fe;
+    }
+  }
 }
 
 .bookmark-tab {
   position: relative;
+  z-index: 1;
   border: 0;
   background: transparent;
   border-radius: 9999px;
@@ -1722,7 +2109,7 @@ onBeforeUnmount(() => {
   color: #5c4f55;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.24s ease, background-color 0.24s ease, transform 0.16s ease;
 
   &__dot {
     width: 6px;
@@ -1730,7 +2117,7 @@ onBeforeUnmount(() => {
     border-radius: 9999px;
     background: #e11d48;
     opacity: 0.45;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   &.is-accent-honey &__dot { background: #d97706; }
@@ -1741,9 +2128,12 @@ onBeforeUnmount(() => {
     background: rgba(43, 37, 40, 0.04);
   }
 
+  &:active {
+    transform: scale(0.95);
+  }
+
   &.is-active {
     color: #be123c;
-    background: #fff1f2;
 
     .bookmark-tab__dot {
       opacity: 1;
@@ -1753,11 +2143,21 @@ onBeforeUnmount(() => {
 
   &.is-active.is-accent-honey {
     color: #92400e;
-    background: #fef3c7;
   }
 
   &.is-active.is-accent-ice {
     color: #075985;
+  }
+
+  .bookmark-dock:not(.has-slider) &.is-active {
+    background: #fff1f2;
+  }
+
+  .bookmark-dock:not(.has-slider) &.is-active.is-accent-honey {
+    background: #fef3c7;
+  }
+
+  .bookmark-dock:not(.has-slider) &.is-active.is-accent-ice {
     background: #e0f2fe;
   }
 
@@ -1769,7 +2169,17 @@ onBeforeUnmount(() => {
     width: 60%;
     height: 6px;
     pointer-events: none;
+
+    path {
+      stroke-dasharray: 64;
+      animation: bookmarkBrushDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
   }
+}
+
+@keyframes bookmarkBrushDraw {
+  from { stroke-dashoffset: 64; opacity: 0.35; }
+  to { stroke-dashoffset: 0; opacity: 1; }
 }
 
 @media (max-width: 720px) {
@@ -1798,17 +2208,57 @@ onBeforeUnmount(() => {
   }
 }
 
+[data-reduced-motion='true'] {
+  .world-halo-ring,
+  .fan-brush-path,
+  .fan-ripple,
+  .fan-bounce-word span,
+  .scene-hud > *,
+  .scene-portal-overlay__lead,
+  .scene-portal-overlay__pills,
+  .bookmark-tab__brush path {
+    animation: none;
+  }
+
+  .hub-camera,
+  .fan-cover,
+  .fan-card,
+  .fan-close-btn,
+  .bookmark-dock__slider,
+  .baton-pill__glyph,
+  .world-watermark,
+  .world-ambient-veil {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .world-halo-ring,
   .fan-brush-path,
   .fan-ripple,
   .fan-bounce-word span,
-  .fan-card {
+  .scene-hud > *,
+  .scene-portal-overlay__lead,
+  .scene-portal-overlay__pills,
+  .bookmark-tab__brush path {
     animation: none;
   }
 
-  .hub-camera {
-    transition: opacity 0.2s ease;
+  .hub-camera,
+  .fan-cover,
+  .fan-card,
+  .fan-close-btn,
+  .bookmark-dock__slider,
+  .baton-pill__glyph,
+  .world-watermark,
+  .world-ambient-veil,
+  .scene-from-right-enter-active,
+  .scene-from-right-leave-active,
+  .scene-from-left-enter-active,
+  .scene-from-left-leave-active,
+  .scene-bloom-enter-active,
+  .scene-bloom-leave-active {
+    transition: none;
   }
 }
 </style>
