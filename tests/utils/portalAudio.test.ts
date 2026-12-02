@@ -108,7 +108,27 @@ describe('portalAudio utilities', () => {
     engine.playRipple('ro')
     expect(createdOscillators.length).toBeGreaterThan(beforeRipple)
 
+    const beforeChime = createdOscillators.length
+    engine.playVoiceChime('mesa', 'happy')
+    expect(createdOscillators.length).toBeGreaterThan(beforeChime)
+
+    const beforePanicChime = createdOscillators.length
+    engine.playVoiceChime('cd', 'panic')
+    expect(createdOscillators.length).toBeGreaterThan(beforePanicChime)
+
     engine.dispose()
     expect(mockCtx.close).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not throw or synthesize voice chimes while muted or without AudioContext', () => {
+    const { mockCtx, createdOscillators } = createMockAudioContext()
+    const engine = createPortalAudioEngine(() => mockCtx)
+    engine.playVoiceChime('mesa', 'excited')
+    engine.playVoiceChime('yui', 'panic')
+    expect(createdOscillators).toHaveLength(0)
+
+    const nullEngine = createPortalAudioEngine(() => null)
+    nullEngine.setEnabled(true)
+    expect(() => nullEngine.playVoiceChime('cd', 'happy')).not.toThrow()
   })
 })

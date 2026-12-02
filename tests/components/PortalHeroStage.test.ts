@@ -303,4 +303,60 @@ describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedu
     await soundToggle.trigger('click')
     expect(soundToggle.attributes('aria-pressed')).toBe('false')
   })
+
+  it('reacts live to character pokes, card hovers, stage ripples, and sound toggles', async () => {
+    const wrapper = mount(PortalHeroStage, {
+      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
+        publicTools: sampleTools,
+      },
+      global: {
+        stubs: {
+          NuxtLink: NuxtLinkStub,
+        },
+      },
+    })
+
+    // 玄関（portal）にメサニアとカーディナルのライブキャストが待機し、つつくと反応が段階的に変化する
+    const mesaStageActor = wrapper.find('[data-portal-actor="mesa"]')
+    const cdStageActor = wrapper.find('[data-portal-actor="cd"]')
+    expect(mesaStageActor.exists()).toBe(true)
+    expect(cdStageActor.exists()).toBe(true)
+
+    const mesaTrigger = mesaStageActor.find('[data-actor-trigger]')
+    await mesaTrigger.trigger('click')
+    expect(wrapper.find('[data-portal-actor="mesa"]').attributes('data-emotion')).toBe('happy')
+    await mesaTrigger.trigger('click')
+    await mesaTrigger.trigger('click')
+    expect(wrapper.find('[data-portal-actor="mesa"]').attributes('data-emotion')).toBe('panic')
+
+    // IT解説（tech）シーン：セキュリティ事件簿にホバーするとユイが慌てて登場し、CSSアニメ図鑑ではメサニアが盛り上がる
+    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
+    expect(wrapper.find('[data-portal-actor="mesa"]').exists()).toBe(true)
+
+    const securityCard = wrapper.find('[data-reaction-card="security-incident"]')
+    expect(securityCard.exists()).toBe(true)
+    await securityCard.trigger('pointerenter')
+    expect(wrapper.find('[data-portal-actor="yui"]').exists()).toBe(true)
+    expect(wrapper.find('[data-portal-actor="yui"]').attributes('data-emotion')).toBe('panic')
+
+    const motionCard = wrapper.find('[data-reaction-card="motion"]')
+    await motionCard.trigger('pointerenter')
+    expect(wrapper.find('[data-portal-actor="mesa"]').exists()).toBe(true)
+    expect(wrapper.find('[data-portal-actor="mesa"]').attributes('data-emotion')).toBe('excited')
+
+    // らぐなろく（ro）シーン：公開ツールカードにホバーするとカーディナルがツール名に触れて反応する
+    await wrapper.find('[data-scene-nav="ro"]').trigger('click')
+    const roToolCard = wrapper.find('[data-reaction-card="ro-tool"]')
+    expect(roToolCard.exists()).toBe(true)
+    await roToolCard.trigger('pointerenter')
+    const cdActor = wrapper.find('[data-portal-actor="cd"]')
+    expect(cdActor.exists()).toBe(true)
+    expect(cdActor.text()).toContain('エンチャント支援')
+
+    // 音ONトグルでもキャラクターがリアクションする
+    await wrapper.find('[data-sound-toggle]').trigger('click')
+    expect(wrapper.find('[data-portal-actor="cd"]').attributes('data-emotion')).toBe('happy')
+  })
 })
