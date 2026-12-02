@@ -12,7 +12,15 @@ const sampleTools = [
   { path: '/ro/tool/monster-map', title: 'モンスターMAP検索', description: '狩場検索' },
 ]
 
-describe('PortalHeroStage', () => {
+const sampleTechArticles = [
+  { path: '/article/it-term/dns', title: 'DNSとは？', created_at: '2026-11-28' },
+]
+
+const sampleRoArticles = [
+  { path: '/ro/blog/2026-06-08', title: 'エンチャント支援ツールを作りました', created_at: '2026-06-08' },
+]
+
+describe('PortalHeroStage (viewport-locked spatial hub)', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'matchMedia',
@@ -29,42 +37,11 @@ describe('PortalHeroStage', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders full-bleed IT & RO visuals, both characters, and destination links', () => {
+  it('renders 01-05 scene navigation, real IT & RO visuals, mood toggle, and slider', () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
-        techArticleCount: 204,
-        publicTools: sampleTools,
-      },
-      global: {
-        stubs: {
-          NuxtLink: NuxtLinkStub,
-        },
-      },
-    })
-
-    const html = wrapper.html()
-    expect(html).toContain('/hero.webp')
-    expect(html).toContain('/top-hero-desk.mp4')
-    expect(html).toContain('/top-hero-desk-poster.webp')
-    expect(html).toContain('/character-icons/mesa_')
-    expect(html).toContain('/chara-icon/sticker-bust-display/cd_')
-
-    const links = wrapper.findAll('a').map(a => a.attributes('href'))
-    expect(links).toContain('/tech')
-    expect(links).toContain('/ro')
-    expect(links).toContain('/ro/tool/enchant')
-    expect(links).toContain('/ro/tool/monster-map')
-
-    const slider = wrapper.find('[role="slider"]')
-    expect(slider.exists()).toBe(true)
-    expect(slider.attributes('aria-valuemin')).toBe('0')
-    expect(slider.attributes('aria-valuemax')).toBe('100')
-    expect(slider.attributes('aria-valuenow')).toBeDefined()
-  })
-
-  it('switches focus between tech, split, and ro via baton controls and slider keys', async () => {
-    const wrapper = mount(PortalHeroStage, {
-      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
         publicTools: sampleTools,
       },
       global: {
@@ -75,22 +52,86 @@ describe('PortalHeroStage', () => {
     })
 
     const root = wrapper.find('[data-portal-stage]')
+    expect(root.exists()).toBe(true)
+    expect(root.attributes('data-scene')).toBe('portal')
     expect(root.attributes('data-focus')).toBe('split')
+    expect(root.attributes('data-mood')).toBe('day')
 
-    await wrapper.find('[data-focus-target="ro"]').trigger('click')
-    expect(root.attributes('data-focus')).toBe('ro')
+    const html = wrapper.html()
+    expect(html).toContain('/hero.webp')
+    expect(html).toContain('/top-hero-desk.mp4')
+    expect(html).toContain('/top-hero-desk-poster.webp')
 
-    await wrapper.find('[data-focus-target="tech"]').trigger('click')
-    expect(root.attributes('data-focus')).toBe('tech')
-
-    await wrapper.find('[data-baton-swap]').trigger('click')
-    expect(root.attributes('data-focus')).toBe('ro')
+    expect(wrapper.findAll('[data-scene-nav]').length).toBe(5)
+    expect(wrapper.find('[data-mood-toggle]').exists()).toBe(true)
+    expect(wrapper.find('[data-baton-swap]').exists()).toBe(true)
 
     const slider = wrapper.find('[role="slider"]')
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    expect(root.attributes('data-focus')).not.toBe('ro')
+    expect(slider.exists()).toBe(true)
+    expect(slider.attributes('aria-valuemin')).toBe('0')
+    expect(slider.attributes('aria-valuemax')).toBe('100')
+  })
+
+  it('transitions seamlessly across 01-05 scenes, baton swap, motion cube unfold, and Day/Dusk mood', async () => {
+    const wrapper = mount(PortalHeroStage, {
+      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
+        publicTools: sampleTools,
+      },
+      global: {
+        stubs: {
+          NuxtLink: NuxtLinkStub,
+        },
+      },
+    })
+
+    const root = wrapper.find('[data-portal-stage]')
+
+    // 02 IT / Tech
+    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-focus')).toBe('tech')
+    expect(wrapper.html()).toContain('/character-icons/mesa_')
+    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/tech')
+    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/article/it-term/dns')
+
+    // バトンタッチで RO へ
+    await wrapper.find('[data-baton-swap]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('ro')
+    expect(root.attributes('data-focus')).toBe('ro')
+    expect(wrapper.html()).toContain('/chara-icon/sticker-bust-display/cd_')
+    const roLinks = wrapper.findAll('a').map(a => a.attributes('href'))
+    expect(roLinks).toContain('/ro')
+    expect(roLinks).toContain('/ro/tool/enchant')
+    expect(roLinks).toContain('/ro/blog/2026-06-08')
+
+    // 03 Motion: キューブをクリックして展開図へ変形
+    await wrapper.find('[data-scene-nav="motion"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('motion')
+    const cube = wrapper.find('[data-motion-cube]')
+    expect(cube.exists()).toBe(true)
+    expect(cube.attributes('data-cube-unfolded')).toBe('false')
+    await cube.trigger('click')
+    expect(cube.attributes('data-cube-unfolded')).toBe('true')
+    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/motion/')
+
+    // 05 About
+    await wrapper.find('[data-scene-nav="about"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('about')
+    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/about')
+
+    // Day <-> Dusk 環境光切替
+    await wrapper.find('[data-mood-toggle]').trigger('click')
+    expect(root.attributes('data-mood')).toBe('dusk')
+    await wrapper.find('[data-mood-toggle]').trigger('click')
+    expect(root.attributes('data-mood')).toBe('day')
+
+    // スライダーのキーボード操作
+    const slider = wrapper.find('[role="slider"]')
+    await slider.trigger('keydown', { key: 'ArrowRight' })
+    await slider.trigger('keydown', { key: 'ArrowRight' })
+    expect(root.attributes('data-focus')).toBe('ro')
   })
 
   it('respects prefers-reduced-motion and disables video autoplay', () => {
@@ -106,6 +147,8 @@ describe('PortalHeroStage', () => {
 
     const wrapper = mount(PortalHeroStage, {
       props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
         publicTools: sampleTools,
       },
       global: {

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  PORTAL_SCENES,
   clampSplitRatio,
   computeSlashGeometry,
+  getNextBatonScene,
+  getPortalScene,
   resolvePortalFocus,
   stepSpring,
 } from '../../app/utils/portalStage'
@@ -54,6 +57,23 @@ describe('portalStage utilities', () => {
       expect(resolvePortalFocus(0.67)).toBe('split')
       expect(resolvePortalFocus(0.68)).toBe('ro')
       expect(resolvePortalFocus(1)).toBe('ro')
+    })
+  })
+
+  describe('PORTAL_SCENES, getPortalScene, and getNextBatonScene', () => {
+    it('defines 01 Portal through 05 About scenes with camera parameters', () => {
+      expect(PORTAL_SCENES.map(s => `${s.index}:${s.id}`)).toEqual([
+        '01:portal',
+        '02:tech',
+        '03:motion',
+        '04:ro',
+        '05:about',
+      ])
+      expect(getPortalScene('tech')).toMatchObject({ id: 'tech', ratio: 0, castLabel: 'MESANIA' })
+      expect(getPortalScene('ro')).toMatchObject({ id: 'ro', ratio: 1, castLabel: 'CARDINAL' })
+      expect(getNextBatonScene('tech')).toBe('ro')
+      expect(getNextBatonScene('split')).toBe('ro')
+      expect(getNextBatonScene('ro')).toBe('tech')
     })
   })
 
