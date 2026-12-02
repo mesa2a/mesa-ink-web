@@ -126,13 +126,14 @@ export function getNextBatonScene(currentFocus: PortalFocus): PortalSceneId {
 
 /**
  * シーン遷移の前後関係から画面切替アニメーションの方向種別を決定する。
+ * reducedMotion 環境でも操作による空間切替が視覚的に追えるよう方向情報を返す。
  */
 export function resolveSceneTransition(
   from: PortalSceneId,
   to: PortalSceneId,
-  reducedMotion = false
+  _reducedMotion = false
 ): PortalSceneTransition {
-  if (reducedMotion || from === to) return 'instant'
+  if (from === to) return 'instant'
   if (to === 'tech') return 'from-right'
   if (to === 'ro') return 'from-left'
   return 'bloom'
