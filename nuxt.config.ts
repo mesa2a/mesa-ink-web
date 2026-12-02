@@ -63,6 +63,7 @@ export default defineNuxtConfig({
     compatibilityDate: '2026-03-21',
     prerender: {
       routes: [
+        '/404.html',
         '/sitemap.xml',
         '/sitemap-images.xml',
         '/',
@@ -273,6 +274,7 @@ export default defineNuxtConfig({
   },
 
   experimental: {
+    prerenderErrorPages: true,
     viewTransition: true,
     payloadExtraction: true,
     defaults: {
