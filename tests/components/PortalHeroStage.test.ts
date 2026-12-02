@@ -20,7 +20,7 @@ const sampleRoArticles = [
   { path: '/ro/blog/2026-06-08', title: 'エンチャント支援ツールを作りました', created_at: '2026-06-08' },
 ]
 
-describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
+describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll sync)', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'matchMedia',
@@ -34,10 +34,11 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
   })
 
-  it('renders original Japanese bookmark dock, brand logo, and real IT/RO visuals without imitated UI chrome', () => {
+  it('renders 4-scene bookmark dock, world entry cards, brand visuals, and no imitated/floating chrome', () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -55,11 +56,13 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
     expect(root.exists()).toBe(true)
     expect(root.attributes('data-scene')).toBe('portal')
     expect(root.attributes('data-focus')).toBe('split')
+    expect(root.attributes('data-transition')).toBe('instant')
     expect(root.attributes('data-mood')).toBeUndefined()
 
-    // 参考サイトに似ていた記号（Day/Dusk切替・立体キューブ・ブロックカーソル）が撤去されていること
+    // 参考サイトに似ていた記号やポータルから浮いていたファン見本帳が撤去されていること
     expect(wrapper.find('[data-mood-toggle]').exists()).toBe(false)
     expect(wrapper.find('[data-motion-cube]').exists()).toBe(false)
+    expect(wrapper.find('[data-motion-fan]').exists()).toBe(false)
 
     const html = wrapper.html()
     expect(html).not.toContain('▮')
@@ -70,21 +73,24 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
 
     const navTabs = wrapper.findAll('[data-scene-nav]')
     expect(navTabs.map(t => t.text().trim())).toEqual([
-      '玄関',
       'IT解説',
-      '動き図鑑',
+      '玄関',
       'らぐなろく',
       '案内',
     ])
 
+    expect(wrapper.find('[data-dock-slider]').exists()).toBe(true)
     expect(wrapper.find('[data-baton-swap]').exists()).toBe(true)
+    expect(wrapper.find('[data-world-card="tech"]').exists()).toBe(true)
+    expect(wrapper.find('[data-world-card="ro"]').exists()).toBe(true)
+
     const slider = wrapper.find('[role="slider"]')
     expect(slider.exists()).toBe(true)
     expect(slider.attributes('aria-valuemin')).toBe('0')
     expect(slider.attributes('aria-valuemax')).toBe('100')
   })
 
-  it('switches scenes, unfolds the washi motion fan deck, swaps baton, and handles slider keys', async () => {
+  it('switches scenes via world cards, baton swap, integrated motion preview, and RO tool cards', async () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -100,11 +106,18 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
 
     const root = wrapper.find('[data-portal-stage]')
 
-    // IT解説
-    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
+    // 玄関のIT側カードクリックで IT解説へ
+    await wrapper.find('[data-world-card="tech"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('tech')
     expect(root.attributes('data-focus')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
     expect(wrapper.html()).toContain('/character-icons/mesa_')
+
+    // IT解説内にCSSアニメ図鑑プレビューが自然統合されていること
+    const motionPreview = wrapper.find('[data-motion-preview]')
+    expect(motionPreview.exists()).toBe(true)
+    expect(motionPreview.attributes('href')).toBe('/motion/')
+
     const techLinks = wrapper.findAll('a').map(a => a.attributes('href'))
     expect(techLinks).toContain('/tech')
     expect(techLinks).toContain('/article/it-term/dns')
@@ -113,35 +126,110 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
     await wrapper.find('[data-baton-swap]').trigger('click')
     expect(root.attributes('data-scene')).toBe('ro')
     expect(root.attributes('data-focus')).toBe('ro')
+    expect(root.attributes('data-transition')).toBe('from-left')
+    const glyph = wrapper.find('[data-baton-glyph]')
+    expect(glyph.exists()).toBe(true)
+    expect(glyph.attributes('style')).toContain('rotate(180deg)')
     expect(wrapper.html()).toContain('/chara-icon/sticker-bust-display/cd_')
+    expect(wrapper.text()).toContain('装備とエンチャント検索')
     const roLinks = wrapper.findAll('a').map(a => a.attributes('href'))
     expect(roLinks).toContain('/ro')
     expect(roLinks).toContain('/ro/tool/enchant')
     expect(roLinks).toContain('/ro/blog/2026-06-08')
 
-    // 動き図鑑: 和紙見本帳をクリックして扇状に展開
-    await wrapper.find('[data-scene-nav="motion"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('motion')
-    const fan = wrapper.find('[data-motion-fan]')
-    expect(fan.exists()).toBe(true)
-    expect(fan.attributes('data-fan-open')).toBe('false')
-    await fan.trigger('click')
-    expect(fan.attributes('data-fan-open')).toBe('true')
-    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/motion/')
+    // もう一度バトン交代で IT解説へ
+    await wrapper.find('[data-baton-swap]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
+    expect(glyph.attributes('style')).toContain('rotate(360deg)')
 
-    // 案内
+    // 案内タブ
     await wrapper.find('[data-scene-nav="about"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('about')
+    expect(root.attributes('data-transition')).toBe('bloom')
     expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/about')
+  })
 
-    // スライダーキー操作
+  it('syncs displayed scene and transition animation on slider keys, pointer drag, and wheel scroll', async () => {
+    vi.useFakeTimers()
+
+    const wrapper = mount(PortalHeroStage, {
+      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
+        publicTools: sampleTools,
+      },
+      global: {
+        stubs: {
+          NuxtLink: NuxtLinkStub,
+        },
+      },
+    })
+
+    const root = wrapper.find('[data-portal-stage]')
     const slider = wrapper.find('[role="slider"]')
+
+    // スライダーキー操作で表示シーンもアニメーション切替されること
     await slider.trigger('keydown', { key: 'ArrowRight' })
     await slider.trigger('keydown', { key: 'ArrowRight' })
     expect(root.attributes('data-focus')).toBe('ro')
+    expect(root.attributes('data-scene')).toBe('ro')
+    expect(root.attributes('data-transition')).toBe('from-left')
+
+    await slider.trigger('keydown', { key: 'ArrowLeft' })
+    await slider.trigger('keydown', { key: 'ArrowLeft' })
+    expect(root.attributes('data-scene')).toBe('portal')
+    expect(root.attributes('data-transition')).toBe('bloom')
+
+    await slider.trigger('keydown', { key: 'ArrowLeft' })
+    await slider.trigger('keydown', { key: 'ArrowLeft' })
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
+
+    // ポインタードラッグでリアルタイムに表示シーンが切り替わること
+    vi.spyOn(root.element, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 1000,
+      height: 600,
+      right: 1000,
+      bottom: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+
+    await slider.trigger('pointerdown', { pointerId: 1 })
+    await root.trigger('pointermove', { clientX: 150, clientY: 300 })
+    expect(root.attributes('data-scene')).toBe('ro')
+    expect(root.attributes('data-transition')).toBe('from-left')
+
+    await root.trigger('pointermove', { clientX: 850, clientY: 300 })
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
+
+    window.dispatchEvent(new Event('pointerup'))
+
+    // 玄関へ戻し、マウスホイールスクロールでシーンがアニメーション遷移すること
+    await wrapper.find('[data-scene-nav="portal"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('portal')
+
+    await root.trigger('wheel', { deltaY: 120, deltaX: 0 })
+    expect(root.attributes('data-scene')).toBe('ro')
+    expect(root.attributes('data-transition')).toBe('from-left')
+
+    vi.advanceTimersByTime(450)
+    await root.trigger('wheel', { deltaY: -120, deltaX: 0 })
+    expect(root.attributes('data-scene')).toBe('portal')
+    expect(root.attributes('data-transition')).toBe('bloom')
+
+    vi.advanceTimersByTime(450)
+    await root.trigger('wheel', { deltaY: -120, deltaX: 0 })
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
   })
 
-  it('respects prefers-reduced-motion and disables video autoplay', () => {
+  it('respects prefers-reduced-motion, disables video autoplay, and keeps transitions instant', async () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockImplementation((query: string) => ({
@@ -170,112 +258,7 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
     const video = wrapper.find('video')
     expect(video.exists()).toBe(true)
     expect(video.attributes('autoplay')).toBeUndefined()
-  })
 
-  it('tracks scene transition direction, baton glyph rotation, and bookmark dock slider on interaction', async () => {
-    const wrapper = mount(PortalHeroStage, {
-      props: {
-        latestTechArticles: sampleTechArticles,
-        latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
-      },
-      global: {
-        stubs: {
-          NuxtLink: NuxtLinkStub,
-        },
-      },
-    })
-
-    const root = wrapper.find('[data-portal-stage]')
-    expect(root.attributes('data-transition')).toBe('instant')
-    expect(wrapper.find('[data-dock-slider]').exists()).toBe(true)
-
-    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
-
-    await wrapper.find('[data-baton-swap]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('ro')
-    expect(root.attributes('data-transition')).toBe('from-left')
-    const glyph = wrapper.find('[data-baton-glyph]')
-    expect(glyph.exists()).toBe(true)
-    expect(glyph.attributes('style')).toContain('rotate(180deg)')
-
-    await wrapper.find('[data-baton-swap]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
-    expect(glyph.attributes('style')).toContain('rotate(360deg)')
-
-    await wrapper.find('[data-scene-nav="motion"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('motion')
-    expect(root.attributes('data-transition')).toBe('bloom')
-  })
-
-  it('keeps both fan cover and spread cards mounted for smooth open and close folding transitions', async () => {
-    const wrapper = mount(PortalHeroStage, {
-      props: {
-        latestTechArticles: sampleTechArticles,
-        latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
-      },
-      global: {
-        stubs: {
-          NuxtLink: NuxtLinkStub,
-        },
-      },
-    })
-
-    await wrapper.find('[data-scene-nav="motion"]').trigger('click')
-    const fan = wrapper.find('[data-motion-fan]')
-    const cover = fan.find('.fan-cover')
-    const spread = fan.find('.fan-spread')
-    const cta = fan.find('.fan-card--cta')
-
-    expect(fan.attributes('data-fan-open')).toBe('false')
-    expect(cover.exists()).toBe(true)
-    expect(spread.exists()).toBe(true)
-    expect(cover.attributes('aria-hidden')).toBe('false')
-    expect(spread.attributes('aria-hidden')).toBe('true')
-    expect(cta.attributes('tabindex')).toBe('-1')
-
-    await fan.trigger('click')
-    expect(fan.attributes('data-fan-open')).toBe('true')
-    expect(cover.attributes('aria-hidden')).toBe('true')
-    expect(spread.attributes('aria-hidden')).toBe('false')
-    expect(cta.attributes('tabindex')).toBe('0')
-
-    await fan.find('.fan-close-btn').trigger('click')
-    expect(fan.attributes('data-fan-open')).toBe('false')
-    expect(cover.attributes('aria-hidden')).toBe('false')
-    expect(spread.attributes('aria-hidden')).toBe('true')
-    expect(cta.attributes('tabindex')).toBe('-1')
-  })
-
-  it('keeps scene transition instant when prefers-reduced-motion is enabled', async () => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('prefers-reduced-motion'),
-        media: query,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      }))
-    )
-
-    const wrapper = mount(PortalHeroStage, {
-      props: {
-        latestTechArticles: sampleTechArticles,
-        latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
-      },
-      global: {
-        stubs: {
-          NuxtLink: NuxtLinkStub,
-        },
-      },
-    })
-
-    const root = wrapper.find('[data-portal-stage]')
     await wrapper.find('[data-scene-nav="tech"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('tech')
     expect(root.attributes('data-transition')).toBe('instant')

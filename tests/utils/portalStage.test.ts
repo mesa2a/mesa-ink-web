@@ -6,7 +6,10 @@ import {
   getNextBatonScene,
   getPortalScene,
   resolvePortalFocus,
+  resolveSceneFromRatio,
   resolveSceneTransition,
+  resolveSnapRatio,
+  resolveWheelNextScene,
   stepSpring,
 } from '../../app/utils/portalStage'
 
@@ -62,16 +65,17 @@ describe('portalStage utilities', () => {
   })
 
   describe('PORTAL_SCENES, getPortalScene, and getNextBatonScene', () => {
-    it('defines original Japanese bookmark labels and accents without numbered index prefixes', () => {
+    it('defines 4 unified scenes ordered left-to-right (tech, portal, ro, about) without standalone motion tab', () => {
       expect(PORTAL_SCENES.map(s => `${s.id}:${s.label}:${s.accent}`)).toEqual([
-        'portal:玄関:rose',
         'tech:IT解説:rose',
-        'motion:動き図鑑:honey',
+        'portal:玄関:rose',
         'ro:らぐなろく:ice',
-        'about:案内:rose',
+        'about:案内:honey',
       ])
       expect(getPortalScene('tech')).toMatchObject({ id: 'tech', label: 'IT解説', ratio: 0, accent: 'rose' })
+      expect(getPortalScene('portal')).toMatchObject({ id: 'portal', label: '玄関', ratio: 0.5, accent: 'rose' })
       expect(getPortalScene('ro')).toMatchObject({ id: 'ro', label: 'らぐなろく', ratio: 1, accent: 'ice' })
+      expect(getPortalScene('about')).toMatchObject({ id: 'about', label: '案内', ratio: 0.5, accent: 'honey' })
       expect(getNextBatonScene('tech')).toBe('ro')
       expect(getNextBatonScene('split')).toBe('ro')
       expect(getNextBatonScene('ro')).toBe('tech')
@@ -104,10 +108,41 @@ describe('portalStage utilities', () => {
       expect(resolveSceneTransition('tech', 'ro')).toBe('from-left')
       expect(resolveSceneTransition('ro', 'tech')).toBe('from-right')
       expect(resolveSceneTransition('tech', 'portal')).toBe('bloom')
-      expect(resolveSceneTransition('portal', 'motion')).toBe('bloom')
-      expect(resolveSceneTransition('motion', 'about')).toBe('bloom')
+      expect(resolveSceneTransition('portal', 'about')).toBe('bloom')
       expect(resolveSceneTransition('tech', 'tech')).toBe('instant')
       expect(resolveSceneTransition('portal', 'tech', true)).toBe('instant')
+    })
+  })
+
+  describe('resolveSceneFromRatio and resolveSnapRatio', () => {
+    it('maps continuous split ratio to active scene and nearest snap stop', () => {
+      expect(resolveSceneFromRatio(0)).toBe('tech')
+      expect(resolveSceneFromRatio(0.32)).toBe('tech')
+      expect(resolveSceneFromRatio(0.33)).toBe('portal')
+      expect(resolveSceneFromRatio(0.5)).toBe('portal')
+      expect(resolveSceneFromRatio(0.67)).toBe('portal')
+      expect(resolveSceneFromRatio(0.68)).toBe('ro')
+      expect(resolveSceneFromRatio(1)).toBe('ro')
+
+      expect(resolveSnapRatio(0.2)).toBe(0)
+      expect(resolveSnapRatio(0.5)).toBe(0.5)
+      expect(resolveSnapRatio(0.85)).toBe(1)
+    })
+  })
+
+  describe('resolveWheelNextScene', () => {
+    it('steps smoothly between tech, portal, and ro on scroll wheel delta', () => {
+      expect(resolveWheelNextScene('tech', 120)).toBe('portal')
+      expect(resolveWheelNextScene('portal', 120)).toBe('ro')
+      expect(resolveWheelNextScene('ro', 120)).toBe('ro')
+      expect(resolveWheelNextScene('about', 120)).toBe('ro')
+
+      expect(resolveWheelNextScene('ro', -120)).toBe('portal')
+      expect(resolveWheelNextScene('portal', -120)).toBe('tech')
+      expect(resolveWheelNextScene('tech', -120)).toBe('tech')
+      expect(resolveWheelNextScene('about', -120)).toBe('tech')
+
+      expect(resolveWheelNextScene('portal', 0)).toBe('portal')
     })
   })
 })
