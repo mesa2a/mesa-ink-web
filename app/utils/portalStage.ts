@@ -2,8 +2,15 @@ export type PortalFocus = 'tech' | 'split' | 'ro'
 export type PortalSceneId = 'tech' | 'portal' | 'ro' | 'about'
 export type PortalSceneAccent = 'rose' | 'honey' | 'ice'
 export type PortalSceneTransition = 'from-right' | 'from-left' | 'bloom' | 'instant'
+export type PortalBookSpread = 'closed' | 'tech' | 'ro' | 'about'
 
 export const WHEEL_COOLDOWN_MS = 380
+
+export interface BookPose {
+  spread: PortalBookSpread
+  pageTurnDeg: number
+  spineTiltY: number
+}
 
 export interface PortalSceneConfig {
   id: PortalSceneId
@@ -137,6 +144,22 @@ export function resolveSceneTransition(
   if (to === 'tech') return 'from-right'
   if (to === 'ro') return 'from-left'
   return 'bloom'
+}
+
+/**
+ * スプリット比率と現在シーンから 3D 二世界の書の姿勢（見開き状態・ページ回転角・背表紙傾き）を算出する。
+ */
+export function computeBookPose(ratio: number, scene: PortalSceneId): BookPose {
+  const r = clampSplitRatio(ratio)
+  const spread: PortalBookSpread = scene === 'portal' ? 'closed' : scene
+  const pageTurnDeg = r === 0 ? 0 : -r * 180
+  const spineTiltY = (r - 0.5) * 18
+
+  return {
+    spread,
+    pageTurnDeg,
+    spineTiltY,
+  }
 }
 
 /**
