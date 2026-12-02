@@ -1,0 +1,507 @@
+{
+ "id": "cat-hero",
+ "slug": "hero",
+ "letter": "A",
+ "en": "Hero",
+ "title": "ヒーロー・見出し",
+ "lead": "ファーストビューと見出しの登場。最初の 1 秒で「動くサイトだ」と伝える。",
+ "accent": "pink",
+ "count": 25,
+ "common": ".stage {\n  --speed: var(--global-speed, 1);\n  --ink: #4b4a5e;\n  position: relative; aspect-ratio: 16 / 9; overflow: hidden;\n  background: #eaf6ff;\n  container-type: inline-size;   /* cqi 単位（幅の 1%）を使うため */\n  isolation: isolate;\n  font-family: var(--font-body);\n}\n.stage > * { pointer-events: none; }\n.stage.cool { --ink: #fff; }   /* かっこいい側は暗い背景に白線 */\n\n/* 複数の演出で使う土台 */\n.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }   /* 白フラッシュ */\n.fx-cam   { position: absolute; inset: 0; }                                   /* カメラ（画面ごと揺らす） */\n.fx-scene {                                                                   /* 画面転換の前後シーン */\n  position: absolute; inset: 0; display: grid; place-items: center;\n  font: 700 14cqi/1 var(--font-en); color: var(--ink);\n}\n.fx-scene.a { background: #d7eeff; }\n.fx-scene.b { background: #ffe3ef; }\n.fx-scene.b.swap { opacity: 0; }\n.fx-persp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 90cqi; }  /* 3D 用 */\n.fx-label {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 2cqi 4cqi;\n  border-radius: 999px; background: rgba(255, 255, 255, .78); border: .3cqi solid var(--ink);\n  font: 700 4.6cqi/1 var(--font-en); letter-spacing: .14em; color: var(--ink); white-space: nowrap;\n}\n/* UI デモ共通：ボタン・ダミー写真・小カード */\n.fx-btn {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%;\n  display: inline-flex; align-items: center; gap: 1.5cqi; padding: 3.2cqi 7cqi; border-radius: 999px;\n  font: 700 4.4cqi/1 var(--font-body); letter-spacing: .04em; white-space: nowrap;\n  color: #ff6fa8; background: #fff; border: .4cqi solid #ff8fb8;\n  overflow: hidden; isolation: isolate;\n}\n.fx-photo { position: relative; background: linear-gradient(135deg, #8fd0ff, #c9b8ff 55%, #ff9ec4); }   /* 写真の代わり */\n.fx-photo::after { content: \"\"; position: absolute; inset: 0; background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, .55), transparent 40%); }\n.fx-card-ui { position: relative; background: #fff; border-radius: 3cqi; box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); overflow: hidden; }\n/* 数値を補間できるように登録（カウントアップ、ハーフトーン、グラデ枠） */\n@property --n   { syntax: \"<integer>\"; inherits: false; initial-value: 0; }\n@property --dot { syntax: \"<length>\";  inherits: false; initial-value: 0px; }\n@property --a   { syntax: \"<angle>\";   inherits: false; initial-value: 0deg; }",
+ "prev": null,
+ "next": {
+  "slug": "buttons",
+  "title": "ボタン・リンク",
+  "en": "Button"
+ },
+ "all": [
+  {
+   "slug": "hero",
+   "title": "ヒーロー・見出し",
+   "en": "Hero",
+   "letter": "A",
+   "count": 25
+  },
+  {
+   "slug": "buttons",
+   "title": "ボタン・リンク",
+   "en": "Button",
+   "letter": "B",
+   "count": 38
+  },
+  {
+   "slug": "cards",
+   "title": "カード・画像",
+   "en": "Card & Image",
+   "letter": "C",
+   "count": 29
+  },
+  {
+   "slug": "enter",
+   "title": "登場・スクロール",
+   "en": "Scroll",
+   "letter": "D",
+   "count": 26
+  },
+  {
+   "slug": "ui",
+   "title": "ナビ・UI 部品",
+   "en": "UI Parts",
+   "letter": "E",
+   "count": 67
+  },
+  {
+   "slug": "trans",
+   "title": "画面転換",
+   "en": "Transition",
+   "letter": "F",
+   "count": 39
+  },
+  {
+   "slug": "bg",
+   "title": "背景",
+   "en": "Background",
+   "letter": "G",
+   "count": 27
+  },
+  {
+   "slug": "fx",
+   "title": "エフェクト・3D",
+   "en": "Effect & 3D",
+   "letter": "H",
+   "count": 49
+  }
+ ],
+ "cards": [
+  {
+   "id": "text-reveal",
+   "no": 1,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "マスクで現れる見出し",
+   "en": "Text Reveal",
+   "tags": [
+    "overflow: hidden",
+    "translate",
+    "行ごとに遅延"
+   ],
+   "desc": "ヒーロー見出しの定番。各行を <code>overflow: hidden</code> の窓で包み、中の文字を下から上へ。窓があるので文字が「浮き出る」ように見える。行ごとに 0.12 秒ずつ遅らせる。",
+   "stage": "<div class=\"stage stage-reveal\" aria-hidden=\"true\">\n  <h2 class=\"fx-reveal\"><span><i>ふわっと、</i></span><span><i>はじまる。</i></span><span><i>CSS MOTION</i></span></h2>\n</div>",
+   "css": ".stage-reveal { background: linear-gradient(135deg, #eaf6ff, #fff0f6); }\n.fx-reveal { position: absolute; inset: 0; display: grid; place-content: center; gap: .6cqi; margin: 0; font: 700 8cqi/1.3 var(--font-display); color: var(--ink); text-align: center; }\n.fx-reveal span { display: block; overflow: hidden; }        /* 窓。この中で文字を上下させる */\n.fx-reveal i { display: block; font-style: normal; translate: 0 110%; }\n.fx-reveal span:nth-child(3) i { font: 700 4cqi/1.4 var(--font-en); letter-spacing: .3em; color: #ff6fa8; }\n.play .fx-reveal i { animation: reveal-up calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n.play .fx-reveal span:nth-child(2) i { animation-delay: calc(.12s / var(--speed)); }   /* 行ごとに少し遅らせる */\n.play .fx-reveal span:nth-child(3) i { animation-delay: calc(.24s / var(--speed)); }\n@keyframes reveal-up { 0%, 8% { translate: 0 110%; } 25%, 75% { translate: 0 0; } 88%, 100% { translate: 0 -110%; } }",
+   "features": []
+  },
+  {
+   "id": "heading-underline",
+   "no": 2,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "見出しと下線の登場",
+   "en": "Section Heading",
+   "tags": [
+    "3 段の遅延",
+    "scaleX",
+    "transform-origin"
+   ],
+   "desc": "英字ラベル → 見出し → 下線の順に 0.15 秒ずつ遅らせて出す。下線は <code>scaleX</code> を左起点で伸ばす。セクション見出しにそのまま使える構成。",
+   "stage": "<div class=\"stage stage-hul\" aria-hidden=\"true\">\n  <div class=\"fx-hul\"><small>SERVICE</small><strong>できること</strong><i></i></div>\n</div>",
+   "css": ".stage-hul { background: #fff; }\n.fx-hul { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.2cqi; text-align: center; }\n.fx-hul small  { font: 700 3.2cqi/1 var(--font-en); letter-spacing: .3em; color: #ff6fa8; opacity: 0; }\n.fx-hul strong { font: 700 8cqi/1.3 var(--font-display); color: var(--ink); opacity: 0; translate: 0 2cqi; }\n.fx-hul i { width: 14cqi; height: .8cqi; border-radius: 1cqi; background: linear-gradient(90deg, #ff8fb8, #c9b8ff); transform: scaleX(0); transform-origin: left; }\n.play .fx-hul small  { animation: hul-fade calc(4s / var(--speed)) infinite; }\n.play .fx-hul strong { animation: hul-up   calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; animation-delay: calc(.15s / var(--speed)); }\n.play .fx-hul i      { animation: hul-line calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; animation-delay: calc(.4s / var(--speed)); }\n@keyframes hul-fade { 0%, 5% { opacity: 0; } 20%, 80% { opacity: 1; } 92%, 100% { opacity: 0; } }\n@keyframes hul-up   { 0%, 5% { opacity: 0; translate: 0 2cqi; } 20%, 80% { opacity: 1; translate: 0 0; } 92%, 100% { opacity: 0; } }\n@keyframes hul-line { 0%, 5% { transform: scaleX(0); } 25%, 80% { transform: scaleX(1); } 92%, 100% { transform: scaleX(1); opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "typewriter",
+   "no": 3,
+   "accent": "lemon",
+   "tone": "cute",
+   "title": "タイプライター",
+   "en": "Typewriter",
+   "tags": [
+    "steps()",
+    "width",
+    "カーソル点滅"
+   ],
+   "desc": "幅を <code>steps(文字数)</code> で広げる定番の手法。全角文字は 1 文字 = 1em なので、10 文字なら <code>width: 10em</code>。右端の <code>border-right</code> を点滅させるとカーソルになる。",
+   "stage": "<div class=\"stage stage-type\" aria-hidden=\"true\">\n  <p class=\"fx-tw\"><span>きょうも、いい天気。</span></p>\n</div>",
+   "css": ".stage-type { background: #fffaf0; }\n.fx-tw { position: absolute; inset: 0; display: grid; place-items: center start; padding-left: 10%; margin: 0; font: 700 7.5cqi/1.3 var(--font-display); color: var(--ink); }\n.fx-tw span { display: inline-block; width: 0; overflow: hidden; white-space: nowrap; border-right: .3cqi solid var(--ink); }\n.play .fx-tw span {\n  animation:\n    tw-type  calc(4.5s / var(--speed)) steps(10) infinite,   /* 10 文字 */\n    tw-caret calc(.7s / var(--speed)) step-end infinite;\n}\n@keyframes tw-type  { 0%, 8% { width: 0; } 55%, 100% { width: 10em; } }   /* 全角 1 文字 = 1em */\n@keyframes tw-caret { 50% { border-color: transparent; } }",
+   "features": []
+  },
+  {
+   "id": "kinetic",
+   "no": 4,
+   "accent": "sky",
+   "tone": "cool",
+   "title": "キネティックタイポ",
+   "en": "Kinetic Type",
+   "tags": [
+    "span 分割",
+    "--i で遅延",
+    "行き過ぎ"
+   ],
+   "desc": "文字を 1 つずつ <code>span</code> にして、下から回転しながら飛び込ませる。<code>--i</code> で 0.07 秒ずつ遅らせるだけで「波」になる。退場は上へ。",
+   "stage": "<div class=\"stage stage-kinetic cool\" aria-hidden=\"true\">\n  <div class=\"fx-kinetic-bar\"></div>\n  <div class=\"fx-kinetic\"><span style=\"--i:0\">L</span><span style=\"--i:1\">I</span><span style=\"--i:2\">V</span><span style=\"--i:3\">E</span><span style=\"--i:4\">!</span><span style=\"--i:5\">!</span></div>\n</div>",
+   "css": ".stage-kinetic { background: #0b0c16; }\n.fx-kinetic-bar {\n  position: absolute; left: 0; right: 0; top: 50%; height: 26cqi;\n  background: #3ef2ff; transform: translateY(-50%) scaleX(0); transform-origin: left;\n}\n.fx-kinetic { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; font: 400 24cqi/1 var(--font-cool-en); letter-spacing: .06em; color: #0b0c16; }\n.fx-kinetic span { display: inline-block; opacity: 0; translate: 0 120%; rotate: 10deg; }\n.play .fx-kinetic-bar { animation: kbar calc(3s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n.play .fx-kinetic span {\n  animation: k-letter calc(3s / var(--speed)) cubic-bezier(.2, 1, .3, 1) infinite;\n  animation-delay: calc(var(--i) * .06s / var(--speed));   /* 1 文字ずつ */\n}\n@keyframes kbar {\n  0%        { transform: translateY(-50%) scaleX(0); transform-origin: left; }\n  12%, 78%  { transform: translateY(-50%) scaleX(1); transform-origin: left; }\n  79%       { transform-origin: right; }                 /* 退場は右を支点に */\n  90%, 100% { transform: translateY(-50%) scaleX(0); transform-origin: right; }\n}\n@keyframes k-letter {\n  0%, 5%    { opacity: 0; translate: 0 120%;  rotate: 10deg; }\n  18%, 70%  { opacity: 1; translate: 0 0;     rotate: 0deg; }\n  82%, 100% { opacity: 0; translate: 0 -120%; rotate: -6deg; }\n}",
+   "features": []
+  },
+  {
+   "id": "gradient-text",
+   "no": 5,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "流れるグラデ文字",
+   "en": "Gradient Text",
+   "tags": [
+    "background-clip: text",
+    "background-position",
+    "継ぎ目なし"
+   ],
+   "desc": "グラデーションを文字で切り抜き、背景位置を流す。両端を同じ色にして <code>background-size: 200%</code> にすると、継ぎ目なくループする。",
+   "stage": "<div class=\"stage stage-gradtext\" aria-hidden=\"true\">\n  <div class=\"fx-gradtext\"><span>COLORFUL</span></div>\n</div>",
+   "css": ".stage-gradtext { background: #fff; }\n.fx-gradtext { position: absolute; inset: 0; display: grid; place-items: center; font: 700 15cqi/1 var(--font-en); letter-spacing: .03em; }\n.fx-gradtext span {\n  background: linear-gradient(90deg, #ff8fb8, #ffd45e, #6fd3b3, #6fbcff, #c9b8ff, #ff8fb8) 0 0 / 200% 100%;\n  -webkit-background-clip: text; background-clip: text; color: transparent;\n}\n.play .fx-gradtext span { animation: grad-flow calc(3s / var(--speed)) linear infinite; }\n@keyframes grad-flow { to { background-position: -200% 0; } }   /* 両端が同じ色なので継ぎ目なし */",
+   "features": []
+  },
+  {
+   "id": "marker",
+   "no": 6,
+   "accent": "lemon",
+   "tone": "cute",
+   "title": "マーカーを引く",
+   "en": "Highlight",
+   "tags": [
+    "background-size",
+    "linear-gradient",
+    "no-repeat"
+   ],
+   "desc": "文字の下半分だけ色が付くグラデーションを背景にして、<code>background-size</code> を 0% から 100% へ。蛍光ペンで左から引いたように見える。少し傾けるとより手書き風。",
+   "stage": "<div class=\"stage stage-marker\" aria-hidden=\"true\">\n  <p class=\"fx-marker\"><span>だいじなところ</span></p>\n</div>",
+   "css": ".stage-marker { background: #fff5e8; }\n.fx-marker { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 9cqi/1.4 var(--font-display); color: var(--ink); }\n.fx-marker span {\n  padding: 0 .2em; rotate: -1.5deg;\n  background: linear-gradient(transparent 45%, #fff0b8 45% 90%, transparent 90%) no-repeat 0 0 / 0% 100%;\n}\n.play .fx-marker span { animation: marker-draw calc(3.6s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n@keyframes marker-draw {\n  0%, 12%   { background-size: 0% 100%;   opacity: 1; }\n  45%, 80%  { background-size: 100% 100%; opacity: 1; }   /* 左から引く */\n  92%, 100% { background-size: 100% 100%; opacity: 0; }\n}",
+   "features": []
+  },
+  {
+   "id": "wave-text",
+   "no": 7,
+   "accent": "mint",
+   "tone": "cute",
+   "title": "ゆらゆら文字",
+   "en": "Wave Text",
+   "tags": [
+    "alternate",
+    "負の delay",
+    "常時ループ"
+   ],
+   "desc": "上下の往復を文字ごとに位相ずらし。<code>animation-delay</code> を負にすると最初から波の形で始まる。ローディング中のテキストや、ロゴのアクセントに。",
+   "stage": "<div class=\"stage stage-wavetext\" aria-hidden=\"true\">\n  <div class=\"fx-wavetext\"><span style=\"--i:0\">ゆ</span><span style=\"--i:1\">ら</span><span style=\"--i:2\">ゆ</span><span style=\"--i:3\">ら</span><span style=\"--i:4\">〜</span></div>\n</div>",
+   "css": ".stage-wavetext { background: #d9f5ec; }\n.fx-wavetext { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: .05em; font: 700 12cqi/1 var(--font-display); color: var(--ink); }\n.fx-wavetext span { display: inline-block; }\n.fx-wavetext span:nth-child(even) { color: #ff8fb8; }\n.play .fx-wavetext span {\n  animation: wave-y calc(.9s / var(--speed)) ease-in-out infinite alternate;\n  animation-delay: calc(var(--i) * -.14s / var(--speed));   /* 負の delay で位相をずらす */\n}\n@keyframes wave-y { from { translate: 0 -2cqi; rotate: -4deg; } to { translate: 0 2cqi; rotate: 4deg; } }",
+   "features": []
+  },
+  {
+   "id": "zoom-blur",
+   "no": 8,
+   "accent": "lavender",
+   "tone": "cool",
+   "title": "ズームブラー",
+   "en": "Zoom Blur",
+   "tags": [
+    "filter: blur()",
+    "scale 3 → 1",
+    "opacity"
+   ],
+   "desc": "大きくぼやけた状態から、縮みながらピントが合う。<code>filter: blur()</code> は重めなので、使うのは登場の一瞬だけにして、止まったら <code>blur(0)</code> に戻す。",
+   "stage": "<div class=\"stage stage-zoom cool\" aria-hidden=\"true\">\n  <div class=\"fx-zoomtext\">ドーン!!</div>\n</div>",
+   "css": ".stage-zoom { background: #171a2b; }\n.fx-zoomtext {\n  position: absolute; inset: 0; display: grid; place-items: center;\n  font: 400 16cqi/1 var(--font-cool); color: #ff4fa3;\n  -webkit-text-stroke: .5cqi #fff; paint-order: stroke fill;\n  transform: scale(3); opacity: 0; filter: blur(2cqi);\n}\n.play .fx-zoomtext { animation: zoom-in calc(3s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n@keyframes zoom-in {\n  0%, 5%    { transform: scale(3);  opacity: 0; filter: blur(2cqi); }   /* 大きくぼやけた状態から */\n  22%, 78%  { transform: scale(1);  opacity: 1; filter: blur(0); }\n  92%, 100% { transform: scale(.6); opacity: 0; filter: blur(1cqi); }\n}",
+   "features": []
+  },
+  {
+   "id": "subtitle",
+   "no": 9,
+   "accent": "sky",
+   "tone": "cool",
+   "title": "シネマ風タイトル",
+   "en": "Cinematic Title",
+   "tags": [
+    "letter-spacing",
+    "filter: blur()",
+    "レターボックス"
+   ],
+   "desc": "黒帯が上下から閉じ、タイトルがぼやけた状態から文字間を詰めながら結像する。<code>letter-spacing</code> と <code>filter: blur()</code> を同時に動かすと「ピントが合う」感じになる。",
+   "stage": "<div class=\"stage stage-subtitle cool\" aria-hidden=\"true\">\n  <div class=\"fx-bar top\"></div>\n  <div class=\"fx-bar bottom\"></div>\n  <div class=\"fx-ep\">\n    <small>EPISODE 03</small>\n    <strong>はじまりの音</strong>\n  </div>\n  <div class=\"fx-rule\"></div>\n</div>",
+   "css": ".stage-subtitle { background: linear-gradient(180deg, #1b2a4a, #0e1220 60%); }\n.fx-bar { position: absolute; left: 0; right: 0; height: 18%; background: #000; transform: scaleY(0); }\n.fx-bar.top    { top: 0;    transform-origin: top; }\n.fx-bar.bottom { bottom: 0; transform-origin: bottom; }\n.fx-ep { position: absolute; inset: 0; display: grid; place-content: center; gap: 2cqi; text-align: center; color: #fff; }\n.fx-ep small  { font: 400 4cqi/1 var(--font-cool-en); letter-spacing: .5em; color: #ffe14d; opacity: 0; }\n.fx-ep strong { font: 400 9cqi/1.2 var(--font-cool); letter-spacing: 1em; white-space: nowrap; opacity: 0; filter: blur(2cqi); }\n.fx-rule { position: absolute; left: 25%; right: 25%; top: 50%; margin-top: 12cqi; height: .3cqi; background: #fff; transform: scaleX(0); }\n.play .fx-bar       { animation: bar-in   calc(5s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n.play .fx-ep small  { animation: ep-small calc(5s / var(--speed)) infinite; }\n.play .fx-ep strong { animation: ep-title calc(5s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n.play .fx-rule      { animation: ep-rule  calc(5s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n@keyframes bar-in   { 0% { transform: scaleY(0); } 10%, 86% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }\n@keyframes ep-small { 0%, 8% { opacity: 0; translate: 0 1cqi; } 18%, 84% { opacity: 1; translate: 0 0; } 92%, 100% { opacity: 0; } }\n@keyframes ep-title {\n  0%, 15%   { opacity: 0; letter-spacing: 1em;   filter: blur(2cqi); }\n  38%, 84%  { opacity: 1; letter-spacing: .15em; filter: blur(0); }   /* ピントが合う */\n  92%, 100% { opacity: 0; letter-spacing: .15em; filter: blur(0); }\n}\n@keyframes ep-rule  { 0%, 30% { transform: scaleX(0); } 42%, 84% { transform: scaleX(1); } 92%, 100% { transform: scaleX(1); opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "blur-letters",
+   "no": 10,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "ぼかしから現れる文字",
+   "en": "Blur In",
+   "tags": [
+    "filter: blur()",
+    "--i で遅延",
+    "opacity"
+   ],
+   "desc": "1 文字ずつ、ぼやけた状態からピントが合う。<code>filter: blur()</code> と透明度を同時に動かし、0.08 秒ずつずらす。キャッチコピーの登場に。",
+   "stage": "<div class=\"stage stage-blurtext\" aria-hidden=\"true\">\n  <div class=\"fx-blurtext\"><span style=\"--i:0\">ぼ</span><span style=\"--i:1\">ん</span><span style=\"--i:2\">や</span><span style=\"--i:3\">り</span><span style=\"--i:4\">、</span><span style=\"--i:5\">く</span><span style=\"--i:6\">っ</span><span style=\"--i:7\">き</span><span style=\"--i:8\">り</span></div>\n</div>",
+   "css": ".stage-blurtext { background: #fff; }\n.fx-blurtext { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: .02em; font: 700 9cqi/1 var(--font-display); color: var(--ink); }\n.fx-blurtext span { display: inline-block; opacity: 0; filter: blur(1.5cqi); translate: 0 1cqi; }\n.play .fx-blurtext span {\n  animation: blur-in calc(4s / var(--speed)) ease-out infinite;\n  animation-delay: calc(var(--i) * .08s / var(--speed));   /* 1 文字ずつ */\n}\n@keyframes blur-in {\n  0%, 5%    { opacity: 0; filter: blur(1.5cqi); translate: 0 1cqi; }\n  25%, 75%  { opacity: 1; filter: blur(0);      translate: 0 0; }\n  90%, 100% { opacity: 0; filter: blur(1cqi); }\n}",
+   "features": []
+  },
+  {
+   "id": "odometer",
+   "no": 11,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "回転する数字（オドメーター）",
+   "en": "Odometer",
+   "tags": [
+    "overflow: hidden",
+    "translate",
+    "--to で目標"
+   ],
+   "desc": "0〜9 を縦に並べた列を、窓の中で目標の数字まで滑らせる。桁ごとに少し遅らせると「カラカラ」と回る感じに。<code>--to</code> に止めたい数字を入れるだけ。",
+   "stage": "<div class=\"stage stage-odo\" aria-hidden=\"true\">\n  <div class=\"fx-odo\">\n    <div class=\"d\" style=\"--i:0\"><b style=\"--to:1\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></b></div>\n    <span class=\"sep\">,</span>\n    <div class=\"d\" style=\"--i:1\"><b style=\"--to:2\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></b></div>\n    <div class=\"d\" style=\"--i:2\"><b style=\"--to:5\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></b></div>\n    <div class=\"d\" style=\"--i:3\"><b style=\"--to:0\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></b></div>\n  </div>\n</div>",
+   "css": ".stage-odo { background: #f4f0ff; }\n.fx-odo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 1cqi; font: 700 16cqi/1 var(--font-en); color: var(--ink); }\n.fx-odo .d { height: 16cqi; overflow: hidden; background: #fff; border-radius: 2cqi; padding: 0 1.5cqi; box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); }   /* 窓 */\n.fx-odo .d b { display: block; }                                                           /* 0〜9 を縦に並べた列 */\n.fx-odo .d i { display: block; font-style: normal; line-height: 16cqi; text-align: center; }\n.fx-odo .sep { color: #ff6fa8; }\n.play .fx-odo .d b {\n  animation: odo-roll calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite;\n  animation-delay: calc(var(--i) * .15s / var(--speed));\n}\n@keyframes odo-roll { 0%, 10% { translate: 0 0; } 60%, 100% { translate: 0 calc(var(--to) * -16cqi); } }   /* --to = 止めたい数字 */",
+   "features": []
+  },
+  {
+   "id": "split-flip",
+   "no": 12,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "文字が順に起き上がる見出し",
+   "en": "Split Flip",
+   "tags": [
+    "rotateX(-90deg) → 0",
+    "perspective",
+    "--i × .08s"
+   ],
+   "desc": "寝ていた文字が 1 字ずつ手前に起き上がる。文字を span で分割して <code>rotateX</code> を回し、親に <code>perspective</code> を付けると奥行きが出る。行き過ぎて戻るカーブで弾ませる。",
+   "stage": "<div class=\"stage stage-splitflip\" aria-hidden=\"true\">\n  <div class=\"fx-sf\"><b style=\"--i:0\">M</b><b style=\"--i:1\">O</b><b style=\"--i:2\">T</b><b style=\"--i:3\">I</b><b style=\"--i:4\">O</b><b style=\"--i:5\">N</b></div>\n</div>",
+   "css": ".stage-splitflip { background: linear-gradient(135deg, #eaf6ff, #fff0f6); }\n.fx-sf { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: .6cqi; perspective: 90cqi; font: 700 13cqi/1 var(--font-en); color: var(--ink); }\n.fx-sf b { display: block; transform-origin: 50% 50%; transform: rotateX(-90deg); opacity: 0; }\n/* 実装：文字ごとに span で包み、--i を振る。IntersectionObserver で .in を付けて開始 */\n.play .fx-sf b { animation: sf-flip calc(5s / var(--speed)) cubic-bezier(.3, 1.4, .4, 1) infinite; animation-delay: calc(var(--i) * .08s / var(--speed)); }\n@keyframes sf-flip { 0%, 8% { transform: rotateX(-90deg); opacity: 0; } 22%, 78% { transform: rotateX(0deg); opacity: 1; } 90%, 100% { transform: rotateX(90deg); opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "scramble-text",
+   "no": 13,
+   "accent": "pink",
+   "tone": "cool",
+   "title": "スクランブルから整う文字",
+   "en": "Scramble Text",
+   "tags": [
+    "4 段のダミー文字",
+    "steps(4) で送る",
+    "最後の段が本物"
+   ],
+   "desc": "記号や数字がパラパラ入れ替わって、1 字ずつ本当の文字に落ち着く。各文字の窓の中にダミーを 4 段積み、<code>steps()</code> で 1 段ずつ送って最後の段で止める。JS でランダムにすればもっと本物らしくなる。",
+   "stage": "<div class=\"stage stage-scramble cool\" aria-hidden=\"true\">\n  <div class=\"fx-scr\"><b style=\"--i:0\"><i data-l=\"L\">#<br>2<br>&<br>%</i></b><b style=\"--i:1\"><i data-l=\"A\">%<br>9<br>7<br>@</i></b><b style=\"--i:2\"><i data-l=\"U\">@<br>4<br>X<br>W</i></b><b style=\"--i:3\"><i data-l=\"N\">W<br>K<br>R<br>#</i></b><b style=\"--i:4\"><i data-l=\"C\">#<br>2<br>&<br>%</i></b><b style=\"--i:5\"><i data-l=\"H\">%<br>9<br>7<br>@</i></b></div>\n</div>",
+   "css": ".stage-scramble { background: #15141f; }\n.fx-scr { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: 1.2cqi; font: 400 18cqi/1 var(--font-cool-en); color: #fff; letter-spacing: .04em; }\n.fx-scr b { display: block; height: 1em; overflow: hidden; font-weight: 400; }   /* 1 文字ぶんの窓 */\n.fx-scr b i { display: block; font-style: normal; line-height: 1; color: #ff6fa8; }\n.fx-scr b i::after { content: attr(data-l); display: block; color: #fff; }   /* 最後の段が本当の文字 */\n/* 実装：各文字の上に 4 段のダミー文字を置き、steps() で 1 段ずつ送って最後の段で止める */\n.play .fx-scr b i { animation: scr-roll calc(5s / var(--speed)) infinite; animation-delay: calc(var(--i) * .12s / var(--speed)); }\n@keyframes scr-roll { 0%, 12% { translate: 0 0; opacity: 1; animation-timing-function: steps(4, end); } 40%, 86% { translate: 0 -4em; opacity: 1; } 92%, 100% { translate: 0 -4em; opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "outline-fill",
+   "no": 14,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "輪郭文字が満ちる",
+   "en": "Outline Fill",
+   "tags": [
+    "-webkit-text-stroke",
+    "background-clip: text",
+    "clip-path で下から"
+   ],
+   "desc": "輪郭だけの文字に、下からグラデーションの塗りが満ちていく。輪郭の文字と塗りの文字を同じ位置に重ね、塗りの側を <code>clip-path</code> で下から開く。",
+   "stage": "<div class=\"stage stage-outline\" aria-hidden=\"true\">\n  <div class=\"fx-of\"><span class=\"o\">Hello!</span><span class=\"f\">Hello!</span></div>\n</div>",
+   "css": ".stage-outline { background: #fff5f9; }\n.fx-of { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; font: 700 17cqi/1 var(--font-en); letter-spacing: .02em; }\n.fx-of span { grid-area: 1 / 1; }\n.fx-of .o { color: transparent; -webkit-text-stroke: .35cqi var(--ink); }   /* 輪郭だけ */\n.fx-of .f { color: transparent; background: linear-gradient(160deg, #ff8fb8, #c9b8ff); -webkit-background-clip: text; background-clip: text; clip-path: inset(100% 0 0 0); }   /* 下から満ちる塗り */\n/* 実装：IntersectionObserver で .in を付け、clip-path を inset(0) に transition */\n.play .fx-of .f { animation: of-fill calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n@keyframes of-fill { 0%, 14% { clip-path: inset(100% 0 0 0); } 50%, 82% { clip-path: inset(0 0 0 0); } 94%, 100% { clip-path: inset(100% 0 0 0); } }",
+   "features": []
+  },
+  {
+   "id": "word-rotate",
+   "no": 15,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "単語が入れ替わる見出し",
+   "en": "Word Rotate",
+   "tags": [
+    "単語を同じマスに重ねる",
+    "周期 = 単語数 × 2s",
+    "上へ抜けて下から入る"
+   ],
+   "desc": "文の一部の単語だけが、上へ抜けて下から次の単語が入る形で入れ替わる。単語を同じマスに重ね、周期を「単語数 × 1 語の表示時間」にして遅延をずらす。",
+   "stage": "<div class=\"stage stage-wordrot\" aria-hidden=\"true\">\n  <div class=\"fx-wr\">Make it <span class=\"w\"><i style=\"--i:0\">move</i><i style=\"--i:1\">pop</i><i style=\"--i:2\">shine</i></span></div>\n</div>",
+   "css": ".stage-wordrot { background: #f0f7ff; }\n.fx-wr { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; font: 700 9cqi/1.2 var(--font-en); color: var(--ink); }\n.fx-wr .w { position: relative; display: inline-grid; width: 3.3em; height: 1.2em; overflow: hidden; vertical-align: bottom; color: #ff6fa8; }\n.fx-wr .w i { grid-area: 1 / 1; font-style: normal; translate: 0 110%; opacity: 0; }\n.fx-wr .w::after { content: \"\"; position: absolute; left: 0; bottom: .08em; height: .12em; width: 2.6em; border-radius: 1em; background: #ffd3e3; }\n/* 実装：単語を重ねて --i を振る。周期 = 単語数 × 2s */\n.play .fx-wr .w i { animation: wr-word calc(6s / var(--speed)) cubic-bezier(.3, 1.2, .4, 1) infinite; animation-delay: calc(var(--i) * 2s / var(--speed)); }\n@keyframes wr-word { 0% { translate: 0 110%; opacity: 0; } 8%, 27% { translate: 0 0; opacity: 1; } 34%, 100% { translate: 0 -110%; opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "band-reveal",
+   "no": 16,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "帯が引かれて文字が出る",
+   "en": "Band Reveal",
+   "tags": [
+    "clip-path: inset の帯",
+    "覆った瞬間に文字",
+    "行ごとに --i"
+   ],
+   "desc": "色の帯が左から走って文字を覆い、右へ抜けると文字が残る。帯は <code>clip-path: inset()</code> の右端と左端を順に動かして「入って抜ける」を 1 つの疑似要素で作る。",
+   "stage": "<div class=\"stage stage-band\" aria-hidden=\"true\">\n  <div class=\"fx-band\"><div class=\"ln\" style=\"--i:0; --c:#ffd3e3\"><span>モーションは</span></div><div class=\"ln\" style=\"--i:1; --c:#d7eeff\"><span>意味を運ぶ</span></div><div class=\"ln\" style=\"--i:2; --c:#e8e0ff\"><span>CSS だけで</span></div></div>\n</div>",
+   "css": ".stage-band { background: #fff; }\n.fx-band { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: start; gap: 1.2cqi; }\n.fx-band .ln { position: relative; padding: .3em .5em; font: 700 5.6cqi/1.2 var(--font-display); color: var(--ink); }\n.fx-band .ln span { opacity: 0; }\n.fx-band .ln::before { content: \"\"; position: absolute; inset: 0; background: var(--c); clip-path: inset(0 100% 0 0); }   /* 左から入って右へ抜ける帯 */\n/* 実装：行ごとに --i を振る。帯が覆い切った瞬間に文字を出す */\n.play .fx-band .ln::before { animation: band-sweep calc(6s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; animation-delay: calc(var(--i) * .35s / var(--speed)); }\n.play .fx-band .ln span    { animation: band-text  calc(6s / var(--speed)) steps(1) infinite; animation-delay: calc(var(--i) * .35s / var(--speed)); }\n@keyframes band-sweep { 0%, 6% { clip-path: inset(0 100% 0 0); } 20% { clip-path: inset(0 0 0 0); } 34%, 78% { clip-path: inset(0 0 0 100%); } 79%, 100% { clip-path: inset(0 100% 0 0); } }\n@keyframes band-text  { 0%, 20% { opacity: 0; } 21%, 84% { opacity: 1; } 85%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "color-wave-text",
+   "no": 17,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "色が波のように変わる文字",
+   "en": "Color Wave",
+   "tags": [
+    "文字ごとに --i",
+    "負の遅延",
+    "色と translate を同時に"
+   ],
+   "desc": "ピンク・ラベンダー・水色が文字の上を波のように流れ、文字も少し浮く。文字ごとに負の遅延をずらすだけで、最初から波の形で始まる。",
+   "stage": "<div class=\"stage stage-cwave\" aria-hidden=\"true\">\n  <div class=\"fx-cwave\"><b style=\"--i:0\">C</b><b style=\"--i:1\">O</b><b style=\"--i:2\">L</b><b style=\"--i:3\">O</b><b style=\"--i:4\">R</b><b style=\"--i:5\">F</b><b style=\"--i:6\">U</b><b style=\"--i:7\">L</b></div>\n</div>",
+   "css": ".stage-cwave { background: #fff; }\n.fx-cwave { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; font: 700 11cqi/1 var(--font-en); letter-spacing: .04em; }\n.fx-cwave b { display: block; color: #c9b8ff; }\n/* --i × -0.15s の負の遅延で位相をずらすと色の波になる */\n.play .fx-cwave b { animation: cwave calc(2.4s / var(--speed)) ease-in-out infinite; animation-delay: calc(var(--i) * -.15s / var(--speed)); }\n@keyframes cwave { 0%, 100% { color: #c9b8ff; translate: 0 0; } 33% { color: #ff8fb8; translate: 0 -1.4cqi; } 66% { color: #8fd0ff; translate: 0 0; } }",
+   "features": []
+  },
+  {
+   "id": "liquid-text",
+   "no": 18,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "液体のように溶ける文字",
+   "en": "Liquid Text",
+   "tags": [
+    "SVG の gooey フィルター",
+    "feColorMatrix でアルファ強調",
+    "文字を --i で揺らす"
+   ],
+   "desc": "文字同士が近づくとくっつき、上から落ちた滴が文字に溶け込む。SVG フィルターでぼかしてからアルファを強調すると、近い形がつながって液体に見える。",
+   "stage": "<div class=\"stage stage-liquid\" aria-hidden=\"true\">\n  <div class=\"fx-liq\"><svg aria-hidden=\"true\"><filter id=\"goo-liq\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"5\" result=\"b\"/><feColorMatrix in=\"b\" values=\"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8\" result=\"g\"/><feComposite in=\"SourceGraphic\" in2=\"g\" operator=\"atop\"/></filter></svg><div class=\"w\"><b style=\"--i:0\">L</b><b style=\"--i:1\">I</b><b style=\"--i:2\">Q</b><b style=\"--i:3\">U</b><b style=\"--i:4\">I</b><b style=\"--i:5\">D</b></div><i class=\"drop\"></i></div>\n</div>",
+   "css": ".stage-liquid { background: #fff5f9; }\n.fx-liq { position: absolute; inset: 0; display: grid; place-items: center; filter: url(#goo-liq); }   /* SVG の「くっつく」フィルター */\n.fx-liq .w { display: flex; font: 700 16cqi/1 var(--font-en); color: #ff6fa8; letter-spacing: -.02em; }\n.fx-liq .w b { display: block; }\n.fx-liq .drop { position: absolute; left: 50%; top: 0; width: 7cqi; height: 7cqi; margin-left: -3.5cqi; border-radius: 50%; background: #ff6fa8; translate: -8cqi -10cqi; }   /* 上から落ちて文字に溶ける滴 */\n.fx-liq svg { position: absolute; width: 0; height: 0; }\n/* 実装：feGaussianBlur → feColorMatrix（アルファを強調）で、近づいた形がつながって見える。文字は --i で上下に揺らす */\n.play .fx-liq .w b  { animation: liq-bob  calc(2.6s / var(--speed)) ease-in-out infinite; animation-delay: calc(var(--i) * -.3s / var(--speed)); }\n.play .fx-liq .drop { animation: liq-drop calc(5.2s / var(--speed)) cubic-bezier(.5, 0, .8, .4) infinite; }\n@keyframes liq-bob  { 0%, 100% { translate: 0 -1.4cqi; } 50% { translate: 0 1.4cqi; } }\n@keyframes liq-drop { 0%, 10% { translate: -8cqi -10cqi; scale: 1; } 40% { translate: -8cqi 22cqi; scale: 1; } 50%, 100% { translate: -8cqi 26cqi; scale: .2; } }",
+   "features": [
+    {
+     "name": "SVG フィルター",
+     "note": "インライン SVG のフィルター参照。ほぼ全ブラウザで可、ただし重い"
+    }
+   ]
+  },
+  {
+   "id": "type-overlap",
+   "no": 19,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "重なって動くタイポ",
+   "en": "Overlapping Type",
+   "tags": [
+    "輪郭 + 塗りの 2 語",
+    "mix-blend-mode: multiply",
+    "逆方向に alternate"
+   ],
+   "desc": "輪郭だけの語と塗りの語が重なって、逆方向にゆっくり行き来する。重なった部分は <code>mix-blend-mode</code> で色が変わり、紙に刷ったような雰囲気になる。",
+   "stage": "<div class=\"stage stage-overlap\" aria-hidden=\"true\">\n  <div class=\"fx-ovl\"><b class=\"o\">DESIGN</b><b class=\"f\">MOTION</b></div>\n</div>",
+   "css": ".stage-overlap { background: #fff; }\n.fx-ovl { position: absolute; inset: 0; display: grid; place-items: center; }\n.fx-ovl b { grid-area: 1 / 1; font: 700 15cqi/1 var(--font-en); letter-spacing: .04em; white-space: nowrap; }\n.fx-ovl .o { color: transparent; -webkit-text-stroke: .35cqi var(--ink); translate: -4cqi -4cqi; }   /* 輪郭の語 */\n.fx-ovl .f { color: #c9b8ff; mix-blend-mode: multiply; translate: 4cqi 4cqi; }                    /* 塗りの語（重なりが濃くなる） */\n/* 実装：2 語を同じマスに重ね、逆方向に alternate でずらす。mix-blend-mode で重なった部分の色が変わる */\n.play .fx-ovl .o { animation: ovl-o calc(4s / var(--speed)) ease-in-out infinite alternate; }\n.play .fx-ovl .f { animation: ovl-f calc(4s / var(--speed)) ease-in-out infinite alternate; }\n@keyframes ovl-o { from { translate: -6cqi -4cqi; } to { translate: 3cqi -4cqi; } }\n@keyframes ovl-f { from { translate: 6cqi 4cqi; color: #c9b8ff; } to { translate: -3cqi 4cqi; color: #ff9ec4; } }",
+   "features": []
+  },
+  {
+   "id": "domino-text",
+   "no": 20,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "ドミノのように倒れる文字",
+   "en": "Domino Text",
+   "tags": [
+    "transform-origin: 100% 100%",
+    "倒れるのは加速",
+    "起きるのは弾む"
+   ],
+   "desc": "文字が右下の角を軸に、左から順にパタパタと倒れて、しばらくして順に起き上がる。倒れる側は加速、起きる側は行き過ぎて戻るカーブにする。",
+   "stage": "<div class=\"stage stage-domino\" aria-hidden=\"true\">\n  <div class=\"fx-domino\"><b style=\"--i:0\">D</b><b style=\"--i:1\">O</b><b style=\"--i:2\">M</b><b style=\"--i:3\">I</b><b style=\"--i:4\">N</b><b style=\"--i:5\">O</b></div>\n</div>",
+   "css": ".stage-domino { background: #fff5f9; }\n.fx-domino { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: .4cqi; font: 700 15cqi/1 var(--font-en); color: var(--ink); }\n.fx-domino b { display: block; transform-origin: 100% 100%; }   /* 右下の角を軸に右へ倒れる */\n/* 実装：文字ごとに span。--i × .1s で順に倒れ、少し待って順に起き上がる */\n.play .fx-domino b { animation: domino-fall calc(5s / var(--speed)) cubic-bezier(.6, 0, .9, .6) infinite; animation-delay: calc(var(--i) * .1s / var(--speed)); }\n@keyframes domino-fall { 0%, 12% { rotate: 0deg; } 24%, 64% { rotate: 72deg; } 76%, 100% { rotate: 0deg; animation-timing-function: cubic-bezier(.3, 1.3, .5, 1); } }",
+   "features": []
+  },
+  {
+   "id": "water-text",
+   "no": 21,
+   "accent": "blue",
+   "tone": "cool",
+   "title": "文字の中で揺れる水面",
+   "en": "Water Text",
+   "tags": [
+    "波の SVG を background-clip: text",
+    "2 枚を逆向きに流す",
+    "水位は縦位置"
+   ],
+   "desc": "文字の中で水面が揺れ、ゆっくり水位が上がり下がりする。波の形の SVG を文字の形に切り抜き、横に流しながら縦位置を動かす。2 枚を逆向きに流すと奥行きが出る。",
+   "stage": "<div class=\"stage stage-wtext cool\" aria-hidden=\"true\">\n  <div class=\"fx-wtext\"><b data-t=\"WATER\">WATER</b></div>\n</div>",
+   "css": ".stage-wtext { background: #15141f; }\n.fx-wtext { position: absolute; inset: 0; display: grid; place-items: center; }\n.fx-wtext b { position: relative; font: 400 22cqi/1 var(--font-cool-en); letter-spacing: .06em; color: rgba(255, 255, 255, .12); }\n.fx-wtext b::before, .fx-wtext b::after { content: attr(data-t); position: absolute; inset: 0; color: transparent; -webkit-background-clip: text; background-clip: text;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 20 Q 30 8 60 20 T 120 20 V 60 H 0 Z' fill='%238fd0ff'/%3E%3C/svg%3E\"); background-repeat: repeat-x; background-size: 30cqi 100%; background-position: 0 100%; }   /* 波の形で塗りつぶした文字 */\n.fx-wtext b::after { background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 24 Q 30 36 60 24 T 120 24 V 60 H 0 Z' fill='%23c9b8ff'/%3E%3C/svg%3E\"); opacity: .7; }   /* 2 枚目は逆位相で奥行き */\n/* 実装：波の画像を background-position で横に流し、水位は縦位置で上げ下げする */\n.play .fx-wtext b::before { animation: water-x calc(3s / var(--speed)) linear infinite, water-lvl calc(7s / var(--speed)) ease-in-out infinite alternate; }\n.play .fx-wtext b::after  { animation: water-x calc(2.2s / var(--speed)) linear infinite reverse, water-lvl calc(7s / var(--speed)) ease-in-out infinite alternate; }\n@keyframes water-x   { from { background-position-x: 0; } to { background-position-x: 30cqi; } }\n@keyframes water-lvl { from { background-position-y: 12cqi; } to { background-position-y: -4cqi; } }",
+   "features": []
+  },
+  {
+   "id": "block-stack-text",
+   "no": 22,
+   "accent": "yellow",
+   "tone": "cute",
+   "title": "積み木のように積まれる文字",
+   "en": "Block Stack",
+   "tags": [
+    "上から落とす",
+    "着地で scale(1.12, .82)",
+    "--i × .14s"
+   ],
+   "desc": "色つきのブロックに乗った文字が、左から順に上から落ちてきて並ぶ。着地の瞬間に少しつぶすと重さが出る。落ちる側は加速、つぶれてから戻る側は減速で。",
+   "stage": "<div class=\"stage stage-blocks\" aria-hidden=\"true\">\n  <div class=\"fx-blk\"><b style=\"--i:0; --c:#ff8fb8\">S</b><b style=\"--i:1; --c:#8fd0ff\">T</b><b style=\"--i:2; --c:#c9b8ff\">A</b><b style=\"--i:3; --c:#6fd3b3\">C</b><b style=\"--i:4; --c:#f5c542\">K</b></div>\n</div>",
+   "css": ".stage-blocks { background: #fff5f9; }\n.fx-blk { position: absolute; left: 50%; bottom: 18%; translate: -50% 0; display: flex; gap: 1cqi; align-items: flex-end; }\n.fx-blk b { display: grid; place-items: center; width: 11cqi; height: 11cqi; border-radius: 1.6cqi; background: var(--c); color: #fff; font: 700 6cqi/1 var(--font-en); box-shadow: 0 1cqi 2.4cqi rgba(75, 74, 94, .14); translate: 0 -40cqi; opacity: 0; }\n.fx-blk::after { content: \"\"; position: absolute; left: -4cqi; right: -4cqi; bottom: -1.2cqi; height: 1.2cqi; border-radius: 1cqi; background: #e9e3f2; }   /* 床 */\n/* 実装：ブロックは上から落として、着地で少しつぶれる。--i で順に */\n.play .fx-blk b { animation: blk-drop calc(5s / var(--speed)) cubic-bezier(.5, 0, .9, .6) infinite; animation-delay: calc(var(--i) * .14s / var(--speed)); }\n@keyframes blk-drop {\n  0%, 10% { translate: 0 -40cqi; opacity: 0; scale: 1; }\n  12%     { opacity: 1; }\n  24%     { translate: 0 0; scale: 1; animation-timing-function: ease-out; }\n  28%     { scale: 1.12 .82; }                                            /* 着地でつぶれる */\n  34%, 80% { translate: 0 0; scale: 1; opacity: 1; }\n  90%, 100% { translate: 0 -40cqi; opacity: 0; }\n}",
+   "features": []
+  },
+  {
+   "id": "text-stroke-draw",
+   "no": 23,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "文字の輪郭が線で描かれる",
+   "en": "Stroke Draw",
+   "tags": [
+    "SVG の <text>",
+    "stroke-dashoffset",
+    "描き終わったら fill"
+   ],
+   "desc": "文字の輪郭が一筆書きのように描かれ、描き終わると中が塗られる。SVG の文字に大きめの dasharray を与えて dashoffset を 0 へ動かすだけ。",
+   "stage": "<div class=\"stage stage-tstroke\" aria-hidden=\"true\">\n  <div class=\"fx-tstroke\"><svg viewBox=\"0 0 400 120\"><text x=\"200\" y=\"92\" text-anchor=\"middle\">DRAW</text></svg></div>\n</div>",
+   "css": ".stage-tstroke { background: #fff5f9; }\n.fx-tstroke { position: absolute; inset: 0; display: grid; place-items: center; }\n.fx-tstroke svg { width: 70cqi; height: 24cqi; overflow: visible; }\n.fx-tstroke text { font: 700 80px var(--font-en); fill: #ff6fa8; fill-opacity: 0; stroke: #ff6fa8; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 2600; stroke-dashoffset: 2600; }   /* 輪郭を線で描く */\n/* 実装：SVG の <text> に stroke-dasharray を大きめに取り、dashoffset を 0 へ。描き終わったら fill を入れる */\n.play .fx-tstroke text { animation: tstroke-draw calc(6s / var(--speed)) ease-in-out infinite; }\n@keyframes tstroke-draw { 0%, 8% { stroke-dashoffset: 2600; fill-opacity: 0; } 55% { stroke-dashoffset: 0; fill-opacity: 0; } 70%, 88% { stroke-dashoffset: 0; fill-opacity: 1; } 96%, 100% { stroke-dashoffset: 2600; fill-opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "letter-gather",
+   "no": 24,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "文字が左右から集まる",
+   "en": "Letter Gather",
+   "tags": [
+    "奇数は左・偶数は右から",
+    "blur も一緒に取る",
+    "--i × .05s"
+   ],
+   "desc": "文字が左右交互の方向から中央へ集まって並ぶ。文字ごとに向きを変えるだけで「寄ってくる」感じになる。ぼかしも一緒に取ると空気感が出る。",
+   "stage": "<div class=\"stage stage-gather\" aria-hidden=\"true\">\n  <div class=\"fx-gather\"><b style=\"--i:0\">G</b><b style=\"--i:1\">A</b><b style=\"--i:2\">T</b><b style=\"--i:3\">H</b><b style=\"--i:4\">E</b><b style=\"--i:5\">R</b></div>\n</div>",
+   "css": ".stage-gather { background: #eaf6ff; }\n.fx-gather { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; font: 700 14cqi/1 var(--font-en); color: var(--ink); letter-spacing: .02em; }\n.fx-gather b { display: block; translate: calc(var(--s) * 40cqi) 0; opacity: 0; filter: blur(.6cqi); }\n.fx-gather b:nth-child(odd)  { --s: -1; }   /* 奇数文字は左から */\n.fx-gather b:nth-child(even) { --s: 1; }    /* 偶数文字は右から */\n/* 実装：文字ごとに左右交互の方向から中央へ。--i で少しずつ遅らせる */\n.play .fx-gather b { animation: gather-in calc(5s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; animation-delay: calc(var(--i) * .05s / var(--speed)); }\n@keyframes gather-in { 0%, 8% { translate: calc(var(--s) * 40cqi) 0; opacity: 0; filter: blur(.6cqi); } 36%, 80% { translate: 0 0; opacity: 1; filter: blur(0); } 92%, 100% { translate: calc(var(--s) * 40cqi) 0; opacity: 0; filter: blur(.6cqi); } }",
+   "features": []
+  },
+  {
+   "id": "vertical-text",
+   "no": 25,
+   "accent": "yellow",
+   "tone": "cute",
+   "title": "縦書きの見出しが上から現れる",
+   "en": "Vertical Text",
+   "tags": [
+    "writing-mode: vertical-rl",
+    "clip-path で上から",
+    "添えの線は scaleY"
+   ],
+   "desc": "縦書きの見出しが上から下へ開いて現れ、添えの線が伸びる。日本語サイトの和風セクションに。<code>writing-mode</code> にしても clip-path はそのまま使える。",
+   "stage": "<div class=\"stage stage-vtext\" aria-hidden=\"true\">\n  <div class=\"fx-vtext\"><small>二〇二六年 春</small><i class=\"ln\"></i><h2>はじまりの季節</h2></div>\n</div>",
+   "css": ".stage-vtext { background: #fbf6ee; }\n.fx-vtext { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: 4cqw; height: 44cqw; }\n.fx-vtext h2 { margin: 0; writing-mode: vertical-rl; font: 700 7cqw/1.3 var(--font-display); letter-spacing: .2em; color: var(--ink); clip-path: inset(0 0 100% 0); }   /* 縦書きを上から開く */\n.fx-vtext small { writing-mode: vertical-rl; font: 400 2.6cqw/1.6 var(--font-body); letter-spacing: .3em; color: var(--ink-soft); clip-path: inset(0 0 100% 0); }\n.fx-vtext .ln { width: .4cqw; background: #ff6fa8; transform-origin: 50% 0; scale: 1 0; }   /* 添えの線 */\n/* 実装：writing-mode: vertical-rl の見出しを clip-path で上から開く。線は scaleY。縦書きでは cqi が縦の寸法を指すので cqw を使う */\n.play .fx-vtext h2    { animation: vtext-open calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n.play .fx-vtext small { animation: vtext-open calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: calc(.35s / var(--speed)); }\n.play .fx-vtext .ln   { animation: vtext-line calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n@keyframes vtext-open { 0%, 10% { clip-path: inset(0 0 100% 0); } 40%, 82% { clip-path: inset(0 0 0 0); } 92%, 100% { clip-path: inset(0 0 100% 0); } }\n@keyframes vtext-line { 0%, 6% { scale: 1 0; } 30%, 84% { scale: 1 1; } 94%, 100% { scale: 1 0; } }",
+   "features": []
+  }
+ ]
+}

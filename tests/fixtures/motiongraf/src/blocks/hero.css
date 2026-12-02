@@ -1,0 +1,11 @@
+/* @@ reveal */
+.fx-reveal span { display: block; overflow: hidden; }
+.stage.play .fx-reveal i { animation: reveal-up calc(.6s / var(--speed)) both; }
+@keyframes reveal-up { from { translate: 0 110%; } to { translate: 0 0; } }
+
+/* @@ dup */
+.fx-dup { width: 10cqi; }
+
+/* @@ neon */
+@property --glow { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.fx-neon { color: #fff; text-shadow: 0 0 var(--glow) #3ef2ff; }

@@ -1,0 +1,66 @@
+[
+  {
+    "title": "モンスター検索",
+    "description": "モンスターがどこに出るか、何を落とすかを調べられます。",
+    "featuredDescription": "出現マップ・配置数・ドロップを調べられます。",
+    "path": "/ro/tool/monster-map",
+    "priority": 0.8,
+    "public": true,
+    "featured": false
+  },
+  {
+    "title": "エンチャント支援ツール",
+    "description": "欲しい効果から装備を探したり、セット内容を確認できます。",
+    "featuredDescription": "欲しい効果から装備を探し、組み合わせも確認できます。",
+    "path": "/ro/tool/enchant",
+    "priority": 0.8,
+    "public": true,
+    "featured": true
+  },
+  {
+    "title": "記事作成アシスタント",
+    "description": "書きながら見た目を確認し、ブログ用Markdownを作成できます。",
+    "featuredDescription": "ブログ用Markdownをかんたんに作成できます。",
+    "path": "/ro/tool/article-writer",
+    "priority": 0.5,
+    "public": false,
+    "developmentOnly": true,
+    "featured": false
+  },
+  {
+    "title": "マップ検索",
+    "description": "マップごとの出現モンスターを見ながら、狩場を比べられます。",
+    "featuredDescription": "マップごとの出現モンスターを確認できます。",
+    "path": "/ro/tool/map-search",
+    "priority": 0.6,
+    "public": false,
+    "featured": false
+  },
+  {
+    "title": "試練の迷宮",
+    "description": "階層別ボスの要注意スキルと詳細対策まとめ。",
+    "featuredDescription": "階層別ボスの対策を確認できます。",
+    "path": "/ro/tool/ordeal",
+    "priority": 0.7,
+    "public": false,
+    "featured": false
+  },
+  {
+    "title": "幻影の迷宮",
+    "description": "与ダメ1/5の仕様とボス別対策一覧。",
+    "featuredDescription": "幻影の迷宮の仕様と対策を確認できます。",
+    "path": "/ro/tool/phantom",
+    "priority": 0.7,
+    "public": false,
+    "featured": false
+  },
+  {
+    "title": "星座の塔",
+    "description": "魔法陣ギミックとボス対策一覧。",
+    "featuredDescription": "星座の塔のギミックと対策を確認できます。",
+    "path": "/ro/tool/constellation",
+    "priority": 0.7,
+    "public": false,
+    "featured": false
+  }
+]

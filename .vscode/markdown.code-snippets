@@ -1,0 +1,63 @@
+{
+  "code-preview-block": {
+    "prefix": "codepreview",
+    "body": [
+      "::code-preview",
+      "---",
+      "initialHeight: ${1:280}",
+      "initialHtmlCode: |",
+      "  ${2:<!-- HTML コード -->}",
+      "initialCssCode: |",
+      "  ${3:/* CSS コード */}",
+      "initialJsCode: |",
+      "  ${4:// JavaScript コード}",
+      "---",
+      "::"
+    ],
+    "description": "コードプレビューブロックのテンプレート（インデント済み）"
+  },
+  "code-preview-js-only": {
+    "prefix": "codepreviewjs",
+    "body": [
+      "::code-preview",
+      "---",
+      "initialHeight: ${1:200}",
+      "initialJsCode: |",
+      "  ${2:// JavaScript コード}",
+      "---",
+      "::"
+    ],
+    "description": "JavaScriptのみのコードプレビューブロック"
+  },
+  "code-preview-html-css": {
+    "prefix": "codepreviewhtml",
+    "body": [
+      "::code-preview",
+      "---",
+      "initialHeight: ${1:300}",
+      "initialHtmlCode: |",
+      "  ${2:<!-- HTML コード -->}",
+      "initialCssCode: |",
+      "  ${3:/* CSS コード */}",
+      "---",
+      "::"
+    ],
+    "description": "HTML + CSSのコードプレビューブロック"
+  },
+  "code-preview-problem": {
+    "prefix": "codeproblem",
+    "body": [
+      "::code-preview",
+      "---",
+      "initialHeight: ${1:250}",
+      "initialJsCode: |",
+      "  // 問題: ${2:問題の説明}",
+      "  ",
+      "  // ここにコードを書いてください",
+      "  ${3:// ヒント: }",
+      "---",
+      "::"
+    ],
+    "description": "練習問題用のコードプレビューブロック"
+  }
+}

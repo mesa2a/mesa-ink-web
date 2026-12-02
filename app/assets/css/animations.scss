@@ -1,0 +1,342 @@
+// assets/css/animations.scss
+// 共通アニメーション定義
+
+// ===========================================
+// 基本アニメーション
+// ===========================================
+
+// フェードイン
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// フェードアップ（下から上へ）
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// スライドイン（上から）
+@keyframes slideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// スライドダウン
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+// ===========================================
+// インタラクションアニメーション
+// ===========================================
+
+// ポップ（ボタンクリック時など）
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.2);
+  }
+  60% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+// バウンスポップ（お気に入りボタンなど）
+@keyframes bouncePop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.4);
+  }
+  60% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+// シェイク（削除時など）
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+// ハートビート（いいねボタン）
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.3);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.3);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+// カウントポップ（数値変化時）
+@keyframes countPop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+// ===========================================
+// ローディングアニメーション
+// ===========================================
+
+// パルス
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+// シマー（スケルトン用）
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// ===========================================
+// トースト・通知アニメーション
+// ===========================================
+
+// トーストスライドイン
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// トーストスライドアウト
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+// フィードバックスライドイン
+@keyframes feedbackSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+// フィードバックスライドアウト
+@keyframes feedbackSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-5px);
+  }
+}
+
+// ===========================================
+// 装飾アニメーション
+// ===========================================
+
+// グロー（星など）
+@keyframes glow {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.3);
+  }
+}
+
+// フロート（浮遊）
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+// ===========================================
+// ユーティリティクラス
+// ===========================================
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease;
+}
+
+.animate-fadeUp {
+  animation: fadeUp 0.3s ease;
+}
+
+.animate-pop {
+  animation: pop 0.4s ease;
+}
+
+.animate-bouncePop {
+  animation: bouncePop 0.4s ease;
+}
+
+.animate-shake {
+  animation: shake 0.4s ease;
+}
+
+.animate-heartBeat {
+  animation: heartBeat 0.6s ease;
+}
+
+.animate-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+// ===========================================
+// アクセシビリティ: prefers-reduced-motion
+// ===========================================
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn,
+  .animate-fadeUp,
+  .animate-pop,
+  .animate-bouncePop,
+  .animate-shake,
+  .animate-heartBeat,
+  .animate-pulse,
+  .animate-shimmer {
+    animation: none !important;
+  }
+}
+
+// Vue Transition用クラス
+.slide-enter-active,
+.slide-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* ===== スクロールで出現（composables/useReveal.ts と対） =====
+   JS が .reveal-ready を付けてから隠すので、JS 無しでも中身は見える */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s);
+}
+
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-ready [data-reveal="pop"] {
+  transform: scale(0.92);
+}
+
+/* 共通見出しの線は、画面に入ってから伸ばす */
+.reveal-ready [data-reveal]:not(.is-revealed) .heading-line,
+.reveal-ready [data-reveal]:not(.is-revealed).heading-line {
+  transform: scaleX(0);
+}

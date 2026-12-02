@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 共通ボタンスタイルシステム */
+@layer components {
+  /* ベースボタンスタイル（全ボタン共通） */
+  .btn-base {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply font-medium transition-all duration-300 ease-out;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
+    @apply active:scale-[0.98];
+    @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none;
+  }
+
+  /* プライマリボタン（メインアクション用） */
+  .btn-primary {
+    @apply btn-base;
+    @apply px-6 py-3 rounded-lg;
+    @apply bg-rose-600 text-white;
+    @apply hover:bg-rose-700 hover:-translate-y-0.5 hover:shadow-lg;
+    @apply focus:ring-rose-500;
+    @apply active:translate-y-0;
+  }
+
+  /* セカンダリボタン（キャンセル、補助アクション用） */
+  .btn-secondary {
+    @apply btn-base;
+    @apply px-6 py-3 rounded-lg;
+    @apply bg-gray-200 text-gray-800;
+    @apply hover:bg-gray-300 hover:-translate-y-0.5;
+    @apply focus:ring-gray-400;
+    @apply active:translate-y-0;
+  }
+
+  /* 危険ボタン（削除、破壊的アクション用） */
+  .btn-danger {
+    @apply btn-base;
+    @apply px-6 py-3 rounded-lg;
+    @apply bg-red-500 text-white;
+    @apply hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-lg;
+    @apply focus:ring-red-500;
+    @apply active:translate-y-0;
+  }
+
+  /* 成功ボタン（完了、ポジティブアクション用） */
+  .btn-success {
+    @apply btn-base;
+    @apply px-6 py-3 rounded-lg;
+    @apply bg-emerald-500 text-white;
+    @apply hover:bg-emerald-600 hover:-translate-y-0.5 hover:shadow-lg;
+    @apply focus:ring-emerald-500;
+    @apply active:translate-y-0;
+  }
+
+  /* ゴーストボタン（最小限のスタイル） */
+  .btn-ghost {
+    @apply btn-base;
+    @apply px-4 py-2 rounded-lg;
+    @apply bg-transparent text-gray-600;
+    @apply hover:bg-gray-100 hover:text-gray-900;
+    @apply focus:ring-gray-400;
+  }
+
+  /* アウトラインボタン（枠線付き） */
+  .btn-outline {
+    @apply btn-base;
+    @apply px-6 py-3 rounded-lg;
+    @apply bg-transparent border-2 border-rose-500 text-rose-600;
+    @apply hover:bg-rose-50 hover:-translate-y-0.5;
+    @apply focus:ring-rose-500;
+    @apply active:translate-y-0;
+  }
+
+  /* アイコンボタン（アイコンのみ） */
+  .btn-icon {
+    @apply btn-base;
+    @apply p-2 rounded-lg;
+    @apply bg-transparent text-gray-600;
+    @apply hover:bg-gray-100 hover:text-gray-900;
+    @apply focus:ring-gray-400;
+  }
+
+  /* ピル型ボタン（丸みを帯びた形状） */
+  .btn-pill {
+    @apply rounded-full;
+  }
+
+  /* サイズバリエーション */
+  .btn-sm {
+    @apply px-3 py-1.5 text-sm;
+  }
+
+  .btn-lg {
+    @apply px-8 py-4 text-lg;
+  }
+
+  /* アイコンボタンサイズ */
+  .btn-icon.btn-sm {
+    @apply p-1.5;
+  }
+
+  .btn-icon.btn-lg {
+    @apply p-3;
+  }
+}
+
+/* ボタンホバーアニメーション（CSS変数との統合） */
+@layer utilities {
+  .btn-hover-lift {
+    @apply hover:-translate-y-0.5 hover:shadow-lg;
+    @apply transition-all duration-300;
+  }
+
+  .btn-hover-scale {
+    @apply hover:scale-105;
+    @apply transition-transform duration-200;
+  }
+
+  .btn-hover-glow {
+    @apply hover:shadow-[0_0_15px_rgba(225,29,72,0.4)];
+    @apply transition-shadow duration-300;
+  }
+}

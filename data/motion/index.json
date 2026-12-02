@@ -1,0 +1,229 @@
+{
+ "total": 300,
+ "common": ".stage {\n  --speed: var(--global-speed, 1);\n  --ink: #4b4a5e;\n  position: relative; aspect-ratio: 16 / 9; overflow: hidden;\n  background: #eaf6ff;\n  container-type: inline-size;   /* cqi 単位（幅の 1%）を使うため */\n  isolation: isolate;\n  font-family: var(--font-body);\n}\n.stage > * { pointer-events: none; }\n.stage.cool { --ink: #fff; }   /* かっこいい側は暗い背景に白線 */\n\n/* 複数の演出で使う土台 */\n.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }   /* 白フラッシュ */\n.fx-cam   { position: absolute; inset: 0; }                                   /* カメラ（画面ごと揺らす） */\n.fx-scene {                                                                   /* 画面転換の前後シーン */\n  position: absolute; inset: 0; display: grid; place-items: center;\n  font: 700 14cqi/1 var(--font-en); color: var(--ink);\n}\n.fx-scene.a { background: #d7eeff; }\n.fx-scene.b { background: #ffe3ef; }\n.fx-scene.b.swap { opacity: 0; }\n.fx-persp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 90cqi; }  /* 3D 用 */\n.fx-label {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 2cqi 4cqi;\n  border-radius: 999px; background: rgba(255, 255, 255, .78); border: .3cqi solid var(--ink);\n  font: 700 4.6cqi/1 var(--font-en); letter-spacing: .14em; color: var(--ink); white-space: nowrap;\n}\n/* UI デモ共通：ボタン・ダミー写真・小カード */\n.fx-btn {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%;\n  display: inline-flex; align-items: center; gap: 1.5cqi; padding: 3.2cqi 7cqi; border-radius: 999px;\n  font: 700 4.4cqi/1 var(--font-body); letter-spacing: .04em; white-space: nowrap;\n  color: #ff6fa8; background: #fff; border: .4cqi solid #ff8fb8;\n  overflow: hidden; isolation: isolate;\n}\n.fx-photo { position: relative; background: linear-gradient(135deg, #8fd0ff, #c9b8ff 55%, #ff9ec4); }   /* 写真の代わり */\n.fx-photo::after { content: \"\"; position: absolute; inset: 0; background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, .55), transparent 40%); }\n.fx-card-ui { position: relative; background: #fff; border-radius: 3cqi; box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); overflow: hidden; }\n/* 数値を補間できるように登録（カウントアップ、ハーフトーン、グラデ枠） */\n@property --n   { syntax: \"<integer>\"; inherits: false; initial-value: 0; }\n@property --dot { syntax: \"<length>\";  inherits: false; initial-value: 0px; }\n@property --a   { syntax: \"<angle>\";   inherits: false; initial-value: 0deg; }",
+ "sections": [
+  {
+   "id": "cat-hero",
+   "slug": "hero",
+   "letter": "A",
+   "en": "Hero",
+   "title": "ヒーロー・見出し",
+   "lead": "ファーストビューと見出しの登場。最初の 1 秒で「動くサイトだ」と伝える。",
+   "accent": "pink",
+   "count": 25,
+   "featured": {
+    "id": "text-reveal",
+    "no": 1,
+    "accent": "sky",
+    "tone": "cute",
+    "title": "マスクで現れる見出し",
+    "en": "Text Reveal",
+    "tags": [
+     "overflow: hidden",
+     "translate",
+     "行ごとに遅延"
+    ],
+    "desc": "ヒーロー見出しの定番。各行を <code>overflow: hidden</code> の窓で包み、中の文字を下から上へ。窓があるので文字が「浮き出る」ように見える。行ごとに 0.12 秒ずつ遅らせる。",
+    "stage": "<div class=\"stage stage-reveal\" aria-hidden=\"true\">\n  <h2 class=\"fx-reveal\"><span><i>ふわっと、</i></span><span><i>はじまる。</i></span><span><i>CSS MOTION</i></span></h2>\n</div>",
+    "css": ".stage-reveal { background: linear-gradient(135deg, #eaf6ff, #fff0f6); }\n.fx-reveal { position: absolute; inset: 0; display: grid; place-content: center; gap: .6cqi; margin: 0; font: 700 8cqi/1.3 var(--font-display); color: var(--ink); text-align: center; }\n.fx-reveal span { display: block; overflow: hidden; }        /* 窓。この中で文字を上下させる */\n.fx-reveal i { display: block; font-style: normal; translate: 0 110%; }\n.fx-reveal span:nth-child(3) i { font: 700 4cqi/1.4 var(--font-en); letter-spacing: .3em; color: #ff6fa8; }\n.play .fx-reveal i { animation: reveal-up calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n.play .fx-reveal span:nth-child(2) i { animation-delay: calc(.12s / var(--speed)); }   /* 行ごとに少し遅らせる */\n.play .fx-reveal span:nth-child(3) i { animation-delay: calc(.24s / var(--speed)); }\n@keyframes reveal-up { 0%, 8% { translate: 0 110%; } 25%, 75% { translate: 0 0; } 88%, 100% { translate: 0 -110%; } }",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-buttons",
+   "slug": "buttons",
+   "letter": "B",
+   "en": "Button",
+   "title": "ボタン・リンク",
+   "lead": "ホバーの気持ちよさ。実装は <code>:hover</code> と <code>transition</code> だけで、デモの自動再生は不要。",
+   "accent": "blue",
+   "count": 38,
+   "featured": {
+    "id": "btn-fill",
+    "no": 26,
+    "accent": "pink",
+    "tone": "cute",
+    "title": "背景がスライドするボタン",
+    "en": "Fill Slide",
+    "tags": [
+     ":hover",
+     "::before",
+     "translate"
+    ],
+    "desc": "<code>::before</code> で作った色の板を左から滑り込ませ、同時に文字色を白に。板は <code>-101%</code> から始めると 1px の隙間が出ない。抜ける時は右へ通り抜ける。",
+    "stage": "<div class=\"stage stage-btnfill\" aria-hidden=\"true\">\n  <a class=\"fx-btn fill\">お問い合わせ</a>\n</div>",
+    "css": ".stage-btnfill { background: #fff5f9; }\n.fx-btn.fill { transition: color .35s; }\n.fx-btn.fill::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: #ff8fb8; translate: -101% 0; transition: translate .35s cubic-bezier(.2, .8, .2, 1); }\n.fx-btn.fill:hover { color: #fff; }               /* 実装はこの 2 行だけ */\n.fx-btn.fill:hover::before { translate: 0 0; }\n/* ---- デモ用の自動再生（実装では不要） ---- */\n.play .fx-btn.fill         { animation: btn-fill-text calc(3s / var(--speed)) infinite; }\n.play .fx-btn.fill::before { animation: btn-fill-bg   calc(3s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n@keyframes btn-fill-bg   { 0%, 15% { translate: -101% 0; } 35%, 65% { translate: 0 0; } 85%, 100% { translate: 101% 0; } }\n@keyframes btn-fill-text { 0%, 20% { color: #ff6fa8; } 35%, 65% { color: #fff; } 80%, 100% { color: #ff6fa8; } }",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-cards",
+   "slug": "cards",
+   "letter": "C",
+   "en": "Card & Image",
+   "title": "カード・画像",
+   "lead": "ギャラリーや記事一覧のホバー。写真は <code>overflow: hidden</code> の箱の中で動かす。",
+   "accent": "mint",
+   "count": 29,
+   "featured": {
+    "id": "card-lift",
+    "no": 64,
+    "accent": "sky",
+    "tone": "cute",
+    "title": "浮き上がるカード",
+    "en": "Card Lift",
+    "tags": [
+     "translate",
+     "box-shadow",
+     ":hover"
+    ],
+    "desc": "少し浮いて、影が伸びる。2〜3cqi の移動と影の広がりを同時に。影は <code>box-shadow</code> を直接動かすと重いので、本番では <code>::after</code> の影を <code>opacity</code> で出す方法も。",
+    "stage": "<div class=\"stage stage-cardlift\" aria-hidden=\"true\">\n  <div class=\"fx-cards\">\n    <div class=\"fx-card-ui\"><div class=\"ph fx-photo\"></div><div class=\"tx\"><b></b><b></b></div></div>\n    <div class=\"fx-card-ui\"><div class=\"ph fx-photo\"></div><div class=\"tx\"><b></b><b></b></div></div>\n    <div class=\"fx-card-ui\"><div class=\"ph fx-photo\"></div><div class=\"tx\"><b></b><b></b></div></div>\n  </div>\n</div>",
+    "css": ".stage-cardlift { background: #f0f7ff; }\n.fx-cards { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 4cqi; }\n.fx-cards .fx-card-ui { width: 22cqi; transition: translate .3s, box-shadow .3s; }\n.fx-cards .fx-card-ui:hover { translate: 0 -2.5cqi; box-shadow: 0 5cqi 9cqi rgba(75, 74, 94, .2); }   /* 実装はこれだけ */\n.fx-card-ui .ph { height: 14cqi; }\n.fx-card-ui .tx { padding: 2cqi 2.4cqi 2.6cqi; display: grid; gap: 1cqi; }\n.fx-card-ui .tx b { display: block; height: 1.6cqi; border-radius: 1cqi; background: #e8e0ff; }\n.fx-card-ui .tx b:last-child { width: 60%; background: #ffd3e3; }\n/* ---- デモ用の自動再生 ---- */\n.play .fx-cards .fx-card-ui:nth-child(2) { animation: card-lift calc(3s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n@keyframes card-lift {\n  0%, 20%   { translate: 0 0;       box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); }\n  35%, 65%  { translate: 0 -2.5cqi; box-shadow: 0 5cqi 9cqi rgba(75, 74, 94, .2); }\n  80%, 100% { translate: 0 0;       box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); }\n}",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-enter",
+   "slug": "enter",
+   "letter": "D",
+   "en": "Scroll",
+   "title": "登場・スクロール",
+   "lead": "出てきて、しばらく居て、去る。スクロール連動は <code>animation-timeline</code> で JS 不要。",
+   "accent": "lavender",
+   "count": 26,
+   "featured": {
+    "id": "fade-up",
+    "no": 93,
+    "accent": "sky",
+    "tone": "cute",
+    "title": "ふわっと順番に",
+    "en": "Fade Up",
+    "tags": [
+     "opacity + translate",
+     "animation-delay",
+     "ease-out",
+     "",
+     "",
+     ""
+    ],
+    "desc": "リストやカードの登場に。透明度と少しの上移動を組み合わせ、要素ごとに 0.15 秒ずつ遅らせる。退場は小さく上へ抜ける。",
+    "stage": "<div class=\"stage stage-fadeup\" aria-hidden=\"true\">\n  <ul class=\"fx-list\"><li></li><li></li><li></li></ul>\n</div>",
+    "css": ".stage-fadeup { background: #f0f7ff; }\n.fx-list { position: absolute; inset: 12% 18%; margin: 0; display: grid; gap: 3cqi; align-content: center; }\n.fx-list li { height: 9cqi; border-radius: 3cqi; border: .3cqi solid var(--ink); opacity: 0; translate: 0 4cqi; }\n.fx-list li:nth-child(1) { background: #ffd3e3; }\n.fx-list li:nth-child(2) { background: #fff4cc; }\n.fx-list li:nth-child(3) { background: #d7eeff; }\n.play .fx-list li              { animation: li-in calc(3s / var(--speed)) ease-out infinite; }\n.play .fx-list li:nth-child(2) { animation-delay: calc(.15s / var(--speed)); }   /* 少しずつ遅らせる */\n.play .fx-list li:nth-child(3) { animation-delay: calc(.3s / var(--speed)); }\n\n@keyframes li-in {\n  0%        { opacity: 0; translate: 0 4cqi; }\n  15%, 75%  { opacity: 1; translate: 0 0; }\n  85%, 100% { opacity: 0; translate: 0 -2cqi; }\n}",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-ui",
+   "slug": "ui",
+   "letter": "E",
+   "en": "UI Parts",
+   "title": "ナビ・UI 部品",
+   "lead": "開閉、通知、フォーム。状態の切り替えは <code>.open</code> などのクラスで。",
+   "accent": "peach",
+   "count": 67,
+   "featured": {
+    "id": "hamburger",
+    "no": 119,
+    "accent": "pink",
+    "tone": "cute",
+    "title": "ハンバーガー → ×",
+    "en": "Hamburger",
+    "tags": [
+     "rotate",
+     "translate",
+     "3 本の線"
+    ],
+    "desc": "上下の線を中央へ寄せて ±45° 回し、真ん中の線を消す。<code>.open</code> を付け外しするだけで往復する。少し行き過ぎるカーブにすると「カチッ」と決まる。",
+    "stage": "<div class=\"stage stage-burger\" aria-hidden=\"true\">\n  <div class=\"fx-burger\"><i></i><i></i><i></i></div>\n</div>",
+    "css": ".stage-burger { background: #fff5f9; }\n.fx-burger { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 22cqi; height: 22cqi; border-radius: 50%; background: #fff; box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .14); }\n.fx-burger i { position: absolute; left: 25%; width: 50%; height: 1.4cqi; top: calc(50% - .7cqi); border-radius: 1cqi; background: var(--ink); transition: translate .3s, rotate .3s, opacity .3s, scale .3s; }\n.fx-burger i:nth-child(1) { translate: 0 -4cqi; }\n.fx-burger i:nth-child(3) { translate: 0 4cqi; }\n.fx-burger.open i:nth-child(1) { translate: 0 0; rotate: 45deg; }     /* 実装：.open を付け外しするだけ */\n.fx-burger.open i:nth-child(2) { opacity: 0; scale: 0 1; }\n.fx-burger.open i:nth-child(3) { translate: 0 0; rotate: -45deg; }\n/* ---- デモ用の自動再生 ---- */\n.play .fx-burger i:nth-child(1) { animation: bg-top calc(3s / var(--speed)) cubic-bezier(.3, 1.3, .5, 1) infinite; }\n.play .fx-burger i:nth-child(2) { animation: bg-mid calc(3s / var(--speed)) infinite; }\n.play .fx-burger i:nth-child(3) { animation: bg-bot calc(3s / var(--speed)) cubic-bezier(.3, 1.3, .5, 1) infinite; }\n@keyframes bg-top { 0%, 25% { translate: 0 -4cqi; rotate: 0deg; } 40%, 70% { translate: 0 0; rotate: 45deg; }  85%, 100% { translate: 0 -4cqi; rotate: 0deg; } }\n@keyframes bg-mid { 0%, 25% { opacity: 1; scale: 1 1; }           40%, 70% { opacity: 0; scale: 0 1; }           85%, 100% { opacity: 1; scale: 1 1; } }\n@keyframes bg-bot { 0%, 25% { translate: 0 4cqi; rotate: 0deg; }  40%, 70% { translate: 0 0; rotate: -45deg; } 85%, 100% { translate: 0 4cqi; rotate: 0deg; } }",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-trans",
+   "slug": "trans",
+   "letter": "F",
+   "en": "Transition",
+   "title": "画面転換",
+   "lead": "ページ遷移やスライドの切り替え。覆い隠している瞬間に中身を差し替えるのが共通のコツ。",
+   "accent": "pink",
+   "count": 39,
+   "featured": {
+    "id": "wipe",
+    "no": 186,
+    "accent": "sky",
+    "tone": "cute",
+    "title": "斜めワイプ",
+    "en": "Diagonal Wipe",
+    "tags": [
+     "clip-path: polygon()",
+     "頂点数をそろえる"
+    ],
+    "desc": "シーン B を <code>polygon()</code> で切り抜き、4 つの頂点を左から右へ動かす。頂点の数と順番をそろえておけば、ポリゴン同士はなめらかに補間される。",
+    "stage": "<div class=\"stage stage-wipe\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b wipe\">B</div>\n</div>",
+    "css": ".stage-wipe { background: #d7eeff; }\n.fx-scene.b.wipe { clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%); }\n.play .fx-scene.b.wipe { animation: wipe-diag calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes wipe-diag {\n  0%, 8%    { clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%); }         /* 左端に畳まれている */\n  32%, 62%  { clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%); }     /* 全面 */\n  86%, 100% { clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%); }  /* 右へ抜ける */\n}",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-bg",
+   "slug": "bg",
+   "letter": "G",
+   "en": "Background",
+   "title": "背景",
+   "lead": "主役の後ろでずっと動いているもの。要素を増やさず background で描くのがコツ。",
+   "accent": "yellow",
+   "count": 27,
+   "featured": {
+    "id": "aurora",
+    "no": 225,
+    "accent": "lavender",
+    "tone": "cute",
+    "title": "オーロラ（ぼかした光）",
+    "en": "Aurora",
+    "tags": [
+     "filter: blur()",
+     "親でまとめてぼかす",
+     "alternate"
+    ],
+    "desc": "ヒーロー背景の定番。大きな丸を 4 つ置き、親要素ごと <code>filter: blur()</code> でぼかして、それぞれ別の位相でゆっくり動かす。ぼかしは重いので丸の数は少なめに。",
+    "stage": "<div class=\"stage stage-aurora\" aria-hidden=\"true\">\n  <div class=\"fx-aurora\"><i></i><i></i><i></i><i></i></div>\n  <div class=\"fx-label\">AURORA</div>\n</div>",
+    "css": ".stage-aurora { background: #fff; }\n.fx-aurora { position: absolute; inset: 0; filter: blur(5cqi); }   /* 親でまとめてぼかす */\n.fx-aurora i { position: absolute; width: 50cqi; aspect-ratio: 1; border-radius: 50%; opacity: .8; }\n.fx-aurora i:nth-child(1) { left: -10%;  top: -30%;    background: #ff9ec4; }\n.fx-aurora i:nth-child(2) { right: -10%; top: -20%;    background: #8fd0ff; }\n.fx-aurora i:nth-child(3) { left: 20%;   bottom: -50%; background: #c9b8ff; }\n.fx-aurora i:nth-child(4) { right: 15%;  bottom: -40%; background: #9fe3cd; }\n.play .fx-aurora i { animation: aurora-move calc(9s / var(--speed)) ease-in-out infinite alternate; }\n.play .fx-aurora i:nth-child(2) { animation-delay: calc(-3s / var(--speed)); animation-direction: alternate-reverse; }\n.play .fx-aurora i:nth-child(3) { animation-delay: calc(-5s / var(--speed)); }\n.play .fx-aurora i:nth-child(4) { animation-delay: calc(-7s / var(--speed)); animation-direction: alternate-reverse; }\n@keyframes aurora-move { from { translate: 0 0; scale: 1; } to { translate: 20cqi 14cqi; scale: 1.25; } }",
+    "features": []
+   }
+  },
+  {
+   "id": "cat-fx",
+   "slug": "fx",
+   "letter": "H",
+   "en": "Effect & 3D",
+   "title": "エフェクト・3D",
+   "lead": "キャンペーンやゲーム系サイト向け。かっこいい方は暗いステージで振り切ります。",
+   "accent": "orange",
+   "count": 49,
+   "featured": {
+    "id": "focus-lines",
+    "no": 252,
+    "accent": "lemon",
+    "tone": "cool",
+    "title": "集中線",
+    "en": "Focus Lines",
+    "tags": [
+     "repeating-conic-gradient",
+     "mask",
+     "steps()"
+    ],
+    "desc": "マンガの定番。<code>repeating-conic-gradient</code> で放射線を描き、中心を <code>mask</code> で抜く。<code>steps(3)</code> でコマ落ちさせると手描き感が出る。",
+    "stage": "<div class=\"stage stage-lines cool\" aria-hidden=\"true\">\n  <div class=\"fx-lines\"></div>\n  <div class=\"fx-shout\">ドン!!</div>\n</div>",
+    "css": ".stage-lines { background: #171a2b; }\n.fx-lines {\n  position: absolute; inset: -60%;\n  background: repeating-conic-gradient(#fff 0 1deg, transparent 1deg 6deg);\n  -webkit-mask: radial-gradient(circle, transparent 20%, #000 55%);\n          mask: radial-gradient(circle, transparent 20%, #000 55%);\n  opacity: .85;\n}\n.fx-shout {\n  position: absolute; inset: 0; display: grid; place-items: center;\n  font: 400 24cqi/1 var(--font-cool); color: #ffe14d;\n  -webkit-text-stroke: .6cqi #171a2b; paint-order: stroke fill;\n  text-shadow: 1.4cqi 1.4cqi 0 #ff4fa3;\n  transform: scale(0);\n}\n.play .fx-lines { animation: lines-jitter calc(.5s / var(--speed)) steps(3) infinite; }   /* steps でコマ落ち */\n.play .fx-shout { animation: shout-pop calc(2.4s / var(--speed)) cubic-bezier(.2, 1.5, .4, 1) infinite; }\n@keyframes lines-jitter { to { transform: rotate(6deg); } }\n@keyframes shout-pop {\n  0%       { transform: scale(0) rotate(-20deg); opacity: 1; }\n  18%      { transform: scale(1.1) rotate(-6deg); }\n  28%, 82% { transform: scale(1) rotate(-6deg); opacity: 1; }\n  100%     { transform: scale(1.5) rotate(-6deg); opacity: 0; }\n}",
+    "features": [
+     {
+      "name": "mask",
+      "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+     }
+    ]
+   }
+  }
+ ]
+}

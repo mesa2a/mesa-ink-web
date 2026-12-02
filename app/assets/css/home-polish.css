@@ -1,0 +1,96 @@
+/* Refine the original desk, retaining its illustration, paper and handwritten title. */
+.desk-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 20px;
+}
+.desk-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(151, 79, 94, .35);
+  color: #813c50;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.desk-shortcuts a:hover { color: #a23c5c; border-bottom-color: currentColor; }
+.home-tools, .article-list-wrap { scroll-margin-top: calc(var(--site-header-clearance) + 20px); }
+.home-tools { padding-bottom: 28px; }
+.home-tools-head { margin-bottom: 16px; }
+.home-tool-card {
+  position: relative;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 20px;
+  border-color: #ead4d7;
+  background: linear-gradient(180deg, #fffefd, #fffaf5);
+}
+.home-tool-card::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 8px;
+  background: #f2cbd5;
+  border: 1px solid rgba(174, 104, 123, .12);
+  border-radius: 2px 2px 0 0;
+}
+.home-tool-card:nth-child(even)::before { background: #cfe4dc; }
+.home-tool-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  color: #a14864;
+  border-radius: 8px;
+  background: #fbeaf0;
+}
+.home-tool-card:nth-child(even) .home-tool-icon { background: #edf5ee; color: #54786b; }
+.home-tool-copy { display: grid; gap: 7px; min-width: 0; }
+.home-tool-arrow { color: #a26075; }
+.home-articles-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 4px 20px 8px;
+  padding: 20px 0 14px;
+  border-top: 1px dashed #dfbec8;
+}
+.home-articles-heading h2 {
+  color: #6b2629;
+  font: 1.2rem 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+}
+.home-articles-heading > span { color: #7a6670; font-size: 12px; }
+@media (max-width: 900px) and (min-width: 521px) {
+  .desk-shortcuts { gap: 6px 14px; margin-top: 8px; }
+  .desk-shortcuts a { min-height: 32px; font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .desk-hero-copy { padding: 16px 18px 18px; }
+  .desk-shortcuts { margin-top: 10px; }
+  .desk-shortcuts a { min-height: 44px; }
+  .home-tools { padding-top: 16px; padding-bottom: 8px; }
+  .home-tools-head { gap: 8px; }
+  .home-tools-title { font-size: 1rem; }
+  .home-tools-all { font-size: 12px; }
+  .home-tools-grid { gap: 14px; }
+  .home-tool-card { gap: 12px; padding: 17px 14px; }
+  .home-tool-desc { font-size: .84rem; line-height: 1.7; }
+  .home-articles-heading { margin-inline: 8px; padding-top: 16px; }
+  .home-articles-heading > span { font-size: 10px; }
+}
+@media (min-width: 521px) and (max-width: 700px) {
+  .desk-hero-copy { padding: 18px 22px; }
+  .desk-index-title { font-size: 1.8rem; }
+  .desk-index-lead { margin-top: 10px; font-size: .82rem; line-height: 1.65; }
+  .desk-shortcuts { margin-top: 6px; }
+  .desk-shortcuts a { font-size: 11px; min-height: 30px; }
+}

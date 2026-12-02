@@ -1,0 +1,19 @@
+# バックアップディレクトリ
+backups/
+backup*/
+temp_articles/
+
+# ツールとスクリプト
+tools/
+scripts/
+
+# ドキュメント
+docs/
+
+# アーカイブ
+archive/
+
+# 一時ファイル
+*.backup
+*.bak
+*.tmp

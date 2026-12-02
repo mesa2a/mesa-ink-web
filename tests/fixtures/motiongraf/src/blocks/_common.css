@@ -1,0 +1,6 @@
+.stage {
+  --speed: var(--global-speed, 1);
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  container-type: inline-size;
+}
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }

@@ -1,0 +1,575 @@
+{
+ "id": "cat-bg",
+ "slug": "bg",
+ "letter": "G",
+ "en": "Background",
+ "title": "背景",
+ "lead": "主役の後ろでずっと動いているもの。要素を増やさず background で描くのがコツ。",
+ "accent": "yellow",
+ "count": 27,
+ "common": ".stage {\n  --speed: var(--global-speed, 1);\n  --ink: #4b4a5e;\n  position: relative; aspect-ratio: 16 / 9; overflow: hidden;\n  background: #eaf6ff;\n  container-type: inline-size;   /* cqi 単位（幅の 1%）を使うため */\n  isolation: isolate;\n  font-family: var(--font-body);\n}\n.stage > * { pointer-events: none; }\n.stage.cool { --ink: #fff; }   /* かっこいい側は暗い背景に白線 */\n\n/* 複数の演出で使う土台 */\n.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }   /* 白フラッシュ */\n.fx-cam   { position: absolute; inset: 0; }                                   /* カメラ（画面ごと揺らす） */\n.fx-scene {                                                                   /* 画面転換の前後シーン */\n  position: absolute; inset: 0; display: grid; place-items: center;\n  font: 700 14cqi/1 var(--font-en); color: var(--ink);\n}\n.fx-scene.a { background: #d7eeff; }\n.fx-scene.b { background: #ffe3ef; }\n.fx-scene.b.swap { opacity: 0; }\n.fx-persp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 90cqi; }  /* 3D 用 */\n.fx-label {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 2cqi 4cqi;\n  border-radius: 999px; background: rgba(255, 255, 255, .78); border: .3cqi solid var(--ink);\n  font: 700 4.6cqi/1 var(--font-en); letter-spacing: .14em; color: var(--ink); white-space: nowrap;\n}\n/* UI デモ共通：ボタン・ダミー写真・小カード */\n.fx-btn {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%;\n  display: inline-flex; align-items: center; gap: 1.5cqi; padding: 3.2cqi 7cqi; border-radius: 999px;\n  font: 700 4.4cqi/1 var(--font-body); letter-spacing: .04em; white-space: nowrap;\n  color: #ff6fa8; background: #fff; border: .4cqi solid #ff8fb8;\n  overflow: hidden; isolation: isolate;\n}\n.fx-photo { position: relative; background: linear-gradient(135deg, #8fd0ff, #c9b8ff 55%, #ff9ec4); }   /* 写真の代わり */\n.fx-photo::after { content: \"\"; position: absolute; inset: 0; background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, .55), transparent 40%); }\n.fx-card-ui { position: relative; background: #fff; border-radius: 3cqi; box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); overflow: hidden; }\n/* 数値を補間できるように登録（カウントアップ、ハーフトーン、グラデ枠） */\n@property --n   { syntax: \"<integer>\"; inherits: false; initial-value: 0; }\n@property --dot { syntax: \"<length>\";  inherits: false; initial-value: 0px; }\n@property --a   { syntax: \"<angle>\";   inherits: false; initial-value: 0deg; }",
+ "prev": {
+  "slug": "trans",
+  "title": "画面転換",
+  "en": "Transition"
+ },
+ "next": {
+  "slug": "fx",
+  "title": "エフェクト・3D",
+  "en": "Effect & 3D"
+ },
+ "all": [
+  {
+   "slug": "hero",
+   "title": "ヒーロー・見出し",
+   "en": "Hero",
+   "letter": "A",
+   "count": 25
+  },
+  {
+   "slug": "buttons",
+   "title": "ボタン・リンク",
+   "en": "Button",
+   "letter": "B",
+   "count": 38
+  },
+  {
+   "slug": "cards",
+   "title": "カード・画像",
+   "en": "Card & Image",
+   "letter": "C",
+   "count": 29
+  },
+  {
+   "slug": "enter",
+   "title": "登場・スクロール",
+   "en": "Scroll",
+   "letter": "D",
+   "count": 26
+  },
+  {
+   "slug": "ui",
+   "title": "ナビ・UI 部品",
+   "en": "UI Parts",
+   "letter": "E",
+   "count": 67
+  },
+  {
+   "slug": "trans",
+   "title": "画面転換",
+   "en": "Transition",
+   "letter": "F",
+   "count": 39
+  },
+  {
+   "slug": "bg",
+   "title": "背景",
+   "en": "Background",
+   "letter": "G",
+   "count": 27
+  },
+  {
+   "slug": "fx",
+   "title": "エフェクト・3D",
+   "en": "Effect & 3D",
+   "letter": "H",
+   "count": 49
+  }
+ ],
+ "cards": [
+  {
+   "id": "aurora",
+   "no": 225,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "オーロラ（ぼかした光）",
+   "en": "Aurora",
+   "tags": [
+    "filter: blur()",
+    "親でまとめてぼかす",
+    "alternate"
+   ],
+   "desc": "ヒーロー背景の定番。大きな丸を 4 つ置き、親要素ごと <code>filter: blur()</code> でぼかして、それぞれ別の位相でゆっくり動かす。ぼかしは重いので丸の数は少なめに。",
+   "stage": "<div class=\"stage stage-aurora\" aria-hidden=\"true\">\n  <div class=\"fx-aurora\"><i></i><i></i><i></i><i></i></div>\n  <div class=\"fx-label\">AURORA</div>\n</div>",
+   "css": ".stage-aurora { background: #fff; }\n.fx-aurora { position: absolute; inset: 0; filter: blur(5cqi); }   /* 親でまとめてぼかす */\n.fx-aurora i { position: absolute; width: 50cqi; aspect-ratio: 1; border-radius: 50%; opacity: .8; }\n.fx-aurora i:nth-child(1) { left: -10%;  top: -30%;    background: #ff9ec4; }\n.fx-aurora i:nth-child(2) { right: -10%; top: -20%;    background: #8fd0ff; }\n.fx-aurora i:nth-child(3) { left: 20%;   bottom: -50%; background: #c9b8ff; }\n.fx-aurora i:nth-child(4) { right: 15%;  bottom: -40%; background: #9fe3cd; }\n.play .fx-aurora i { animation: aurora-move calc(9s / var(--speed)) ease-in-out infinite alternate; }\n.play .fx-aurora i:nth-child(2) { animation-delay: calc(-3s / var(--speed)); animation-direction: alternate-reverse; }\n.play .fx-aurora i:nth-child(3) { animation-delay: calc(-5s / var(--speed)); }\n.play .fx-aurora i:nth-child(4) { animation-delay: calc(-7s / var(--speed)); animation-direction: alternate-reverse; }\n@keyframes aurora-move { from { translate: 0 0; scale: 1; } to { translate: 20cqi 14cqi; scale: 1.25; } }",
+   "features": []
+  },
+  {
+   "id": "gradient-flow",
+   "no": 226,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "ゆらめくグラデーション",
+   "en": "Gradient Flow",
+   "tags": [
+    "background-size 400%",
+    "継ぎ目なし",
+    "linear"
+   ],
+   "desc": "両端が同じ色の横グラデーションを 400% 幅にして流す。<code>background-position</code> の % は「要素とタイルの差」基準なので、1 周 = -133.33% になる点に注意。",
+   "stage": "<div class=\"stage stage-gradbg\" aria-hidden=\"true\">\n  <div class=\"fx-gradbg\"></div>\n  <div class=\"fx-label\">GRADIENT</div>\n</div>",
+   "css": ".stage-gradbg { background: #fff; }\n.fx-gradbg { position: absolute; inset: 0; background: linear-gradient(90deg, #ffd3e3, #fff4cc, #d9f5ec, #d7eeff, #e8e0ff, #ffd3e3) 0 0 / 400% 100%; }\n.play .fx-gradbg { animation: grad-bg calc(8s / var(--speed)) linear infinite; }\n@keyframes grad-bg { to { background-position: -133.333% 0; } }   /* size 400% のとき 1 周 = -133.33% */",
+   "features": []
+  },
+  {
+   "id": "blob",
+   "no": 227,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "流れるブロブ",
+   "en": "Morphing Blob",
+   "tags": [
+    "border-radius 8 値",
+    "rotate",
+    "流体"
+   ],
+   "desc": "<code>border-radius</code> の 8 つの値をキーフレームで変えるだけで、形がぬるぬる変わる。ゆっくり回転させると変化が複雑に見える。写真のマスクにも。",
+   "stage": "<div class=\"stage stage-blob\" aria-hidden=\"true\">\n  <div class=\"fx-blob\"></div>\n  <div class=\"fx-label\">BLOB</div>\n</div>",
+   "css": ".stage-blob { background: #fff5f9; }\n.fx-blob {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 40cqi; aspect-ratio: 1;\n  background: linear-gradient(135deg, #ff9ec4, #c9b8ff 60%, #8fd0ff);\n  border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;\n  box-shadow: 0 3cqi 8cqi rgba(201, 184, 255, .5);\n}\n.play .fx-blob { animation: blob-morph calc(8s / var(--speed)) ease-in-out infinite, blob-spin calc(20s / var(--speed)) linear infinite; }\n@keyframes blob-morph {   /* border-radius の 8 値を変えるだけで形が流れる */\n  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }\n  33%      { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }\n  66%      { border-radius: 50% 60% 30% 60% / 40% 30% 60% 50%; }\n}\n@keyframes blob-spin { to { rotate: 360deg; } }",
+   "features": []
+  },
+  {
+   "id": "grid-move",
+   "no": 228,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "流れるグリッド",
+   "en": "Moving Grid",
+   "tags": [
+    "linear-gradient 2 層",
+    "background-position",
+    "mask で減衰"
+   ],
+   "desc": "縦線と横線のグラデーションを重ねて方眼にし、<code>background-position</code> をタイル 1 枚分だけ斜めに動かす。<code>mask</code> で端を薄くすると背景になじむ。",
+   "stage": "<div class=\"stage stage-gridbg\" aria-hidden=\"true\">\n  <div class=\"fx-gridbg\"></div>\n  <div class=\"fx-label\">GRID</div>\n</div>",
+   "css": ".stage-gridbg { background: #f4f0ff; }\n.fx-gridbg {\n  position: absolute; inset: 0;\n  background:\n    linear-gradient(90deg, rgba(201, 184, 255, .55) .3cqi, transparent .3cqi) 0 0 / 6cqi 6cqi,\n    linear-gradient(0deg,  rgba(201, 184, 255, .55) .3cqi, transparent .3cqi) 0 0 / 6cqi 6cqi;\n  -webkit-mask: radial-gradient(ellipse at center, #000 40%, transparent 80%);\n          mask: radial-gradient(ellipse at center, #000 40%, transparent 80%);\n}\n.play .fx-gridbg { animation: grid-slide calc(2s / var(--speed)) linear infinite; }\n@keyframes grid-slide { to { background-position: 6cqi 6cqi, 6cqi 6cqi; } }   /* タイル 1 枚分動かすと継ぎ目なし */",
+   "features": [
+    {
+     "name": "mask",
+     "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+    }
+   ]
+  },
+  {
+   "id": "stripes",
+   "no": 229,
+   "accent": "peach",
+   "tone": "cute",
+   "title": "流れる縞",
+   "en": "Stripes",
+   "tags": [
+    "repeating-linear-gradient",
+    "タイル幅の計算",
+    "linear"
+   ],
+   "desc": "斜め縞を横に流すとき、タイル幅を「周期 ÷ cos(角度)」にすると端が継ぎ目なく繋がる。45° で周期 8cqi なら 11.314cqi。",
+   "stage": "<div class=\"stage stage-stripes\" aria-hidden=\"true\">\n  <div class=\"fx-stripes\"></div>\n  <div class=\"fx-label\">STRIPES</div>\n</div>",
+   "css": ".stage-stripes { background: #fff; }\n.fx-stripes { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, #ffd3e3 0 4cqi, #fff 4cqi 8cqi) 0 0 / 11.314cqi 100%; }\n.play .fx-stripes { animation: stripes-slide calc(1s / var(--speed)) linear infinite; }\n@keyframes stripes-slide { to { background-position: 11.314cqi 0; } }   /* 8cqi ÷ cos(45deg) */",
+   "features": []
+  },
+  {
+   "id": "marquee",
+   "no": 230,
+   "accent": "lemon",
+   "tone": "cute",
+   "title": "マーキー（流れるタグ）",
+   "en": "Marquee",
+   "tags": [
+    "2 セット並べる",
+    "translate -50%",
+    "mask で両端"
+   ],
+   "desc": "同じ内容を 2 セット並べ、ちょうど 1 セット分（<code>-50%</code>）動かして戻すと継ぎ目なく流れる。<code>padding-right</code> を <code>gap</code> と同じにするのがポイント。",
+   "stage": "<div class=\"stage stage-marquee\" aria-hidden=\"true\">\n  <div class=\"fx-marquee\"><div class=\"track\">\n    <b>#CSS</b><b>#Motion</b><b>#Pastel</b><b>#Design</b><b>#Kirara</b>\n    <b>#CSS</b><b>#Motion</b><b>#Pastel</b><b>#Design</b><b>#Kirara</b>\n  </div></div>\n</div>",
+   "css": ".stage-marquee { background: #fff; }\n.fx-marquee {\n  position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; overflow: hidden;\n  -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);\n          mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);   /* 両端をふわっと消す */\n}\n.fx-marquee .track { display: flex; gap: 3cqi; padding-right: 3cqi; width: max-content; }   /* 同じ内容を 2 セット並べる */\n.fx-marquee b { padding: 2cqi 3.6cqi; border-radius: 999px; background: #fff0f6; color: #ff6fa8; font: 700 3.4cqi/1 var(--font-body); white-space: nowrap; }\n.fx-marquee b:nth-child(even) { background: #e8e0ff; color: #7c5fd6; }\n.play .fx-marquee .track { animation: marquee calc(10s / var(--speed)) linear infinite; }\n@keyframes marquee { to { translate: -50% 0; } }   /* ちょうど 1 セット分で繋がる */",
+   "features": [
+    {
+     "name": "mask",
+     "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+    }
+   ]
+  },
+  {
+   "id": "twinkle",
+   "no": 231,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "星のまたたき",
+   "en": "Twinkle",
+   "tags": [
+    "opacity 3 層",
+    "負の delay",
+    "radial-gradient"
+   ],
+   "desc": "水玉の層を 3 枚、位置とタイルの大きさを変えて重ね、それぞれの <code>opacity</code> を位相ずらしで明滅させる。粒ごとに要素を作らなくても星空になる。",
+   "stage": "<div class=\"stage stage-twinkle\" aria-hidden=\"true\">\n  <div class=\"fx-starlayer s1\"></div>\n  <div class=\"fx-starlayer s2\"></div>\n  <div class=\"fx-starlayer s3\"></div>\n  <div class=\"fx-moon\"></div>\n</div>",
+   "css": ".stage-twinkle { background: linear-gradient(#3a3d7a, #8b7fc0); }\n.fx-starlayer    { position: absolute; inset: 0; background: radial-gradient(circle, #fff .4cqi, transparent .6cqi) 0 0 / 11cqi 9cqi; }\n.fx-starlayer.s2 { background-position: 5cqi 4cqi; background-size: 15cqi 12cqi; }\n.fx-starlayer.s3 { background-position: 2cqi 7cqi; background-size: 8cqi 13cqi; }\n.fx-moon { position: absolute; right: 14%; top: 18%; width: 14cqi; aspect-ratio: 1; border-radius: 50%; background: #fff6cf; box-shadow: inset -3cqi 1.5cqi 0 #e3d8b0, 0 0 3cqi rgba(255, 246, 207, .6); }\n.play .fx-starlayer    { animation: twinkle calc(2.4s / var(--speed)) ease-in-out infinite; }\n.play .fx-starlayer.s2 { animation-delay: calc(-.8s / var(--speed)); }    /* 3 層をずらす */\n.play .fx-starlayer.s3 { animation-delay: calc(-1.6s / var(--speed)); }\n@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "waves",
+   "no": 232,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "波",
+   "en": "Waves",
+   "tags": [
+    "border-radius 42%",
+    "rotate",
+    "半透明の重ね"
+   ],
+   "desc": "巨大な角丸四角（<code>border-radius: 42%</code>）をゆっくり回すと、上の縁が波打って見える定番。2 枚を逆回転で重ねると複雑に。セクションの区切りや足元に。",
+   "stage": "<div class=\"stage stage-waves\" aria-hidden=\"true\">\n  <div class=\"fx-water w1\"></div>\n  <div class=\"fx-water w2\"></div>\n</div>",
+   "css": ".stage-waves { background: linear-gradient(#fffaf0, #fff4cc); }\n.fx-water    { position: absolute; left: 50%; top: 58%; width: 220cqi; aspect-ratio: 1; translate: -50% 0; border-radius: 42%; background: rgba(111, 188, 255, .45); }\n.fx-water.w2 { top: 62%; border-radius: 45%; background: rgba(111, 188, 255, .6); }\n.play .fx-water    { animation: spin calc(14s / var(--speed)) linear infinite; }   /* 角丸の四角を回すと水面に見える */\n.play .fx-water.w2 { animation-duration: calc(9s / var(--speed)); animation-direction: reverse; }\n@keyframes spin { to { rotate: 360deg; } }",
+   "features": []
+  },
+  {
+   "id": "bubbles",
+   "no": 233,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "浮かぶ泡",
+   "en": "Bubbles",
+   "tags": [
+    "親子で分担",
+    "--s で大きさ",
+    "負の delay"
+   ],
+   "desc": "花びらの逆。親が上昇、子が左右に揺れる。ハイライトは <code>radial-gradient</code> を左上に寄せるだけ。",
+   "stage": "<div class=\"stage stage-bubbles\" aria-hidden=\"true\">\n  <div class=\"fx-bub\" style=\"--x:10; --s:6;  --d:0\"><i></i></div>\n  <div class=\"fx-bub\" style=\"--x:28; --s:4;  --d:1.6\"><i></i></div>\n  <div class=\"fx-bub\" style=\"--x:45; --s:8;  --d:3.1\"><i></i></div>\n  <div class=\"fx-bub\" style=\"--x:60; --s:3;  --d:.8\"><i></i></div>\n  <div class=\"fx-bub\" style=\"--x:74; --s:5;  --d:2.3\"><i></i></div>\n  <div class=\"fx-bub\" style=\"--x:88; --s:7;  --d:4\"><i></i></div>\n</div>",
+   "css": ".stage-bubbles { background: linear-gradient(#d7eeff, #6fbcff); }\n.fx-bub { position: absolute; bottom: -10cqi; left: calc(var(--x) * 1cqi); width: calc(var(--s) * 1cqi); aspect-ratio: 1; }\n.fx-bub i { display: block; width: 100%; height: 100%; border-radius: 50%; border: .5cqi solid rgba(255, 255, 255, .9); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .8), rgba(255, 255, 255, .1) 60%); }\n.play .fx-bub   { animation: rise     calc(5s / var(--speed)) linear infinite;              animation-delay: calc(var(--d) * -1s / var(--speed)); }\n.play .fx-bub i { animation: bub-sway calc(1.6s / var(--speed)) ease-in-out infinite alternate; animation-delay: calc(var(--d) * -.5s / var(--speed)); }\n@keyframes rise     { from { translate: 0 0; opacity: 1; } 90% { opacity: 1; } to { translate: 0 -70cqi; opacity: 0; } }\n@keyframes bub-sway { from { translate: -2cqi 0; } to { translate: 2cqi 0; } }",
+   "features": []
+  },
+  {
+   "id": "dots-bg",
+   "no": 234,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "動く水玉",
+   "en": "Polka Dots",
+   "tags": [
+    "radial-gradient 2 層",
+    "background-position",
+    "タイル 1 枚分"
+   ],
+   "desc": "大小 2 層の水玉を半分ずらして重ね、斜めに流す。2 層目を 1.5 倍速にすると奥行きが出る。",
+   "stage": "<div class=\"stage stage-dotsbg\" aria-hidden=\"true\">\n  <div class=\"fx-dotsbg\"></div>\n  <div class=\"fx-label\">DOTS</div>\n</div>",
+   "css": ".stage-dotsbg { background: #fff5f9; }\n.fx-dotsbg {\n  position: absolute; inset: 0;\n  background:\n    radial-gradient(circle, #ffb7d2 1cqi,  transparent 1.1cqi) 0 0 / 8cqi 8cqi,\n    radial-gradient(circle, #c9b8ff .6cqi, transparent .7cqi)  4cqi 4cqi / 8cqi 8cqi;   /* 半分ずらした 2 層 */\n}\n.play .fx-dotsbg { animation: dots-slide calc(4s / var(--speed)) linear infinite; }\n@keyframes dots-slide { to { background-position: 8cqi 8cqi, 12cqi 12cqi; } }   /* 各層をタイル 1 枚分 */",
+   "features": []
+  },
+  {
+   "id": "bokeh",
+   "no": 235,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "光の玉が浮かぶ",
+   "en": "Bokeh",
+   "tags": [
+    "filter: blur()",
+    "--s で大きさ",
+    "負の delay"
+   ],
+   "desc": "ふわっとした光の玉がゆっくり上る。大きい玉ほどぼかしを強くすると、ピントが外れた奥の光に見える。ヒーローの上に薄く重ねて。",
+   "stage": "<div class=\"stage stage-bokeh\" aria-hidden=\"true\">\n  <i class=\"fx-bokeh\" style=\"--x:8;  --s:6;  --b:0;  --d:0\"></i>\n  <i class=\"fx-bokeh\" style=\"--x:20; --s:10; --b:.8; --d:2.5\"></i>\n  <i class=\"fx-bokeh\" style=\"--x:36; --s:4;  --b:.2; --d:5\"></i>\n  <i class=\"fx-bokeh\" style=\"--x:50; --s:12; --b:1.2; --d:1.2\"></i>\n  <i class=\"fx-bokeh\" style=\"--x:62; --s:5;  --b:0;  --d:6.3\"></i>\n  <i class=\"fx-bokeh\" style=\"--x:76; --s:8;  --b:.6; --d:3.8\"></i>\n  <i class=\"fx-bokeh\" style=\"--x:90; --s:6;  --b:.3; --d:7\"></i>\n</div>",
+   "css": ".stage-bokeh { background: linear-gradient(#fff0f6, #e8e0ff); }\n.fx-bokeh {\n  position: absolute; bottom: -12cqi; left: calc(var(--x) * 1cqi); width: calc(var(--s) * 1cqi); aspect-ratio: 1; border-radius: 50%;\n  background: radial-gradient(circle, rgba(255, 255, 255, .95), rgba(255, 255, 255, .25) 70%, transparent 72%);\n  filter: blur(calc(var(--b, 0) * 1cqi));   /* 奥の玉ほどぼかす */\n}\n.play .fx-bokeh { animation: bokeh-rise calc(8s / var(--speed)) linear infinite; animation-delay: calc(var(--d) * -1s / var(--speed)); }\n@keyframes bokeh-rise { 0% { translate: 0 0; opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { translate: 3cqi -72cqi; opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "wave-divider",
+   "no": 236,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "波のセクション区切り",
+   "en": "Wave Divider",
+   "tags": [
+    "radial-gradient 半円",
+    "repeat-x",
+    "1 周期分動かす"
+   ],
+   "desc": "セクションの境目を波にする。下向きの半円と、半周期ずらした上向きの半円を重ねると波形になり、横に流せば動く。",
+   "stage": "<div class=\"stage stage-wavediv\" aria-hidden=\"true\">\n  <div class=\"fx-wd-top\"></div>\n  <div class=\"fx-wd\"></div>\n  <div class=\"fx-wd-text\">SECTION</div>\n</div>",
+   "css": ".stage-wavediv { background: #fff; }\n.fx-wd-top { position: absolute; left: 0; right: 0; top: 0; height: 50%; background: #ffd3e3; }\n.fx-wd {\n  position: absolute; left: 0; right: 0; top: 50%; height: 8cqi; translate: 0 -50%;\n  background:\n    radial-gradient(8cqi at 50% 0,    #ffd3e3 98%, transparent 100%) 0 100% / 16cqi 8cqi repeat-x,   /* 下向きの山 */\n    radial-gradient(8cqi at 50% 100%, #fff    98%, transparent 100%) 8cqi 0 / 16cqi 8cqi repeat-x;   /* 半周期ずらした上向きの谷 */\n}\n.fx-wd-text { position: absolute; left: 50%; top: 24%; translate: -50% -50%; font: 700 4cqi/1 var(--font-en); letter-spacing: .2em; color: #fff; }\n.play .fx-wd { animation: wave-flow calc(3s / var(--speed)) linear infinite; }\n@keyframes wave-flow { to { background-position: 16cqi 100%, 24cqi 0; } }   /* 1 周期分動かすと継ぎ目なし */",
+   "features": []
+  },
+  {
+   "id": "dot-wave-grid",
+   "no": 237,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "波打つドットのグリッド",
+   "en": "Dot Wave",
+   "tags": [
+    "--d = x + y",
+    "負の遅延",
+    "scale と色を同時に"
+   ],
+   "desc": "ドットの格子を斜めの波が通り抜けていく。各ドットの遅延を「列 + 行」の番号で決めるだけで対角線の波になる。遅延をマイナスにしておけば最初から波の形で始まる。",
+   "stage": "<div class=\"stage stage-dotwave\" aria-hidden=\"true\">\n  <div class=\"fx-dw\"><i style=\"--d:0\"></i><i style=\"--d:1\"></i><i style=\"--d:2\"></i><i style=\"--d:3\"></i><i style=\"--d:4\"></i><i style=\"--d:5\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:1\"></i><i style=\"--d:2\"></i><i style=\"--d:3\"></i><i style=\"--d:4\"></i><i style=\"--d:5\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:2\"></i><i style=\"--d:3\"></i><i style=\"--d:4\"></i><i style=\"--d:5\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:15\"></i><i style=\"--d:3\"></i><i style=\"--d:4\"></i><i style=\"--d:5\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:15\"></i><i style=\"--d:16\"></i><i style=\"--d:4\"></i><i style=\"--d:5\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:15\"></i><i style=\"--d:16\"></i><i style=\"--d:17\"></i><i style=\"--d:5\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:15\"></i><i style=\"--d:16\"></i><i style=\"--d:17\"></i><i style=\"--d:18\"></i><i style=\"--d:6\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:15\"></i><i style=\"--d:16\"></i><i style=\"--d:17\"></i><i style=\"--d:18\"></i><i style=\"--d:19\"></i><i style=\"--d:7\"></i><i style=\"--d:8\"></i><i style=\"--d:9\"></i><i style=\"--d:10\"></i><i style=\"--d:11\"></i><i style=\"--d:12\"></i><i style=\"--d:13\"></i><i style=\"--d:14\"></i><i style=\"--d:15\"></i><i style=\"--d:16\"></i><i style=\"--d:17\"></i><i style=\"--d:18\"></i><i style=\"--d:19\"></i><i style=\"--d:20\"></i></div>\n</div>",
+   "css": ".stage-dotwave { background: #f4f0ff; }\n.fx-dw { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(14, 1fr); grid-template-rows: repeat(8, 1fr); place-items: center; }\n.fx-dw i { width: 1.6cqi; height: 1.6cqi; border-radius: 50%; background: #c9b8ff; }\n/* --d は x + y（対角線の番号）。負の遅延で最初から波になっている */\n.play .fx-dw i { animation: dw-pulse calc(2.4s / var(--speed)) ease-in-out infinite; animation-delay: calc(var(--d) * -.12s / var(--speed)); }\n@keyframes dw-pulse { 0%, 100% { scale: 1; background: #c9b8ff; } 50% { scale: 2.3; background: #ff8fb8; } }",
+   "features": []
+  },
+  {
+   "id": "noise-grain",
+   "no": 238,
+   "accent": "blue",
+   "tone": "cool",
+   "title": "フィルムの粒子",
+   "en": "Film Grain",
+   "tags": [
+    "SVG feTurbulence",
+    "data URI の背景",
+    "steps(1) で位置を飛ばす"
+   ],
+   "desc": "暗い背景にフィルムのようなざらつきを乗せる。粒は SVG の <code>feTurbulence</code> を data URI にして敷き、位置を <code>steps(1)</code> でランダムに飛ばすと「動いている粒」になる。",
+   "stage": "<div class=\"stage stage-grain cool\" aria-hidden=\"true\">\n  <div class=\"fx-grain\"><div class=\"t\">GRAIN</div></div>\n</div>",
+   "css": ".stage-grain { background: radial-gradient(60cqi 40cqi at 30% 40%, #4a3f6b, transparent 70%), radial-gradient(50cqi 40cqi at 75% 70%, #3b2a4a, transparent 70%), #15141f; }\n.fx-grain { position: absolute; inset: 0; }\n.fx-grain::before { content: \"\"; position: absolute; inset: -20%; opacity: .55; pointer-events: none;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\");\n  background-size: 30cqi; }   /* SVG の feTurbulence を粒にして敷く */\n.fx-grain .t { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 400 16cqi/1 var(--font-cool-en); letter-spacing: .1em; color: #fff; }\n/* 実装：粒の位置を steps(1) でランダムに飛ばすとフィルムのざらつきになる。動きが不要なら animation なしでも質感は出る */\n.play .fx-grain::before { animation: grain-jitter calc(.5s / var(--speed)) steps(1) infinite; }\n@keyframes grain-jitter { 0% { translate: 0 0; } 20% { translate: -3% 2%; } 40% { translate: 2% -4%; } 60% { translate: -1% 5%; } 80% { translate: 4% 1%; } }",
+   "features": []
+  },
+  {
+   "id": "floating-shapes",
+   "no": 239,
+   "accent": "mint",
+   "tone": "cute",
+   "title": "漂う幾何学シェイプ",
+   "en": "Floating Shapes",
+   "tags": [
+    "--x --y --s --r で配置",
+    "alternate で往復",
+    "十字は gradient 2 本"
+   ],
+   "desc": "丸・三角・四角・輪・十字がゆっくり浮き沈みしながら回る。配置はカスタムプロパティで渡し、キーフレームは 1 本だけ。位相は負の遅延でばらす。",
+   "stage": "<div class=\"stage stage-shapes\" aria-hidden=\"true\">\n  <div class=\"fx-shapes\"><i class=\"sh c\" style=\"--x:8%; --y:14%; --s:7cqi; --r:0deg; --i:0\"></i><i class=\"sh t\" style=\"--x:78%; --y:10%; --s:8cqi; --r:-15deg; --i:1\"></i><i class=\"sh s\" style=\"--x:88%; --y:62%; --s:6cqi; --r:20deg; --i:2\"></i><i class=\"sh r\" style=\"--x:14%; --y:66%; --s:9cqi; --r:0deg; --i:3\"></i><i class=\"sh x\" style=\"--x:60%; --y:76%; --s:6cqi; --r:10deg; --i:4\"></i><i class=\"sh c\" style=\"--x:40%; --y:8%; --s:4cqi; --r:0deg; --i:5\"></i><i class=\"sh s\" style=\"--x:30%; --y:82%; --s:4cqi; --r:35deg; --i:6\"></i><i class=\"sh r\" style=\"--x:92%; --y:30%; --s:5cqi; --r:0deg; --i:7\"></i><i class=\"sh t\" style=\"--x:70%; --y:42%; --s:5cqi; --r:30deg; --i:8\"></i><div class=\"ttl\">Hello</div></div>\n</div>",
+   "css": ".stage-shapes { background: #fff; }\n.fx-shapes { position: absolute; inset: 0; }\n.fx-shapes .sh { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: translateY(0) rotate(var(--r)); }\n.fx-shapes .sh.c { border-radius: 50%; background: #ffd3e3; }\n.fx-shapes .sh.r { border-radius: 50%; border: .8cqi solid #bccbee; }\n.fx-shapes .sh.s { border-radius: 18%; background: #d9c6f0; }\n.fx-shapes .sh.t { clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #b5e4d1; }\n.fx-shapes .sh.x { background: linear-gradient(#f5d98c 0 0) center / 100% 22% no-repeat, linear-gradient(#f5d98c 0 0) center / 22% 100% no-repeat; }   /* 十字 */\n.fx-shapes .ttl { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font: 700 9cqi/1 var(--font-en); color: var(--ink); }\n/* --x --y --s --r は配置、--i で位相をずらす。alternate で行って戻る */\n.play .fx-shapes .sh { animation: shp-float calc(6s / var(--speed)) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.1s / var(--speed)); }\n@keyframes shp-float { 0% { transform: translateY(0) rotate(var(--r)); } 100% { transform: translateY(-4cqi) rotate(calc(var(--r) + 50deg)); } }",
+   "features": []
+  },
+  {
+   "id": "topo-lines",
+   "no": 240,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "流れる等高線",
+   "en": "Topographic Lines",
+   "tags": [
+    "border-radius の揺れ",
+    "7 本の同心",
+    "負の遅延"
+   ],
+   "desc": "地図の等高線のような輪がゆっくりうねる。ゆがんだ楕円を 7 つ重ね、border-radius を揺らすだけ。遅延をずらすと線ごとに違う動きになる。",
+   "stage": "<div class=\"stage stage-topo\" aria-hidden=\"true\">\n  <div class=\"fx-topo\"><i style=\"--i:0; --s:30cqi\"></i><i style=\"--i:1; --s:46cqi\"></i><i style=\"--i:2; --s:62cqi\"></i><i style=\"--i:3; --s:78cqi\"></i><i style=\"--i:4; --s:94cqi\"></i><i style=\"--i:5; --s:110cqi\"></i><i style=\"--i:6; --s:126cqi\"></i></div>\n</div>",
+   "css": ".stage-topo { background: #fcfbf9; }\n.fx-topo { position: absolute; inset: 0; overflow: hidden; }\n.fx-topo i { position: absolute; left: 50%; top: 50%; width: var(--s); height: calc(var(--s) * .66); translate: -50% -50%; border: .35cqi solid #c9b8ff; border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; opacity: calc(1 - var(--i) * .1); }\n/* 同心のゆがんだ輪を、border-radius の変化で揺らすと等高線に見える */\n.play .fx-topo i { animation: topo-morph calc(9s / var(--speed)) ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s / var(--speed)); }\n@keyframes topo-morph { 0%, 100% { border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; rotate: 0deg; } 50% { border-radius: 54% 46% 47% 53% / 46% 55% 45% 54%; rotate: 5deg; } }",
+   "features": []
+  },
+  {
+   "id": "light-rays",
+   "no": 241,
+   "accent": "yellow",
+   "tone": "cute",
+   "title": "ゆっくり回る光線",
+   "en": "Light Rays",
+   "tags": [
+    "repeating-conic-gradient",
+    "mask で下を消す",
+    "2 枚を逆回転"
+   ],
+   "desc": "上の一点から広がる光の筋がゆっくり回る。扇形の繰り返しグラデーションを mask で下に向かって消し、2 枚を逆方向に回すと光がちらつく。",
+   "stage": "<div class=\"stage stage-rays\" aria-hidden=\"true\">\n  <div class=\"fx-lrays\"><div class=\"ttl\">Morning</div></div>\n</div>",
+   "css": ".stage-rays { background: linear-gradient(#fff3dc, #fff0f6); }\n.fx-lrays { position: absolute; inset: 0; overflow: hidden; }\n.fx-lrays::before, .fx-lrays::after { content: \"\"; position: absolute; left: 50%; top: -10cqi; width: 220cqi; height: 220cqi; margin-left: -110cqi; border-radius: 50%; transform-origin: 50% 0;\n  background: repeating-conic-gradient(from -8deg at 50% 0, rgba(255, 255, 255, .7) 0 5deg, transparent 5deg 17deg);\n  -webkit-mask: radial-gradient(circle at 50% 0, #000 20%, transparent 60%); mask: radial-gradient(circle at 50% 0, #000 20%, transparent 60%); }   /* 上の一点から広がる光線 */\n.fx-lrays::after { background: repeating-conic-gradient(from 4deg at 50% 0, rgba(255, 255, 255, .45) 0 3deg, transparent 3deg 23deg); }\n.fx-lrays .ttl { position: absolute; left: 50%; top: 56%; translate: -50% -50%; font: 700 9cqi/1 var(--font-en); color: var(--ink); }\n/* 本番でもゆっくり回すだけ。2 枚を逆向きに回すとチラつきが出る */\n.play .fx-lrays::before { animation: rays-spin calc(30s / var(--speed)) linear infinite; }\n.play .fx-lrays::after  { animation: rays-spin calc(30s / var(--speed)) linear infinite reverse; }\n@keyframes rays-spin { to { rotate: 34deg; } }",
+   "features": [
+    {
+     "name": "mask",
+     "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+    }
+   ]
+  },
+  {
+   "id": "glossy-orbs",
+   "no": 242,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "漂う光沢の球",
+   "en": "Glossy Orbs",
+   "tags": [
+    "radial-gradient のハイライト",
+    "color-mix で影色",
+    "alternate で浮き沈み"
+   ],
+   "desc": "つやのある球がふわふわと浮き沈みする。ハイライトを左上にずらした radial-gradient と内側の影で球に見せ、色は変数 1 つから <code>color-mix()</code> で作る。",
+   "stage": "<div class=\"stage stage-orbs\" aria-hidden=\"true\">\n  <div class=\"fx-orbs\"><i style=\"--c:#ff9ec4; --x:10%; --y:18%; --s:12cqi; --i:0\"></i><i style=\"--c:#8fd0ff; --x:70%; --y:10%; --s:16cqi; --i:1\"></i><i style=\"--c:#c9b8ff; --x:40%; --y:55%; --s:9cqi; --i:2\"></i><i style=\"--c:#9fe3cd; --x:82%; --y:60%; --s:11cqi; --i:3\"></i><i style=\"--c:#ffd3a8; --x:22%; --y:66%; --s:7cqi; --i:4\"></i></div>\n</div>",
+   "css": ".stage-orbs { background: linear-gradient(135deg, #f4f0ff, #fff0f6); }\n.fx-orbs { position: absolute; inset: 0; overflow: hidden; }\n.fx-orbs i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;\n  background: radial-gradient(circle at 32% 28%, #fff 0, var(--c) 38%, color-mix(in srgb, var(--c), #4b4a5e 40%) 100%);   /* ハイライトで球に見せる */\n  box-shadow: inset -1cqi -1cqi 2cqi rgba(255, 255, 255, .35), 0 2cqi 4cqi rgba(75, 74, 94, .18); }\n/* --x --y --s --c で配置。負の遅延で位相をばらす */\n.play .fx-orbs i { animation: orb-float calc(5s / var(--speed)) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.4s / var(--speed)); }\n@keyframes orb-float { from { translate: 0 0; } to { translate: 1.5cqi -5cqi; } }",
+   "features": [
+    {
+     "name": "color-mix",
+     "note": "Chrome 111+ / Safari 16.2+ / Firefox 113+"
+    }
+   ]
+  },
+  {
+   "id": "starfield-parallax",
+   "no": 243,
+   "accent": "blue",
+   "tone": "cool",
+   "title": "流れる星空の 3 層パララックス",
+   "en": "Starfield Parallax",
+   "tags": [
+    "radial-gradient の点",
+    "3 層で速度差",
+    "公倍数ぶん動かしてループ"
+   ],
+   "desc": "遠くの星はゆっくり、近くの星は速く流れて奥行きが出る。星は小さな radial-gradient の繰り返しで、1 層に間隔の違う 2 パターンを重ねると格子に見えにくい。",
+   "stage": "<div class=\"stage stage-starp cool\" aria-hidden=\"true\">\n  <div class=\"fx-starp\"><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l3\"></i><div class=\"moon\"></div></div>\n</div>",
+   "css": ".stage-starp { background: linear-gradient(#0f0e1a, #1f1b33); }\n.fx-starp { position: absolute; inset: 0; overflow: hidden; }\n.fx-starp i { position: absolute; inset: 0; background-repeat: repeat; }\n/* 2 種類の点パターンを違う間隔で重ねると格子に見えにくい。背景サイズの公倍数ぶん動かすとつなぎ目が出ない */\n.fx-starp .l1 { background-image: radial-gradient(circle, rgba(255, 255, 255, .55) .6px, transparent 1.2px), radial-gradient(circle, rgba(255, 255, 255, .4) .5px, transparent 1px); background-size: 12cqi 12cqi, 18cqi 14cqi; background-position: 0 0, 5cqi 7cqi; }\n.fx-starp .l2 { background-image: radial-gradient(circle, #fff .9px, transparent 1.6px), radial-gradient(circle, rgba(255, 255, 255, .7) .7px, transparent 1.3px); background-size: 16cqi 16cqi, 24cqi 20cqi; background-position: 3cqi 2cqi, 11cqi 9cqi; }\n.fx-starp .l3 { background-image: radial-gradient(circle, #fff 1.3px, transparent 2.2px), radial-gradient(circle, #ffe9c7 1px, transparent 1.8px); background-size: 20cqi 20cqi, 30cqi 24cqi; background-position: 8cqi 4cqi, 2cqi 13cqi; }\n.fx-starp .moon { position: absolute; right: 14%; top: 18%; width: 9cqi; height: 9cqi; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 4cqi 1cqi rgba(255, 246, 216, .35); }\n.play .fx-starp .l1 { animation: starp-1 calc(40s / var(--speed)) linear infinite; }\n.play .fx-starp .l2 { animation: starp-2 calc(24s / var(--speed)) linear infinite; }\n.play .fx-starp .l3 { animation: starp-3 calc(14s / var(--speed)) linear infinite; }\n@keyframes starp-1 { to { background-position: -36cqi 0, calc(5cqi - 36cqi) 7cqi; } }\n@keyframes starp-2 { to { background-position: calc(3cqi - 48cqi) 2cqi, calc(11cqi - 48cqi) 9cqi; } }\n@keyframes starp-3 { to { background-position: calc(8cqi - 60cqi) 4cqi, calc(2cqi - 60cqi) 13cqi; } }",
+   "features": []
+  },
+  {
+   "id": "grid-glow-pulse",
+   "no": 244,
+   "accent": "pink",
+   "tone": "cool",
+   "title": "格子を走る光",
+   "en": "Grid Glow",
+   "tags": [
+    "同じ格子を 2 枚",
+    "mask-position を動かす",
+    "drop-shadow で発光"
+   ],
+   "desc": "薄い格子の上を、ピンクと水色の光がゆっくり走って線を照らす。明るい色の格子を丸い mask で切り抜き、<code>mask-position</code> を動かすだけ。",
+   "stage": "<div class=\"stage stage-ggrid cool\" aria-hidden=\"true\">\n  <div class=\"fx-ggrid\"><i class=\"base\"></i><i class=\"glow a\"></i><i class=\"glow b\"></i></div>\n</div>",
+   "css": ".stage-ggrid { background: #15141f; }\n.fx-ggrid { position: absolute; inset: 0; overflow: hidden;\n  --grid: linear-gradient(90deg, currentColor 0 .25cqi, transparent 0) 0 0 / 8cqi 8cqi, linear-gradient(currentColor 0 .25cqi, transparent 0) 0 0 / 8cqi 8cqi; }\n.fx-ggrid i { position: absolute; inset: 0; background: var(--grid); }\n.fx-ggrid .base { color: rgba(201, 184, 255, .18); }   /* 薄い格子 */\n.fx-ggrid .glow { color: #ff8fb8; -webkit-mask: radial-gradient(circle, #000, transparent 70%) 0 0 / 36cqi 36cqi no-repeat; mask: radial-gradient(circle, #000, transparent 70%) 0 0 / 36cqi 36cqi no-repeat; filter: drop-shadow(0 0 .8cqi #ff8fb8); }   /* 同じ格子を明るい色で描き、丸い mask の中だけ見せる */\n.fx-ggrid .glow.b { color: #8fd0ff; filter: drop-shadow(0 0 .8cqi #8fd0ff); }\n/* mask-position を動かすと光が格子の上を走る */\n.play .fx-ggrid .glow.a { animation: ggrid-a calc(8s / var(--speed)) ease-in-out infinite; }\n.play .fx-ggrid .glow.b { animation: ggrid-b calc(8s / var(--speed)) ease-in-out infinite; }\n@keyframes ggrid-a { 0%, 100% { -webkit-mask-position: -10cqi -8cqi; mask-position: -10cqi -8cqi; } 50% { -webkit-mask-position: 70cqi 30cqi; mask-position: 70cqi 30cqi; } }\n@keyframes ggrid-b { 0%, 100% { -webkit-mask-position: 74cqi -10cqi; mask-position: 74cqi -10cqi; } 50% { -webkit-mask-position: 0 28cqi; mask-position: 0 28cqi; } }",
+   "features": [
+    {
+     "name": "mask",
+     "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+    }
+   ]
+  },
+  {
+   "id": "paper-shadow",
+   "no": 245,
+   "accent": "yellow",
+   "tone": "cute",
+   "title": "紙に落ちる木漏れ日の影",
+   "en": "Paper Shadow",
+   "tags": [
+    "葉の形は border-radius",
+    "blur + multiply",
+    "alternate で揺れる"
+   ],
+   "desc": "紙の上に葉の影がゆらゆらと落ちる。葉はぼかした角丸の形で、<code>mix-blend-mode: multiply</code> にすると下のカードの上にも自然に影が落ちる。",
+   "stage": "<div class=\"stage stage-paper\" aria-hidden=\"true\">\n  <div class=\"fx-paper\"><div class=\"note\">Dear friend,<small>やわらかい光と影の演出。カードの上にも影が落ちる。</small></div><i class=\"leaf\" style=\"--x:6%; --y:8%; --s:26cqi; --r:-20deg; --i:0\"></i><i class=\"leaf\" style=\"--x:30%; --y:2%; --s:22cqi; --r:15deg; --i:1\"></i><i class=\"leaf\" style=\"--x:60%; --y:4%; --s:30cqi; --r:-35deg; --i:2\"></i><i class=\"leaf\" style=\"--x:78%; --y:30%; --s:24cqi; --r:20deg; --i:3\"></i><i class=\"leaf\" style=\"--x:10%; --y:60%; --s:28cqi; --r:40deg; --i:4\"></i><i class=\"leaf\" style=\"--x:48%; --y:70%; --s:26cqi; --r:-10deg; --i:5\"></i><i class=\"leaf\" style=\"--x:80%; --y:70%; --s:22cqi; --r:30deg; --i:6\"></i></div>\n</div>",
+   "css": ".stage-paper { background: #fbf6ee; }\n.fx-paper { position: absolute; inset: 0; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(120, 100, 70, .03) 0 .2cqi, transparent .2cqi .9cqi); }   /* 薄い紙の目 */\n.fx-paper .note { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 34cqi; padding: 4cqi; border-radius: 1cqi; background: #fff; box-shadow: 0 1cqi 3cqi rgba(90, 70, 40, .12); font: 700 4cqi/1.4 var(--font-en); color: var(--ink); }\n.fx-paper .note small { display: block; font: 400 2.2cqi/1.6 var(--font-body); color: var(--ink-soft); }\n.fx-paper .leaf { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: calc(var(--s) * .55); border-radius: 70% 0 70% 0; background: rgba(70, 55, 35, .22); filter: blur(.9cqi); mix-blend-mode: multiply; transform-origin: 0 50%; rotate: var(--r); }   /* 葉の影 */\n/* 木漏れ日の影。ぼかした葉の形を multiply で重ね、ゆっくり揺らす */\n.play .fx-paper .leaf { animation: paper-sway calc(4s / var(--speed)) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.9s / var(--speed)); }\n@keyframes paper-sway { from { rotate: calc(var(--r) - 4deg); translate: 0 0; } to { rotate: calc(var(--r) + 4deg); translate: 1.2cqi .6cqi; } }",
+   "features": []
+  },
+  {
+   "id": "vinyl-rings",
+   "no": 246,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "回るレコード盤",
+   "en": "Vinyl Spin",
+   "tags": [
+    "repeating-radial-gradient",
+    "反射は conic-gradient",
+    "ラベルごと回す"
+   ],
+   "desc": "溝のある黒い盤がゆっくり回る。溝だけでは回転が見えないので、反射の帯とラベルを一緒に回す。音楽系のセクションの背景やローディングに。",
+   "stage": "<div class=\"stage stage-vinyl\" aria-hidden=\"true\">\n  <div class=\"fx-vinyl\"></div>\n</div>",
+   "css": ".stage-vinyl { background: #f4f0ff; }\n.fx-vinyl { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 60cqi; height: 60cqi; border-radius: 50%;\n  background: repeating-radial-gradient(circle, #2e2d3d 0 .5cqi, #3a3950 .5cqi .9cqi); box-shadow: 0 2cqi 6cqi rgba(75, 74, 94, .3); }   /* 溝 */\n.fx-vinyl::before { content: \"\"; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 40deg, rgba(255, 255, 255, .22) 60deg, transparent 80deg, transparent 220deg, rgba(255, 255, 255, .18) 240deg, transparent 260deg); }   /* 回る反射 */\n.fx-vinyl::after { content: \"SIDE A\"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 20cqi; height: 20cqi; border-radius: 50%; background: #ff8fb8; display: grid; place-items: center; font: 700 2.4cqi/1 var(--font-en); letter-spacing: .14em; color: #fff; box-shadow: inset 0 0 0 .6cqi #fff; }   /* ラベル */\n/* 盤は溝だけだと回転が見えないので、反射とラベルを一緒に回す */\n.play .fx-vinyl { animation: vinyl-spin calc(6s / var(--speed)) linear infinite; }\n@keyframes vinyl-spin { to { rotate: 360deg; } }",
+   "features": []
+  },
+  {
+   "id": "kaleidoscope",
+   "no": 247,
+   "accent": "pink",
+   "tone": "cool",
+   "title": "万華鏡",
+   "en": "Kaleidoscope",
+   "tags": [
+    "repeating-conic-gradient × 3",
+    "層ごとに速さを変える",
+    "mask で縁を消す"
+   ],
+   "desc": "12 分割の扇を 3 層重ね、違う速さで回すと万華鏡のように模様が入れ替わる。中心だけ見せる mask で縁を消すと落ち着く。",
+   "stage": "<div class=\"stage stage-kaleido cool\" aria-hidden=\"true\">\n  <div class=\"fx-kal\"></div>\n</div>",
+   "css": ".stage-kaleido { background: #15141f; }\n.fx-kal { position: absolute; left: 50%; top: 50%; width: 110cqi; height: 110cqi; translate: -50% -50%; border-radius: 50%;\n  background:\n    repeating-conic-gradient(from 0deg, rgba(255, 143, 184, .55) 0 10deg, transparent 10deg 30deg),\n    repeating-conic-gradient(from 15deg, rgba(143, 208, 255, .45) 0 8deg, transparent 8deg 30deg),\n    repeating-conic-gradient(from 7deg, rgba(201, 184, 255, .5) 0 6deg, transparent 6deg 30deg),\n    radial-gradient(circle, #2a2740, #15141f 60%);\n  -webkit-mask: radial-gradient(circle, #000 18%, transparent 52%); mask: radial-gradient(circle, #000 18%, transparent 52%); }   /* 12 分割の扇を 3 層重ねる */\n.fx-kal::after { content: \"\"; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, transparent 0 25deg, rgba(255, 255, 255, .12) 25deg 30deg); }\n/* 3 層を違う速さで回すと万華鏡のように模様が入れ替わる */\n.play .fx-kal        { animation: kal-spin  calc(30s / var(--speed)) linear infinite; }\n.play .fx-kal::after { animation: kal-spin  calc(18s / var(--speed)) linear infinite reverse; }\n@keyframes kal-spin { to { rotate: 360deg; } }",
+   "features": [
+    {
+     "name": "mask",
+     "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+    }
+   ]
+  },
+  {
+   "id": "snow-pile",
+   "no": 248,
+   "accent": "blue",
+   "tone": "cool",
+   "title": "雪の降り積もり",
+   "en": "Snow Pile",
+   "tags": [
+    "雪は落とすだけ",
+    "積もりは scaleY",
+    "周期を長く"
+   ],
+   "desc": "雪が降り続け、地面と木の上にゆっくり雪が積もっていく。積もりは山なりの白い帯を scaleY で伸ばすだけで、周期を長くすると「積もっていく」感じになる。",
+   "stage": "<div class=\"stage stage-snowpile cool\" aria-hidden=\"true\">\n  <div class=\"fx-snowp\"><i class=\"flake\" style=\"--x:0%; --s:1cqi; --t:5; --d:0; --w:-2\"></i><i class=\"flake\" style=\"--x:37%; --s:1.5cqi; --t:6; --d:1.3; --w:-1\"></i><i class=\"flake\" style=\"--x:74%; --s:2cqi; --t:7; --d:2.6; --w:0\"></i><i class=\"flake\" style=\"--x:11%; --s:1cqi; --t:8; --d:3.9000000000000004; --w:1\"></i><i class=\"flake\" style=\"--x:48%; --s:1.5cqi; --t:5; --d:5.2; --w:2\"></i><i class=\"flake\" style=\"--x:85%; --s:2cqi; --t:6; --d:6.5; --w:-2\"></i><i class=\"flake\" style=\"--x:22%; --s:1cqi; --t:7; --d:0.8000000000000007; --w:-1\"></i><i class=\"flake\" style=\"--x:59%; --s:1.5cqi; --t:8; --d:2.0999999999999996; --w:0\"></i><i class=\"flake\" style=\"--x:96%; --s:2cqi; --t:5; --d:3.4000000000000004; --w:1\"></i><i class=\"flake\" style=\"--x:33%; --s:1cqi; --t:6; --d:4.700000000000001; --w:2\"></i><i class=\"flake\" style=\"--x:70%; --s:1.5cqi; --t:7; --d:6; --w:-2\"></i><i class=\"flake\" style=\"--x:7%; --s:2cqi; --t:8; --d:0.3000000000000007; --w:-1\"></i><i class=\"flake\" style=\"--x:44%; --s:1cqi; --t:5; --d:1.6000000000000014; --w:0\"></i><i class=\"flake\" style=\"--x:81%; --s:1.5cqi; --t:6; --d:2.900000000000002; --w:1\"></i><i class=\"flake\" style=\"--x:18%; --s:2cqi; --t:7; --d:4.199999999999999; --w:2\"></i><i class=\"flake\" style=\"--x:55%; --s:1cqi; --t:8; --d:5.5; --w:-2\"></i><i class=\"flake\" style=\"--x:92%; --s:1.5cqi; --t:5; --d:6.800000000000001; --w:-1\"></i><i class=\"flake\" style=\"--x:29%; --s:2cqi; --t:6; --d:1.1000000000000014; --w:0\"></i><i class=\"flake\" style=\"--x:66%; --s:1cqi; --t:7; --d:2.400000000000002; --w:1\"></i><i class=\"flake\" style=\"--x:3%; --s:1.5cqi; --t:8; --d:3.6999999999999993; --w:2\"></i><i class=\"flake\" style=\"--x:40%; --s:2cqi; --t:5; --d:5; --w:-2\"></i><i class=\"flake\" style=\"--x:77%; --s:1cqi; --t:6; --d:6.300000000000001; --w:-1\"></i><i class=\"flake\" style=\"--x:14%; --s:1.5cqi; --t:7; --d:0.6000000000000014; --w:0\"></i><i class=\"flake\" style=\"--x:51%; --s:2cqi; --t:8; --d:1.9000000000000021; --w:1\"></i><i class=\"flake\" style=\"--x:88%; --s:1cqi; --t:5; --d:3.200000000000003; --w:2\"></i><i class=\"flake\" style=\"--x:25%; --s:1.5cqi; --t:6; --d:4.5; --w:-2\"></i><i class=\"flake\" style=\"--x:62%; --s:2cqi; --t:7; --d:5.800000000000004; --w:-1\"></i><i class=\"flake\" style=\"--x:99%; --s:1cqi; --t:8; --d:0.10000000000000142; --w:0\"></i><i class=\"tree\"></i><i class=\"pile\"></i><i class=\"pile b\"></i></div>\n</div>",
+   "css": ".stage-snowpile { background: linear-gradient(#1f2140, #3a3d66); }\n.fx-snowp { position: absolute; inset: 0; overflow: hidden; }\n.fx-snowp .flake { position: absolute; left: var(--x); top: -3cqi; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .9; }\n.fx-snowp .pile { position: absolute; left: -5%; right: -5%; bottom: 0; height: 12cqi; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #fff; transform-origin: 50% 100%; scale: 1 0; }   /* 積もる雪 */\n.fx-snowp .pile.b { left: 20%; right: 30%; height: 8cqi; }\n.fx-snowp .tree { position: absolute; left: 70%; bottom: 4cqi; width: 10cqi; height: 16cqi; background: #2b2f55; clip-path: polygon(50% 0, 100% 100%, 0 100%); }\n.fx-snowp .tree::after { content: \"\"; position: absolute; left: 50%; top: 20%; width: 5cqi; height: 2cqi; margin-left: -2.5cqi; border-radius: 50%; background: #fff; scale: 0; }   /* 木に乗る雪 */\n/* 実装：雪は落とすだけ。積もりは scaleY をゆっくり 0 → 1 に（周期を長くして「積もっていく」感じに） */\n.play .fx-snowp .flake { animation: sp-fall calc(var(--t) * 1s / var(--speed)) linear infinite; animation-delay: calc(var(--d) * -1s / var(--speed)); }\n.play .fx-snowp .pile  { animation: sp-pile calc(12s / var(--speed)) ease-in-out infinite; }\n.play .fx-snowp .pile.b { animation-delay: calc(-1.5s / var(--speed)); }\n.play .fx-snowp .tree::after { animation: sp-tree calc(12s / var(--speed)) cubic-bezier(.3, 1.3, .5, 1) infinite; }\n@keyframes sp-fall { from { translate: 0 0; } to { translate: calc(var(--w, 4) * 1cqi) 60cqi; } }\n@keyframes sp-pile { 0%, 8% { scale: 1 0; } 70%, 90% { scale: 1 1; } 100% { scale: 1 0; } }\n@keyframes sp-tree { 0%, 30% { scale: 0; } 50%, 90% { scale: 1; } 100% { scale: 0; } }",
+   "features": []
+  },
+  {
+   "id": "lava-lamp",
+   "no": 249,
+   "accent": "pink",
+   "tone": "cool",
+   "title": "溶岩ランプ",
+   "en": "Lava Lamp",
+   "tags": [
+    "gooey フィルター",
+    "底の溜まりから上がる",
+    "周期と遅延をばらす"
+   ],
+   "desc": "底の溜まりから玉がゆっくり上がり、ちぎれてまた沈む。SVG の gooey フィルターで玉同士と溜まりがくっつく。",
+   "stage": "<div class=\"stage stage-lava cool\" aria-hidden=\"true\">\n  <div class=\"fx-lava\"><svg aria-hidden=\"true\"><filter id=\"goo-lava\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"6\" result=\"b\"/><feColorMatrix in=\"b\" values=\"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9\" result=\"g\"/><feComposite in=\"SourceGraphic\" in2=\"g\" operator=\"atop\"/></filter></svg><div class=\"pool\"></div><i style=\"--x:12%; --s:14cqi; --t:9; --d:0; --w:3\"></i><i style=\"--x:30%; --s:10cqi; --t:7; --d:2; --w:-2\"></i><i style=\"--x:52%; --s:16cqi; --t:11; --d:4; --w:1\"></i><i style=\"--x:72%; --s:9cqi; --t:8; --d:1; --w:-3\"></i><i style=\"--x:86%; --s:12cqi; --t:6; --d:3; --w:2\"></i></div>\n</div>",
+   "css": ".stage-lava { background: #2b1d3a; }\n.fx-lava { position: absolute; inset: 0; filter: url(#goo-lava); background: #2b1d3a; }   /* gooey フィルターでくっつける */\n.fx-lava svg { position: absolute; width: 0; height: 0; }\n.fx-lava i { position: absolute; left: var(--x); bottom: -10cqi; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff9ec4, #ff5c8a); }\n.fx-lava .pool { position: absolute; left: 0; right: 0; bottom: -6cqi; height: 16cqi; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #ff5c8a; }   /* 底の溜まり */\n/* 玉は底から上がってまた沈む。周期と遅延をばらす */\n.play .fx-lava i { animation: lava-rise calc(var(--t) * 1s / var(--speed)) ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1s / var(--speed)); }\n@keyframes lava-rise { from { translate: 0 0; scale: 1; } to { translate: calc(var(--w, 0) * 1cqi) -42cqi; scale: .8; } }",
+   "features": [
+    {
+     "name": "SVG フィルター",
+     "note": "インライン SVG のフィルター参照。ほぼ全ブラウザで可、ただし重い"
+    }
+   ]
+  },
+  {
+   "id": "rain-drops",
+   "no": 250,
+   "accent": "blue",
+   "tone": "cool",
+   "title": "窓ガラスの雨粒",
+   "en": "Rain Drops",
+   "tags": [
+    "雫は radial-gradient",
+    "外の明かりは blur",
+    "落ちる速さをばらす"
+   ],
+   "desc": "窓ガラスの雫がゆっくり伝い落ち、外のぼけた明かりが揺れて見える。雫はハイライト付きの楕円で、たまに速く落ちるものを混ぜる。",
+   "stage": "<div class=\"stage stage-rdrops cool\" aria-hidden=\"true\">\n  <div class=\"fx-rdrops\"><div class=\"city\"></div><i class=\"d\" style=\"--x:0%; --s:1.2cqi; --t:6; --d:0\"></i><i class=\"d\" style=\"--x:53%; --s:1.9cqi; --t:8; --d:1.7\"></i><i class=\"d\" style=\"--x:6%; --s:2.5999999999999996cqi; --t:10; --d:3.4\"></i><i class=\"d\" style=\"--x:59%; --s:3.3cqi; --t:12; --d:5.1\"></i><i class=\"d\" style=\"--x:12%; --s:1.2cqi; --t:14; --d:6.8\"></i><i class=\"d\" style=\"--x:65%; --s:1.9cqi; --t:6; --d:8.5\"></i><i class=\"d\" style=\"--x:18%; --s:2.5999999999999996cqi; --t:8; --d:1.1999999999999993\"></i><i class=\"d\" style=\"--x:71%; --s:3.3cqi; --t:10; --d:2.9000000000000004\"></i><i class=\"d\" style=\"--x:24%; --s:1.2cqi; --t:12; --d:4.6\"></i><i class=\"d\" style=\"--x:77%; --s:1.9cqi; --t:14; --d:6.299999999999999\"></i><i class=\"d\" style=\"--x:30%; --s:2.5999999999999996cqi; --t:6; --d:8\"></i><i class=\"d\" style=\"--x:83%; --s:3.3cqi; --t:8; --d:0.6999999999999993\"></i><i class=\"d\" style=\"--x:36%; --s:1.2cqi; --t:10; --d:2.3999999999999986\"></i><i class=\"d\" style=\"--x:89%; --s:1.9cqi; --t:12; --d:4.099999999999998\"></i><i class=\"d\" style=\"--x:42%; --s:2.5999999999999996cqi; --t:14; --d:5.800000000000001\"></i><i class=\"d\" style=\"--x:95%; --s:3.3cqi; --t:6; --d:7.5\"></i><i class=\"d\" style=\"--x:48%; --s:1.2cqi; --t:8; --d:0.1999999999999993\"></i><i class=\"d\" style=\"--x:1%; --s:1.9cqi; --t:10; --d:1.8999999999999986\"></i></div>\n</div>",
+   "css": ".stage-rdrops { background: linear-gradient(160deg, #5c6b9a, #2f3756); }\n.fx-rdrops { position: absolute; inset: 0; overflow: hidden; }\n.fx-rdrops .city { position: absolute; inset: 0; background: radial-gradient(circle at 20% 70%, #ffd37a 0 2cqi, transparent 3cqi), radial-gradient(circle at 60% 60%, #8fd0ff 0 1.5cqi, transparent 2.5cqi), radial-gradient(circle at 80% 75%, #ff9ec4 0 2cqi, transparent 3cqi), radial-gradient(circle at 40% 80%, #fff 0 1cqi, transparent 2cqi); filter: blur(1.6cqi); }   /* 窓の外のぼけた明かり */\n.fx-rdrops .d { position: absolute; left: var(--x); top: -6cqi; width: var(--s); height: calc(var(--s) * 1.2); border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .85), rgba(255, 255, 255, .25) 45%, rgba(255, 255, 255, .05) 70%); box-shadow: inset 0 -.3cqi .5cqi rgba(255, 255, 255, .35); }   /* ガラスの雫 */\n/* 実装：雫は下へゆっくり。たまに速く落ちる（--t を短く）ものを混ぜると雨らしい */\n.play .fx-rdrops .d { animation: rdrops-fall calc(var(--t) * 1s / var(--speed)) cubic-bezier(.6, 0, .9, .6) infinite; animation-delay: calc(var(--d) * -1s / var(--speed)); }\n@keyframes rdrops-fall { 0% { translate: 0 0; } 70% { translate: 0 30cqi; } 100% { translate: .6cqi 66cqi; } }",
+   "features": []
+  },
+  {
+   "id": "sine-lines",
+   "no": 251,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "流れる正弦波の線",
+   "en": "Sine Lines",
+   "tags": [
+    "SVG の path を 2 倍幅で",
+    "1 周期ぶん translate",
+    "線ごとに上下の揺れ"
+   ],
+   "desc": "細い波線が 3 本、少しずつ違う揺れで横に流れる。SVG を 2 倍幅にして 1 周期ぶん動かすと継ぎ目が出ない。",
+   "stage": "<div class=\"stage stage-sine\" aria-hidden=\"true\">\n  <div class=\"fx-sine\"><svg viewBox=\"0 0 800 160\" preserveAspectRatio=\"none\"><path style=\"--c:#f3aabb\" d=\"M0 80 Q 50 50 100 80 T 200 80 T 300 80 T 400 80 T 500 80 T 600 80 T 700 80 T 800 80\"/><path style=\"--c:#bccbee\" d=\"M0 80 Q 50 50 100 80 T 200 80 T 300 80 T 400 80 T 500 80 T 600 80 T 700 80 T 800 80\"/><path style=\"--c:#d9c6f0\" d=\"M0 80 Q 50 50 100 80 T 200 80 T 300 80 T 400 80 T 500 80 T 600 80 T 700 80 T 800 80\"/></svg></div>\n</div>",
+   "css": ".stage-sine { background: #fcfbf9; }\n.fx-sine { position: absolute; inset: 0; overflow: hidden; }\n.fx-sine svg { position: absolute; left: 0; top: 50%; width: 200%; height: 40cqi; translate: 0 -50%; }\n.fx-sine path { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; }\n/* 1 周期ぶん左へ動かして繰り返す。線ごとに速さと位相を変える */\n.play .fx-sine svg { animation: sine-flow calc(6s / var(--speed)) linear infinite; }\n.play .fx-sine path:nth-child(2) { animation: sine-bob calc(4s / var(--speed)) ease-in-out infinite alternate; }\n.play .fx-sine path:nth-child(3) { animation: sine-bob calc(5s / var(--speed)) ease-in-out infinite alternate-reverse; }\n@keyframes sine-flow { from { translate: 0 -50%; } to { translate: -50% -50%; } }\n@keyframes sine-bob  { from { transform: translateY(-6px); } to { transform: translateY(6px); } }",
+   "features": []
+  }
+ ]
+}

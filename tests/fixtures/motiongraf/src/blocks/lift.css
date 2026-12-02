@@ -1,0 +1,2 @@
+.fx-lift { width: 30cqi; height: 40cqi; background: #fff; transition: translate .3s; }
+.stage.play .fx-lift { translate: 0 -3cqi; backdrop-filter: blur(2px); }

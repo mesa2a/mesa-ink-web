@@ -1,0 +1,22 @@
+{
+  "editor.detectIndentation": false,
+  "editor.insertSpaces": true,
+  "editor.tabSize": 2,
+  "[markdown]": {
+    "editor.wordWrap": "on",
+    "editor.quickSuggestions": {
+      "other": true,
+      "comments": false,
+      "strings": false
+    },
+    "editor.suggest.snippetsPreventQuickSuggestions": false
+  },
+  "files.associations": {
+    "*.md": "markdown"
+  },
+  "markdown.suggest.paths.enabled": true,
+  "markdown.updateLinksOnFileMove.enabled": "prompt",
+  "emmet.includeLanguages": {
+    "markdown": "html"
+  }
+}

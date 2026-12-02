@@ -1,0 +1,445 @@
+// マップモンスター検索 スタイル
+
+// --- 2カラムレイアウト ---
+.map-layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  display: flex;
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    padding: 0 0.5rem 2rem;
+    flex-direction: column;
+  }
+}
+
+.map-layout-nav {
+  width: 240px;
+  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+}
+
+.map-layout-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-list-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// --- エリアナビゲーション ---
+.area-nav {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 10px;
+  padding: 0.5rem 0;
+
+  @media (max-width: 768px) {
+    position: static;
+    max-height: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+}
+
+.area-category {
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+}
+
+.area-category-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text, #333);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #f9fafb;
+  }
+
+  &.open {
+    color: var(--color-primary, #cb312f);
+  }
+}
+
+.area-category-arrow {
+  font-size: 0.6rem;
+  margin-right: 0.4rem;
+  width: 0.8rem;
+  text-align: center;
+}
+
+.area-category-count {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--color-text-light, #999);
+}
+
+.area-groups {
+  padding: 0 0 0.25rem;
+}
+
+.area-group-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem 0.75rem 0.35rem 1.5rem;
+  border: none;
+  background: none;
+  font-size: 0.8rem;
+  color: var(--color-text-light, #666);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #fef2f2;
+    color: var(--color-primary, #cb312f);
+  }
+
+  &.active {
+    background: rgba(203, 49, 47, 0.08);
+    color: var(--color-primary, #cb312f);
+    font-weight: 600;
+  }
+}
+
+.area-group-count {
+  margin-left: auto;
+  font-size: 0.65rem;
+  color: var(--color-text-light, #aaa);
+}
+
+// --- マップ一覧（レガシー互換） ---
+.map-list {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    padding: 0 0.5rem 2rem;
+  }
+}
+
+// --- マップカード ---
+.map-card {
+  background: #fff;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  &.map-card-comparing {
+    border-color: #d96b86;
+    box-shadow: 0 0 0 2px rgba(224, 109, 138, 0.16);
+  }
+}
+
+.map-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 248, 245, 0.8);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.map-card-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text, #333);
+  margin: 0;
+}
+
+.map-card-file {
+  font-size: 0.7rem;
+  color: var(--color-text-light, #999);
+}
+
+.map-card-link {
+  display: inline-block;
+  font-size: 0.7rem;
+  color: var(--color-primary, #cb312f);
+  text-decoration: none;
+  margin-top: 0.15rem;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.map-compare-btn {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid rgba(224, 109, 138, 0.42);
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8b4258;
+  background: rgba(255, 248, 245, 0.92);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(255, 228, 230, 0.58);
+  }
+
+  &.active {
+    background: #e06d8a;
+    border-color: #e06d8a;
+    color: #fff;
+  }
+}
+
+// --- マップ統計 ---
+.map-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 1rem;
+}
+
+.map-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.map-stat-label {
+  font-size: 0.7rem;
+  color: var(--color-text-light, #888);
+  font-weight: 600;
+}
+
+.map-stat-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text, #333);
+}
+
+// --- マップ内モンスターテーブル ---
+.map-monster-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+
+  th {
+    padding: 0.35rem 0.6rem;
+    background: #f9fafb;
+    border-top: 1px solid var(--color-border, #e5e7eb);
+    border-bottom: 1px solid var(--color-border, #e5e7eb);
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--color-text-light, #666);
+    text-align: left;
+  }
+
+  td {
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.map-mon-name {
+  font-weight: 500;
+}
+
+.map-mon-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--color-primary, #cb312f);
+    text-decoration: underline;
+  }
+}
+
+.map-mon-mvp .map-mon-link {
+  color: var(--color-primary, #cb312f);
+}
+
+.map-mon-count {
+  font-weight: 700;
+  text-align: center;
+}
+
+.map-mon-mvp .map-mon-name {
+  color: var(--color-primary, #cb312f);
+  font-weight: 700;
+}
+
+// --- 比較パネル ---
+.map-compare {
+  max-width: 1280px;
+  margin: 0 auto 1rem;
+  padding: 0 1rem;
+
+  @media (max-width: 768px) {
+    padding: 0 0.5rem;
+  }
+}
+
+.map-compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.map-compare-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #8b4258;
+  margin: 0;
+  font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+  letter-spacing: 0;
+}
+
+.map-compare-clear {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 5px;
+  font-size: 0.75rem;
+  color: var(--color-text-light, #666);
+  background: #fff;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary, #cb312f);
+    color: var(--color-primary, #cb312f);
+  }
+}
+
+.map-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.75rem;
+}
+
+.map-compare-col {
+  background: #fffdf8;
+  border: 1px solid rgba(224, 109, 138, 0.32);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 0.45rem 1rem rgba(116, 95, 104, 0.08);
+}
+
+.map-compare-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 228, 230, 0.58);
+}
+
+.map-compare-col-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #8b4258;
+}
+
+.map-compare-col-remove {
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  color: #d9a0af;
+  cursor: pointer;
+  padding: 0 0.25rem;
+
+  &:hover {
+    color: #a23c5c;
+  }
+}
+
+.map-compare-col-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(224, 109, 138, 0.14);
+}
+
+.map-compare-monsters {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.map-compare-mon {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(224, 109, 138, 0.08);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.map-compare-mon-name {
+  color: var(--color-text, #333);
+}
+
+.map-compare-mon-count {
+  color: var(--color-text-light, #888);
+  font-weight: 600;
+}
+
+@media (max-width: 768px), (any-pointer: coarse) and (max-width: 1024px) {
+  .area-category-btn,
+  .area-category-count,
+  .area-group-btn,
+  .area-group-count,
+  .map-card-file,
+  .map-card-link,
+  .map-compare-btn,
+  .map-stat-label,
+  .map-monster-table,
+  .map-monster-table th,
+  .map-compare-clear,
+  .map-compare-mon {
+    font-size: 0.8125rem;
+  }
+
+  .area-category-arrow {
+    font-size: 0.75rem;
+  }
+}

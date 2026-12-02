@@ -1,0 +1,362 @@
+/* Keep the original scrapbook language; improve controls and reduce movement. */
+.game-wrapper {
+  --desk-interaction-duration: 160ms;
+  --desk-focus-color: #9f4560;
+  --desk-sheet-shadow: 1px 2px 2px rgba(92, 76, 83, .05), 3px 6px 10px -5px rgba(92, 76, 83, .16);
+  --desk-photo-shadow: 1px 2px 3px rgba(92, 76, 83, .07), 3px 6px 12px rgba(92, 76, 83, .10);
+  --desk-lifted-shadow: 2px 4px 5px rgba(92, 76, 83, .07), 4px 9px 16px rgba(92, 76, 83, .12);
+}
+
+/* A shared reading rhythm, scoped away from cards and character dialogue. */
+.game-wrapper main .article .article-paper > div {
+  --reading-line-height: 1.95;
+  --reading-paragraph-gap: 1.4rem;
+  line-height: var(--reading-line-height);
+}
+.game-wrapper main .article .article-paper > div > p {
+  line-height: var(--reading-line-height);
+  margin: 0 0 var(--reading-paragraph-gap);
+}
+.game-wrapper main .article .article-paper > div > :is(ul, ol) {
+  margin: 0 0 var(--reading-paragraph-gap);
+}
+.game-wrapper main .article .article-paper :is(ul, ol) > li {
+  line-height: var(--reading-line-height);
+  margin-top: .5rem;
+}
+.game-wrapper main .article .article-paper :is(ul, ol) > li:first-child {
+  margin-top: 0;
+}
+.game-wrapper main .article .article-paper li > :is(ul, ol) {
+  margin-block: .5rem;
+}
+.game-wrapper main .article .article-paper li > p {
+  line-height: inherit;
+  margin-block: 0 .5rem;
+}
+.game-wrapper main .article .article-paper > div > h2 {
+  margin-block: 3rem 1.25rem;
+}
+.game-wrapper main .article .article-paper > div > h3 {
+  margin-block: 2.25rem 1rem;
+}
+@media (max-width: 768px) {
+  .game-wrapper main .article .article-paper > div {
+    --reading-line-height: 1.9;
+    --reading-paragraph-gap: 1.25rem;
+  }
+  .game-wrapper main .article .article-paper > div > h2 {
+    margin-block: 2.5rem 1rem;
+  }
+}
+.game-wrapper .article-list-container #article-search {
+  background: #fffefd;
+  border-color: #dac4cc;
+  min-height: 46px;
+  color: #5a4750;
+}
+.game-wrapper .article-list-container #article-search::placeholder { color: #826c77; }
+.game-wrapper .article-list-container [data-testid="filter-tag"] {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #e8d3da;
+}
+.game-wrapper .postlistmode .article-title { line-height: 1.7; }
+.game-wrapper .postlistmode:focus-visible {
+  outline: 3px solid #9f4560;
+  outline-offset: 5px;
+}
+@media (max-width: 520px) {
+  .game-wrapper .masonry-grid { gap: 26px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-wrapper .postlistmode,
+  .game-wrapper .postlistmode:hover,
+  .game-wrapper .home-tool-card,
+  .game-wrapper .home-tool-card:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Light falls from the upper left across the paper, photos and small notes. */
+.game-wrapper main .article .article-notebook {
+  box-shadow: var(--desk-sheet-shadow);
+}
+.game-wrapper main .article .detail-polaroid,
+.game-wrapper main .article .pagination-card,
+.game-wrapper main .article .related-card {
+  box-shadow: var(--desk-photo-shadow);
+}
+.game-wrapper .postlistmode {
+  box-shadow: var(--desk-photo-shadow) !important;
+}
+.game-wrapper .postlistmode:hover,
+.game-wrapper main .article .pagination-card:hover,
+.game-wrapper main .article .related-card:hover {
+  box-shadow: var(--desk-lifted-shadow) !important;
+}
+.game-wrapper main .sidebar .sidetoc {
+  box-shadow: var(--desk-sheet-shadow);
+}
+.game-wrapper main .article .polaroid-tag-label::after {
+  box-shadow: 1px 3px 4px rgba(92, 76, 83, .18);
+}
+
+/* Thin highlighter strokes leave the handwritten headings easy to read. */
+/* In line-height, lh resolves against the parent item, even for small glyphs. */
+.game-wrapper main .article .article-paper :is(ul, ol) > li::before {
+  top: 0;
+  line-height: 1lh;
+}
+
+.game-wrapper main .article .article-paper h2 {
+  color: #833d53;
+  background: linear-gradient(180deg, transparent 0 65%, rgba(248, 222, 128, .42) 65% 86%, transparent 86%) !important;
+  border: 0 !important;
+  box-shadow: none;
+  padding: .12rem .3rem .28rem;
+  line-height: 1.65;
+}
+.game-wrapper main .article .article-paper h3 {
+  color: #705462;
+  background: transparent;
+  border: 0 !important;
+  padding-bottom: .4rem;
+}
+.game-wrapper main .article .article-paper h3::after {
+  content: '';
+  display: block;
+  position: absolute;
+  left: .25rem;
+  bottom: 0;
+  width: min(5rem, 70%);
+  height: 2px;
+  border-radius: 45% 20% 40% 25%;
+  background: #ddb2bf;
+  transform: rotate(-.7deg);
+}
+
+/* Small date stamps: restrained frame, clear numerals and subtle ink wear. */
+.game-wrapper main .article .polaroid-dates {
+  gap: .55rem;
+  margin-top: .25rem;
+}
+.game-wrapper main .article .polaroid-date {
+  --stamp-ink: #916170;
+  min-width: 0;
+  padding: .42rem .58rem;
+  border-width: 1px;
+  border-color: color-mix(in srgb, var(--stamp-ink) 55%, transparent);
+  border-radius: 3px 2px 3px 2px;
+  background: transparent;
+  box-shadow: none;
+  gap: .4rem;
+}
+.game-wrapper main .article .polaroid-date-updated { --stamp-ink: #637f73; }
+.game-wrapper main .article .polaroid-date::before { opacity: .22; }
+.game-wrapper main .article .polaroid-date::after { opacity: .18; }
+.game-wrapper main .article .polaroid-date-label { font-size: .68rem; font-weight: 500; }
+.game-wrapper main .article .polaroid-date-value { font-size: .76rem; text-shadow: none; font-weight: 400; }
+
+/* The next pages use a shared small photo-and-memo format. */
+.game-wrapper main .article .pagination-section,
+.game-wrapper main .article .related-articles {
+  padding-top: 1.5rem;
+  border-top: 1px dashed #dfc7cf;
+}
+.game-wrapper main .article .pagination-section-title,
+.game-wrapper main .article .related-title {
+  margin: 0 0 1.8rem;
+  padding: .25rem 0;
+  font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #82485b;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+.game-wrapper main .article .related-title::after { display: none; }
+.game-wrapper main .article .related-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+.game-wrapper main .article .pagination-card,
+.game-wrapper main .article .related-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: .8rem;
+  padding: 1.15rem .8rem .9rem;
+  background: #fffdf9;
+  border: 1px solid #eadfdc;
+  border-radius: 3px;
+}
+.game-wrapper main .article .pagination-card .card-thumbnail,
+.game-wrapper main .article .related-card .card-image {
+  flex: 0 0 30%;
+  width: 30%;
+  padding: 3px;
+  border: 1px solid #eee3df;
+  background: white;
+}
+.game-wrapper main .article .pagination-card img,
+.game-wrapper main .article .related-card img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  transform: none;
+}
+.game-wrapper main .article .pagination-card .card-content,
+.game-wrapper main .article .related-card .card-content {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  background: transparent;
+}
+.game-wrapper main .article .pagination-title,
+.game-wrapper main .article .related-card .card-title {
+  font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+  line-height: 1.65;
+  font-size: .9rem;
+  color: #684952;
+  -webkit-line-clamp: 3;
+  margin: .3rem 0 .6rem;
+}
+.game-wrapper main .article .pagination-label { color: #986076; }
+.game-wrapper main .article .tag-badge,
+.game-wrapper main .article .related-card .card-tag {
+  background: #f6e9ec;
+  color: #80576a;
+  border: 0;
+  font-size: .68rem;
+}
+
+/* Give dialogue a pause before and after, without changing character art. */
+.game-wrapper main .article .article-paper .box:has(> .balloon) {
+  margin-top: 2.4rem;
+  margin-bottom: 2rem;
+}
+.game-wrapper main .article .article-paper .box:has(> .balloon) + .box:has(> .balloon) {
+  margin-top: -.75rem;
+}
+.game-wrapper main .article .balloon-text {
+  padding: .85rem 1.05rem;
+  line-height: 1.85;
+}
+.game-wrapper main .article .balloon-text p {
+  margin: 0;
+  line-height: inherit;
+}
+.game-wrapper main .article .balloon-text p + p { margin-top: .65rem; }
+@media (max-width: 768px) {
+  .game-wrapper main .article .related-grid { grid-template-columns: 1fr; }
+  .game-wrapper main .article .balloon-text { padding: .7rem .85rem; }
+  .game-wrapper main .article .article-paper .box:has(> .balloon) { margin-top: 1.9rem; margin-bottom: 1.6rem; }
+}
+.game-wrapper main .article .pagination-title,
+.game-wrapper main .article .pagination-section-title,
+.game-wrapper main .article .related-card .card-title {
+  border: 0 !important;
+  padding: 0;
+  background: transparent;
+}
+/* Anchor links also work when followed directly from the rendered document. */
+.game-wrapper .article-paper :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: calc(82px + env(safe-area-inset-top, 0px));
+}
+
+/* Body references read as ink; tool entrances read as small paper slips. */
+.game-wrapper main .article .article-paper :is(p, li) > a:not(.ogpcard) {
+  color: #994963;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  text-decoration-color: #c994a5;
+  overflow-wrap: anywhere;
+}
+.game-wrapper main .article .article-paper :is(p, li) > a:not(.ogpcard):hover {
+  color: #79364d;
+  text-decoration-color: currentColor;
+}
+.game-wrapper main .article .article-paper > div > p > a:only-child[href^="/tool/"] {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 100%;
+  padding: .65rem .95rem;
+  border: 1px solid #e6d4b9;
+  border-radius: 2px;
+  background: #fff4d7;
+  box-shadow: var(--desk-sheet-shadow);
+  color: #795641;
+  font-weight: 600;
+  text-decoration: none;
+}
+.game-wrapper main .article .article-paper > div > p > a:only-child[href^="/tool/"]::after {
+  content: '→';
+  flex-shrink: 0;
+}
+.game-wrapper main .article .article-paper a:focus-visible {
+  outline: 2px solid #ac627d;
+  outline-offset: 4px;
+}
+@media (max-width: 768px) {
+  .game-wrapper main .article .polaroid-tag-note {
+    align-items: flex-start;
+    gap: .65rem .7rem;
+  }
+  .game-wrapper main .article .polaroid-tag-label {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+}
+
+/* Ink changes and paper shadows share a quiet, predictable response. */
+.game-wrapper main .article :is(a, button, summary) {
+  transition: color var(--desk-interaction-duration) ease,
+    background-color var(--desk-interaction-duration) ease,
+    border-color var(--desk-interaction-duration) ease,
+    box-shadow var(--desk-interaction-duration) ease,
+    text-decoration-color var(--desk-interaction-duration) ease;
+}
+.game-wrapper main .article :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--desk-focus-color);
+  outline-offset: 4px;
+}
+.game-wrapper main .article .article-paper a:focus-visible {
+  outline-color: var(--desk-focus-color);
+}
+.game-wrapper main .article :is(.pagination-card, .related-card),
+.game-wrapper main .article :is(.pagination-card, .related-card):is(:hover, :focus-visible) {
+  /* Keep the pasted angle while the shadow changes. */
+  transform: rotate(var(--paper-rest-angle, 0deg));
+}
+.game-wrapper main .article :is(.pagination-card, .related-card):is(:hover, :focus-visible) {
+  border-color: #eadfdc;
+  text-decoration: none;
+  box-shadow: var(--desk-lifted-shadow) !important;
+}
+.game-wrapper main .article .pagination-card { --paper-rest-angle: .18deg; }
+.game-wrapper main .article .related-card:nth-child(3n + 1) { --paper-rest-angle: -.35deg; }
+.game-wrapper main .article .related-card:nth-child(3n + 2) { --paper-rest-angle: .25deg; }
+.game-wrapper main .article .related-card:nth-child(3n) { --paper-rest-angle: .45deg; }
+.game-wrapper main .article .article-paper :is(p, li) > a:not(.ogpcard):focus-visible {
+  color: #79364d;
+  text-decoration-color: currentColor;
+}
+.game-wrapper main .article .article-paper > div > p > a:only-child[href^="/tool/"]:is(:hover, :focus-visible) {
+  background-color: #ffedbf;
+  border-color: #c6a77e;
+  box-shadow: var(--desk-lifted-shadow);
+  color: #795641;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-wrapper main .article :is(a, button, summary) {
+    transition: none !important;
+  }
+}

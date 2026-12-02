@@ -1,0 +1,415 @@
+/* 印刷専用スタイル */
+@media print {
+  /* 基本設定 */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-size: 12pt;
+    line-height: 1.5;
+    color: #000;
+    background: #fff;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ページ設定 */
+  @page {
+    size: A4;
+    margin: 2cm 1.5cm;
+    
+    @top-center {
+      content: "めされよ！ - プログラミング学習サイト";
+      font-size: 10pt;
+      color: #666;
+    }
+    
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 10pt;
+      color: #666;
+    }
+  }
+
+  /* 不要な要素を非表示 */
+  .hidden-print,
+  nav:not(.breadcrumb-nav),
+  .bookmark-wrapper,
+  .read-toggle-btn,
+  .related-articles,
+  .floating-actions,
+  .sidebar,
+  .header,
+  .footer,
+  button:not(.no-print-hide),
+  .modal-overlay,
+  .tooltip,
+  .progress-nav,
+  .search-bar,
+  .category-filter,
+  .scroll-to-top,
+  .share-buttons:not(.print-share),
+  .advertisement,
+  .comment-section,
+  .rating-section {
+    display: none !important;
+  }
+
+  /* ヘッダー・ナビゲーション */
+  .breadcrumb-nav {
+    margin-bottom: 15pt;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 10pt;
+    
+    .mobile-breadcrumb {
+      display: block !important;
+      box-shadow: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      
+      .current-location {
+        text-align: left !important;
+        padding: 0;
+        
+        .location-category {
+          font-weight: bold;
+          color: #333;
+        }
+        
+        .location-title {
+          color: #000;
+        }
+      }
+    }
+  }
+
+  /* 記事タイトル */
+  .article-title,
+  h1 {
+    font-size: 18pt;
+    font-weight: bold;
+    color: #000;
+    margin: 0 0 15pt 0;
+    page-break-after: avoid;
+    border-bottom: 2px solid #000;
+    padding-bottom: 5pt;
+  }
+
+  /* 見出し */
+  h2 {
+    font-size: 16pt;
+    font-weight: bold;
+    color: #000;
+    margin: 20pt 0 10pt 0;
+    page-break-after: avoid;
+    border-left: 4px solid #000;
+    padding-left: 8pt;
+  }
+
+  h3 {
+    font-size: 14pt;
+    font-weight: bold;
+    color: #000;
+    margin: 15pt 0 8pt 0;
+    page-break-after: avoid;
+  }
+
+  h4, h5, h6 {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #000;
+    margin: 12pt 0 6pt 0;
+    page-break-after: avoid;
+  }
+
+  /* 本文 */
+  p {
+    font-size: 11pt;
+    line-height: 1.6;
+    margin: 0 0 8pt 0;
+    text-align: justify;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* リスト */
+  ul, ol {
+    margin: 8pt 0;
+    padding-left: 20pt;
+    
+    li {
+      margin: 3pt 0;
+      line-height: 1.5;
+    }
+  }
+
+  /* コードブロック */
+  pre, code {
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 9pt;
+    line-height: 1.4;
+    background: #f5f5f5 !important;
+    border: 1px solid #ccc;
+    border-radius: 3pt;
+    page-break-inside: avoid;
+  }
+
+  pre {
+    padding: 8pt;
+    margin: 8pt 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  code {
+    padding: 1pt 3pt;
+  }
+
+  /* テーブル */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10pt 0;
+    font-size: 10pt;
+    page-break-inside: avoid;
+    
+    th, td {
+      border: 1px solid #000;
+      padding: 4pt 6pt;
+      text-align: left;
+      vertical-align: top;
+    }
+    
+    th {
+      background: #f0f0f0 !important;
+      font-weight: bold;
+    }
+    
+    thead {
+      display: table-header-group;
+    }
+  }
+
+  /* 画像 */
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
+    margin: 8pt 0;
+    border: 1px solid #ccc;
+  }
+
+  /* アイキャッチ画像（記事トップの画像） */
+  #eyecatch-img {
+    max-width: 100%;
+    max-height: 200pt;
+    object-fit: cover;
+    margin: 10pt 0;
+  }
+
+  /* キャラクター画像は非表示 */
+  #chara-img {
+    display: none !important;
+  }
+
+  /* 記事情報 */
+  .article-info {
+    border: 1px solid #ccc;
+    padding: 8pt;
+    margin: 10pt 0;
+    background: #f9f9f9 !important;
+    font-size: 10pt;
+    
+    .info-group {
+      margin: 4pt 0;
+      display: flex;
+      flex-wrap: wrap;
+      
+      .info-title {
+        font-weight: bold;
+        margin-right: 8pt;
+        min-width: 60pt;
+      }
+    }
+    
+    .mobile-article-info {
+      display: block !important;
+    }
+  }
+
+  /* タグ */
+  .tags-keywords-container {
+    .tag-item,
+    .keyword-item {
+      border: 1px solid #666;
+      padding: 1pt 4pt;
+      margin: 1pt;
+      font-size: 9pt;
+      background: #f0f0f0 !important;
+      display: inline-block;
+    }
+  }
+
+  /* 引用 */
+  blockquote {
+    border-left: 3pt solid #000;
+    padding-left: 10pt;
+    margin: 10pt 0 10pt 15pt;
+    font-style: italic;
+    background: #f8f8f8 !important;
+    padding: 8pt;
+  }
+
+  /* 強調 */
+  strong, b {
+    font-weight: bold;
+    color: #000;
+  }
+
+  em, i {
+    font-style: italic;
+  }
+
+  /* リンク */
+  a {
+    color: #000;
+    text-decoration: underline;
+    
+    &:after {
+      content: " (" attr(href) ")";
+      font-size: 8pt;
+      color: #666;
+    }
+  }
+
+  /* ページ区切り */
+  .page-break {
+    page-break-before: always;
+  }
+
+  .page-break-avoid {
+    page-break-inside: avoid;
+  }
+
+  /* 日付フォーマット */
+  time,
+  .created_at,
+  .updated_at {
+    font-size: 10pt;
+    color: #666;
+  }
+
+  /* 印刷用のヘッダー情報 */
+  .print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 20pt;
+    padding-bottom: 10pt;
+    border-bottom: 2px solid #000;
+    
+    .print-title {
+      font-size: 20pt;
+      font-weight: bold;
+      margin-bottom: 5pt;
+    }
+    
+    .print-url {
+      font-size: 10pt;
+      color: #666;
+    }
+    
+    .print-date {
+      font-size: 10pt;
+      color: #666;
+    }
+  }
+
+  /* 印刷用のフッター */
+  .print-footer {
+    display: block !important;
+    margin-top: 20pt;
+    padding-top: 10pt;
+    border-top: 1px solid #ccc;
+    text-align: center;
+    font-size: 9pt;
+    color: #666;
+  }
+
+  /* 会話形式の対話（吹き出し）を印刷用に調整 */
+  .dialogue,
+  .conversation {
+    .character-message {
+      border: 1px solid #ccc;
+      padding: 6pt;
+      margin: 6pt 0;
+      background: #f9f9f9 !important;
+      
+      .character-name {
+        font-weight: bold;
+        color: #000;
+        margin-bottom: 3pt;
+      }
+    }
+  }
+
+  /* 警告・注意ボックス */
+  .alert,
+  .warning,
+  .note,
+  .info {
+    border: 2px solid #000;
+    padding: 8pt;
+    margin: 10pt 0;
+    background: #f0f0f0 !important;
+    page-break-inside: avoid;
+    
+    &:before {
+      content: "【注意】";
+      font-weight: bold;
+      display: block;
+      margin-bottom: 4pt;
+    }
+  }
+
+  .info:before {
+    content: "【情報】";
+  }
+
+  /* 改ページを避ける要素 */
+  .keep-together {
+    page-break-inside: avoid;
+  }
+
+  /* 各セクションの間隔調整 */
+  section,
+  .content-section {
+    margin: 15pt 0;
+  }
+
+  /* 印刷時のみ表示する要素 */
+  .print-only {
+    display: block !important;
+  }
+
+  .screen-only {
+    display: none !important;
+  }
+}
+
+/* 印刷プレビュー用スタイル（開発時の確認用） */
+.print-preview {
+  @media screen {
+    background: #fff;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 20mm;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    
+    /* 印刷スタイルを画面でも適用 */
+    @import 'print.scss';
+  }
+}

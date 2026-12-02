@@ -1,0 +1,5 @@
+{
+  "_common": { "id": "_common", "tone": "cute", "accent": "lemon", "title": "共通パーツ", "en": ".stage", "tags": [], "stage": "", "desc": "土台" },
+  "dup": { "id": "dup", "tone": "cute", "accent": "pink", "title": "重複カード", "en": "Dup", "tags": ["dup"], "stage": "<div class=\"stage stage-dup\" aria-hidden=\"true\"><b class=\"fx-dup\"></b></div>", "desc": "外される" },
+  "lift": { "id": "lift", "tone": "cute", "accent": "sky", "title": "浮き上がるカード", "en": "Card Lift", "tags": ["translate", ":hover"], "stage": "<div class=\"stage stage-lift\" aria-hidden=\"true\"><div class=\"fx-lift\"></div></div>", "desc": "少し浮いて、影が伸びる。" }
+}

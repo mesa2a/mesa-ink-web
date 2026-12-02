@@ -1,0 +1,751 @@
+{
+ "id": "cat-trans",
+ "slug": "trans",
+ "letter": "F",
+ "en": "Transition",
+ "title": "画面転換",
+ "lead": "ページ遷移やスライドの切り替え。覆い隠している瞬間に中身を差し替えるのが共通のコツ。",
+ "accent": "pink",
+ "count": 39,
+ "common": ".stage {\n  --speed: var(--global-speed, 1);\n  --ink: #4b4a5e;\n  position: relative; aspect-ratio: 16 / 9; overflow: hidden;\n  background: #eaf6ff;\n  container-type: inline-size;   /* cqi 単位（幅の 1%）を使うため */\n  isolation: isolate;\n  font-family: var(--font-body);\n}\n.stage > * { pointer-events: none; }\n.stage.cool { --ink: #fff; }   /* かっこいい側は暗い背景に白線 */\n\n/* 複数の演出で使う土台 */\n.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }   /* 白フラッシュ */\n.fx-cam   { position: absolute; inset: 0; }                                   /* カメラ（画面ごと揺らす） */\n.fx-scene {                                                                   /* 画面転換の前後シーン */\n  position: absolute; inset: 0; display: grid; place-items: center;\n  font: 700 14cqi/1 var(--font-en); color: var(--ink);\n}\n.fx-scene.a { background: #d7eeff; }\n.fx-scene.b { background: #ffe3ef; }\n.fx-scene.b.swap { opacity: 0; }\n.fx-persp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 90cqi; }  /* 3D 用 */\n.fx-label {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 2cqi 4cqi;\n  border-radius: 999px; background: rgba(255, 255, 255, .78); border: .3cqi solid var(--ink);\n  font: 700 4.6cqi/1 var(--font-en); letter-spacing: .14em; color: var(--ink); white-space: nowrap;\n}\n/* UI デモ共通：ボタン・ダミー写真・小カード */\n.fx-btn {\n  position: absolute; left: 50%; top: 50%; translate: -50% -50%;\n  display: inline-flex; align-items: center; gap: 1.5cqi; padding: 3.2cqi 7cqi; border-radius: 999px;\n  font: 700 4.4cqi/1 var(--font-body); letter-spacing: .04em; white-space: nowrap;\n  color: #ff6fa8; background: #fff; border: .4cqi solid #ff8fb8;\n  overflow: hidden; isolation: isolate;\n}\n.fx-photo { position: relative; background: linear-gradient(135deg, #8fd0ff, #c9b8ff 55%, #ff9ec4); }   /* 写真の代わり */\n.fx-photo::after { content: \"\"; position: absolute; inset: 0; background: radial-gradient(circle at 70% 30%, rgba(255, 255, 255, .55), transparent 40%); }\n.fx-card-ui { position: relative; background: #fff; border-radius: 3cqi; box-shadow: 0 2cqi 5cqi rgba(75, 74, 94, .12); overflow: hidden; }\n/* 数値を補間できるように登録（カウントアップ、ハーフトーン、グラデ枠） */\n@property --n   { syntax: \"<integer>\"; inherits: false; initial-value: 0; }\n@property --dot { syntax: \"<length>\";  inherits: false; initial-value: 0px; }\n@property --a   { syntax: \"<angle>\";   inherits: false; initial-value: 0deg; }",
+ "prev": {
+  "slug": "ui",
+  "title": "ナビ・UI 部品",
+  "en": "UI Parts"
+ },
+ "next": {
+  "slug": "bg",
+  "title": "背景",
+  "en": "Background"
+ },
+ "all": [
+  {
+   "slug": "hero",
+   "title": "ヒーロー・見出し",
+   "en": "Hero",
+   "letter": "A",
+   "count": 25
+  },
+  {
+   "slug": "buttons",
+   "title": "ボタン・リンク",
+   "en": "Button",
+   "letter": "B",
+   "count": 38
+  },
+  {
+   "slug": "cards",
+   "title": "カード・画像",
+   "en": "Card & Image",
+   "letter": "C",
+   "count": 29
+  },
+  {
+   "slug": "enter",
+   "title": "登場・スクロール",
+   "en": "Scroll",
+   "letter": "D",
+   "count": 26
+  },
+  {
+   "slug": "ui",
+   "title": "ナビ・UI 部品",
+   "en": "UI Parts",
+   "letter": "E",
+   "count": 67
+  },
+  {
+   "slug": "trans",
+   "title": "画面転換",
+   "en": "Transition",
+   "letter": "F",
+   "count": 39
+  },
+  {
+   "slug": "bg",
+   "title": "背景",
+   "en": "Background",
+   "letter": "G",
+   "count": 27
+  },
+  {
+   "slug": "fx",
+   "title": "エフェクト・3D",
+   "en": "Effect & 3D",
+   "letter": "H",
+   "count": 49
+  }
+ ],
+ "cards": [
+  {
+   "id": "wipe",
+   "no": 186,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "斜めワイプ",
+   "en": "Diagonal Wipe",
+   "tags": [
+    "clip-path: polygon()",
+    "頂点数をそろえる"
+   ],
+   "desc": "シーン B を <code>polygon()</code> で切り抜き、4 つの頂点を左から右へ動かす。頂点の数と順番をそろえておけば、ポリゴン同士はなめらかに補間される。",
+   "stage": "<div class=\"stage stage-wipe\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b wipe\">B</div>\n</div>",
+   "css": ".stage-wipe { background: #d7eeff; }\n.fx-scene.b.wipe { clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%); }\n.play .fx-scene.b.wipe { animation: wipe-diag calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes wipe-diag {\n  0%, 8%    { clip-path: polygon(0 0, 0 0, -20% 100%, -20% 100%); }         /* 左端に畳まれている */\n  32%, 62%  { clip-path: polygon(0 0, 120% 0, 100% 100%, -20% 100%); }     /* 全面 */\n  86%, 100% { clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%); }  /* 右へ抜ける */\n}",
+   "features": []
+  },
+  {
+   "id": "halftone",
+   "no": 187,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "ハーフトーン",
+   "en": "Halftone Wipe",
+   "tags": [
+    "@property",
+    "radial-gradient",
+    "steps(1)"
+   ],
+   "desc": "網点が膨らんで画面を塗りつぶし、縮みながら次を見せる。<code>@property</code> で登録した <code>--dot</code> をグラデーションの半径に使う。真っ暗な瞬間に <code>steps(1)</code> でシーンを差し替える。",
+   "stage": "<div class=\"stage stage-halftone\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-halftone\"></div>\n</div>",
+   "css": ".stage-halftone { background: #d9f5ec; }\n.fx-halftone {\n  position: absolute; inset: 0; --dot: 0px;\n  background: radial-gradient(circle, #ff8fb8 var(--dot), transparent calc(var(--dot) + .5px)) 0 0 / 5cqi 5cqi;\n}\n.play .fx-halftone               { animation: halftone   calc(4s / var(--speed)) ease-in-out infinite; }\n.play.stage-halftone .fx-scene.b { animation: scene-swap calc(4s / var(--speed)) steps(1) infinite; }\n@keyframes halftone {\n  0%, 10%   { --dot: 0px; }\n  40%, 60%  { --dot: 3.6cqi; }   /* セル 5cqi の対角線の半分 ≒ 3.54cqi で完全に埋まる */\n  90%, 100% { --dot: 0px; }\n}\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }   /* 隠れている瞬間に差し替える */",
+   "features": []
+  },
+  {
+   "id": "blinds",
+   "no": 188,
+   "accent": "lemon",
+   "tone": "cute",
+   "title": "ブラインド",
+   "en": "Blinds",
+   "tags": [
+    "scaleX",
+    "transform-origin 切替",
+    "--i で遅延"
+   ],
+   "desc": "縦の帯を左から順に閉じ、右から順に開く。閉じる時は <code>transform-origin: left</code>、開く時は <code>right</code> に切り替えると往復で違う見え方になる。",
+   "stage": "<div class=\"stage stage-blinds\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-blinds\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i></div>\n</div>",
+   "css": ".stage-blinds { background: #d7eeff; }\n.fx-blinds { position: absolute; inset: 0; display: flex; }\n.fx-blinds i { flex: 1; background: #ffd3e3; border-inline: .3cqi solid var(--ink); transform: scaleX(0); transform-origin: left; }\n.play .fx-blinds i {\n  animation: blind calc(3.2s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite;\n  animation-delay: calc(var(--i) * .06s / var(--speed));\n}\n.play.stage-blinds .fx-scene.b { animation: scene-swap calc(3.2s / var(--speed)) steps(1) infinite; }\n@keyframes blind {\n  0%, 8%    { transform: scaleX(0); transform-origin: left; }\n  30%, 60%  { transform: scaleX(1); transform-origin: left; }\n  61%       { transform-origin: right; }                      /* 退場は右を支点に */\n  85%, 100% { transform: scaleX(0); transform-origin: right; }\n}\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "curtain",
+   "no": 189,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "カーテン",
+   "en": "Curtain",
+   "tags": [
+    "scaleX",
+    "左右の origin",
+    "repeating-linear-gradient"
+   ],
+   "desc": "左右から閉じて、また開く。縦縞の背景を <code>scaleX</code> で伸縮させると、布が寄るように見える。同じキーフレームで、支点だけ左右逆にする。",
+   "stage": "<div class=\"stage stage-curtain\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-curtain l\"></div>\n  <div class=\"fx-curtain r\"></div>\n</div>",
+   "css": ".stage-curtain { background: #d7eeff; }\n.fx-curtain {\n  position: absolute; top: 0; bottom: 0; width: 50%;\n  background: repeating-linear-gradient(90deg, #ffd3e3 0 6cqi, #ffc1d8 6cqi 12cqi);\n  border-bottom: .4cqi solid var(--ink); transform: scaleX(0);\n}\n.fx-curtain.l { left: 0;  transform-origin: left;  border-right: .3cqi solid var(--ink); }\n.fx-curtain.r { right: 0; transform-origin: right; border-left:  .3cqi solid var(--ink); }\n.play .fx-curtain               { animation: curtain    calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n.play.stage-curtain .fx-scene.b { animation: scene-swap calc(4s / var(--speed)) steps(1) infinite; }\n@keyframes curtain { 0%, 8% { transform: scaleX(0); } 30%, 62% { transform: scaleX(1); } 86%, 100% { transform: scaleX(0); } }\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "slices",
+   "no": 190,
+   "accent": "peach",
+   "tone": "cute",
+   "title": "スライス",
+   "en": "Slices",
+   "tags": [
+    "grid-auto-rows",
+    "nth-child(even)",
+    "animation-name 差替"
+   ],
+   "desc": "横に 4 分割した帯が、奇数段は左から、偶数段は右から滑り込む。偶数段は <code>animation-name</code> だけ差し替えて方向を逆にしている。",
+   "stage": "<div class=\"stage stage-slices\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-slices\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i></div>\n</div>",
+   "css": ".stage-slices { background: #d7eeff; }\n.fx-slices { position: absolute; inset: 0; display: grid; grid-auto-rows: 1fr; }\n.fx-slices i { background: #ffd3e3; translate: -100% 0; }\n.fx-slices i:nth-child(even) { translate: 100% 0; }\n.fx-slices i:nth-child(odd)  { border-bottom: .3cqi solid var(--ink); }\n.play .fx-slices i {\n  animation: slice-l calc(3.6s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite;\n  animation-delay: calc(var(--i) * .08s / var(--speed));\n}\n.play .fx-slices i:nth-child(even) { animation-name: slice-r; }   /* 偶数段は逆方向 */\n.play.stage-slices .fx-scene.b     { animation: scene-swap calc(3.6s / var(--speed)) steps(1) infinite; }\n@keyframes slice-l { 0%, 8% { translate: -100% 0; } 30%, 62% { translate: 0 0; } 86%, 100% { translate: 100% 0; } }\n@keyframes slice-r { 0%, 8% { translate: 100% 0; }  30%, 62% { translate: 0 0; } 86%, 100% { translate: -100% 0; } }\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "cutin",
+   "no": 191,
+   "accent": "lemon",
+   "tone": "cool",
+   "title": "カットイン",
+   "en": "Cut-in",
+   "tags": [
+    "skewX",
+    "歪みの打ち消し",
+    "流線ループ"
+   ],
+   "desc": "斜めの帯が横切り、文字が遅れて入る。帯は <code>skewX(-18deg)</code>、文字側で <code>skewX(18deg)</code> をかけて歪みを打ち消す。背景の流線はタイル幅を計算して継ぎ目なくループ。",
+   "stage": "<div class=\"stage stage-cutin cool\" aria-hidden=\"true\">\n  <div class=\"fx-cutin-bg\"></div>\n  <div class=\"fx-cutin-panel\"><span class=\"fx-cutin-text\">ライブ<em>開演</em></span></div>\n</div>",
+   "css": ".stage-cutin { background: #12001f; }\n.fx-cutin-bg {\n  position: absolute; inset: 0;\n  /* タイル幅 12cqi = 周期 6cqi ÷ cos(60deg)。端が継ぎ目なくループする */\n  background: repeating-linear-gradient(-30deg, #1d0a33 0 3cqi, #12001f 3cqi 6cqi) 0 0 / 12cqi 100%;\n}\n.fx-cutin-panel {\n  position: absolute; left: -10%; right: -10%; top: 32%; height: 36%;\n  display: grid; place-items: center; overflow: hidden;\n  background: #ff4fa3; border-block: 1cqi solid #fff;\n  transform: skewX(-18deg) translateX(-120%);\n}\n.fx-cutin-text {\n  font: 400 11cqi/1 var(--font-cool); color: #fff; letter-spacing: .05em;\n  transform: skewX(18deg) translateX(60%);   /* 親の歪みを打ち消す */\n  opacity: 0;\n}\n.fx-cutin-text em { font-style: normal; color: #ffe14d; }\n.play .fx-cutin-bg    { animation: stripes-run calc(.6s / var(--speed)) linear infinite; }\n.play .fx-cutin-panel { animation: cutin-panel calc(3.2s / var(--speed)) cubic-bezier(.2, .9, .2, 1) infinite; }\n.play .fx-cutin-text  { animation: cutin-text  calc(3.2s / var(--speed)) cubic-bezier(.2, .9, .2, 1) infinite; }\n@keyframes stripes-run { to { background-position: 12cqi 0; } }\n@keyframes cutin-panel {\n  0%        { transform: skewX(-18deg) translateX(-120%); }\n  15%, 75%  { transform: skewX(-18deg) translateX(0); }\n  90%, 100% { transform: skewX(-18deg) translateX(120%); }\n}\n@keyframes cutin-text {\n  0%, 10%   { transform: skewX(18deg) translateX(60%);  opacity: 0; }\n  25%, 72%  { transform: skewX(18deg) translateX(0);    opacity: 1; }\n  85%, 100% { transform: skewX(18deg) translateX(-60%); opacity: 0; }\n}",
+   "features": []
+  },
+  {
+   "id": "slide-over",
+   "no": 192,
+   "accent": "sky",
+   "tone": "cute",
+   "title": "ページが上に重なる",
+   "en": "Slide Over",
+   "tags": [
+    "translate 100%",
+    "下は少し奥へ",
+    "brightness"
+   ],
+   "desc": "スマホの画面遷移風。新しいページが右から重なり、下のページは少し左へ下がって暗くなる。戻る時はその逆。",
+   "stage": "<div class=\"stage stage-slideover\" aria-hidden=\"true\">\n  <div class=\"fx-scene a under\">A</div>\n  <div class=\"fx-scene b over\">B</div>\n</div>",
+   "css": ".stage-slideover { background: #d7eeff; }\n.fx-scene.b.over { translate: 100% 0; box-shadow: -2cqi 0 6cqi rgba(75, 74, 94, .2); }\n.play .fx-scene.a.under { animation: under-push calc(4s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n.play .fx-scene.b.over  { animation: over-in    calc(4s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n@keyframes over-in    { 0%, 10% { translate: 100% 0; } 30%, 65% { translate: 0 0; } 85%, 100% { translate: 100% 0; } }\n@keyframes under-push { 0%, 10% { translate: 0 0; scale: 1; filter: brightness(1); } 30%, 65% { translate: -20% 0; scale: .94; filter: brightness(.85); } 85%, 100% { translate: 0 0; scale: 1; filter: brightness(1); } }   /* 下のページは少し奥へ */",
+   "features": []
+  },
+  {
+   "id": "zoom-trans",
+   "no": 193,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "ズームで切り替え",
+   "en": "Zoom Transition",
+   "tags": [
+    "scale",
+    "blur",
+    "opacity"
+   ],
+   "desc": "古い画面が縮んでぼけながら消え、新しい画面が少し大きい状態から等倍に落ち着く。奥行きのある切り替えに。",
+   "stage": "<div class=\"stage stage-zoomtrans\" aria-hidden=\"true\">\n  <div class=\"fx-scene a zout\">A</div>\n  <div class=\"fx-scene b zin\">B</div>\n</div>",
+   "css": ".stage-zoomtrans { background: #fff; }\n.fx-scene.b.zin { opacity: 0; scale: 1.15; }\n.play .fx-scene.a.zout { animation: z-out calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n.play .fx-scene.b.zin  { animation: z-in  calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes z-out { 0%, 15% { scale: 1; opacity: 1; filter: blur(0); }  35%, 70% { scale: .9; opacity: 0; filter: blur(1cqi); } 90%, 100% { scale: 1; opacity: 1; filter: blur(0); } }   /* 旧：縮んでぼける */\n@keyframes z-in  { 0%, 15% { scale: 1.15; opacity: 0; }                 35%, 70% { scale: 1; opacity: 1; }                       90%, 100% { scale: 1.15; opacity: 0; } }                 /* 新：大きい状態から等倍へ */",
+   "features": []
+  },
+  {
+   "id": "crossfade",
+   "no": 194,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "クロスフェード",
+   "en": "Crossfade",
+   "tags": [
+    "opacity",
+    "--i で遅延",
+    "ループの重なり"
+   ],
+   "desc": "写真を 3 枚重ねて順にフェード。前の消える区間と次の現れる区間を重ねると、途切れない。ヒーローのスライドショーに。",
+   "stage": "<div class=\"stage stage-xfade\" aria-hidden=\"true\">\n  <div class=\"fx-xf\"><div class=\"ph fx-photo\" style=\"--i:0\"></div><div class=\"ph fx-photo\" style=\"--i:1\"></div><div class=\"ph fx-photo\" style=\"--i:2\"></div></div>\n</div>",
+   "css": ".stage-xfade { background: #fff; }\n.fx-xf { position: absolute; inset: 14% 10%; border-radius: 3cqi; overflow: hidden; }\n.fx-xf .ph { position: absolute; inset: 0; opacity: 0; }\n.fx-xf .ph:nth-child(2) { filter: hue-rotate(60deg); }\n.fx-xf .ph:nth-child(3) { filter: hue-rotate(-80deg); }\n.play .fx-xf .ph { animation: xfade calc(9s / var(--speed)) ease-in-out infinite; animation-delay: calc(var(--i) * 3s / var(--speed)); }   /* 3 枚 × 3 秒 */\n@keyframes xfade { 0% { opacity: 0; } 8%, 33% { opacity: 1; } 41%, 100% { opacity: 0; } }   /* 次の 0〜8% と前の 33〜41% が重なってクロスフェード */",
+   "features": []
+  },
+  {
+   "id": "circle-corner",
+   "no": 195,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "角から広がる円",
+   "en": "Circle from Corner",
+   "tags": [
+    "clip-path: circle()",
+    "at 0 0",
+    "中心も補間"
+   ],
+   "desc": "左上の点から円が広がって次の画面になり、右下へ縮んで消える。<code>circle()</code> の中心位置も補間されるので、開く角と閉じる角を変えられる。",
+   "stage": "<div class=\"stage stage-circ\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b circ\">B</div>\n</div>",
+   "css": ".stage-circ { background: #d7eeff; }\n.fx-scene.b.circ { clip-path: circle(0% at 0 0); }\n.play .fx-scene.b.circ { animation: circ-grow calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes circ-grow {\n  0%, 8%    { clip-path: circle(0% at 0 0); }          /* 左上の点から */\n  35%, 65%  { clip-path: circle(150% at 0 0); }        /* 対角まで届く半径 */\n  90%, 100% { clip-path: circle(0% at 100% 100%); }    /* 右下へ消える */\n}",
+   "features": []
+  },
+  {
+   "id": "diamond",
+   "no": 196,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "ひし形ワイプ",
+   "en": "Diamond Wipe",
+   "tags": [
+    "polygon 4 頂点",
+    "中心から外へ"
+   ],
+   "desc": "中心に潰した 4 頂点を、上下左右へ画面の外まで押し出す。頂点は画面の外に置いてよい。閉じる時はまた中心へ。",
+   "stage": "<div class=\"stage stage-diamond\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b diamond\">B</div>\n</div>",
+   "css": ".stage-diamond { background: #d7eeff; }\n.fx-scene.b.diamond { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }\n.play .fx-scene.b.diamond { animation: diamond-grow calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes diamond-grow {\n  0%, 8%    { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }\n  35%, 65%  { clip-path: polygon(50% -90%, 190% 50%, 50% 190%, -90% 50%); }   /* 4 頂点を外へ */\n  90%, 100% { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }\n}",
+   "features": []
+  },
+  {
+   "id": "page-turn",
+   "no": 197,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "ページめくり",
+   "en": "Page Turn",
+   "tags": [
+    "rotateY -180deg",
+    "transform-origin: left",
+    "backface-visibility"
+   ],
+   "desc": "今の画面を左端を軸に裏返す。裏向きになったら <code>backface-visibility: hidden</code> で消え、下の画面が残る。<code>perspective</code> を持つ箱の中で回す。",
+   "stage": "<div class=\"stage stage-pageturn\" aria-hidden=\"true\">\n  <div class=\"fx-scene b\">B</div>\n  <div class=\"fx-persp\"><div class=\"fx-scene a fx-pt\">A</div></div>\n</div>",
+   "css": ".stage-pageturn { background: #d7eeff; }\n.fx-pt { position: absolute; inset: 0; transform-origin: left center; backface-visibility: hidden; box-shadow: 0 0 4cqi rgba(75, 74, 94, .2); }   /* 左端を軸にめくる */\n.play .fx-pt { animation: page-turn calc(4.5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes page-turn {\n  0%, 15%   { transform: rotateY(0); opacity: 1; }\n  50%, 80%  { transform: rotateY(-180deg); opacity: 1; }\n  81%, 100% { transform: rotateY(-180deg); opacity: 0; }\n}",
+   "features": []
+  },
+  {
+   "id": "mosaic",
+   "no": 198,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "モザイク",
+   "en": "Mosaic",
+   "tags": [
+    "8×5 のタイル",
+    "--d でランダム順",
+    "scale 0 → 1"
+   ],
+   "desc": "タイルがばらばらの順番で現れて画面を埋め、裏で差し替えて、ばらばらに消える。順番は HTML 側の <code>--d</code> で決める（ビルド時に擬似乱数で振っている）。",
+   "stage": "<div class=\"stage stage-mosaic\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-mosaic\"><i style=\"--d:37\"></i><i style=\"--d:39\"></i><i style=\"--d:27\"></i><i style=\"--d:11\"></i><i style=\"--d:7\"></i><i style=\"--d:32\"></i><i style=\"--d:36\"></i><i style=\"--d:35\"></i><i style=\"--d:38\"></i><i style=\"--d:20\"></i><i style=\"--d:14\"></i><i style=\"--d:24\"></i><i style=\"--d:26\"></i><i style=\"--d:13\"></i><i style=\"--d:6\"></i><i style=\"--d:1\"></i><i style=\"--d:34\"></i><i style=\"--d:23\"></i><i style=\"--d:0\"></i><i style=\"--d:28\"></i><i style=\"--d:10\"></i><i style=\"--d:25\"></i><i style=\"--d:3\"></i><i style=\"--d:16\"></i><i style=\"--d:5\"></i><i style=\"--d:30\"></i><i style=\"--d:33\"></i><i style=\"--d:31\"></i><i style=\"--d:22\"></i><i style=\"--d:8\"></i><i style=\"--d:12\"></i><i style=\"--d:18\"></i><i style=\"--d:29\"></i><i style=\"--d:2\"></i><i style=\"--d:17\"></i><i style=\"--d:15\"></i><i style=\"--d:9\"></i><i style=\"--d:4\"></i><i style=\"--d:21\"></i><i style=\"--d:19\"></i></div>\n</div>",
+   "css": ".stage-mosaic { background: #d7eeff; }\n.fx-mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); }\n.fx-mosaic i { background: #f3aabb; scale: 0; }\n.fx-mosaic i:nth-child(3n) { background: #f8d2db; }\n.fx-mosaic i:nth-child(4n) { background: #ffcfdb; }\n.play .fx-mosaic i { animation: mosaic-pop calc(4s / var(--speed)) ease-out infinite; animation-delay: calc(var(--d) * .04s / var(--speed)); }   /* --d はランダムな順番 */\n.play.stage-mosaic .fx-scene.b { animation: scene-swap calc(4s / var(--speed)) steps(1) infinite; }\n@keyframes mosaic-pop { 0%, 10% { scale: 0; } 22%, 62% { scale: 1.02; } 74%, 100% { scale: 0; } }\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "glitch-trans",
+   "no": 199,
+   "accent": "lavender",
+   "tone": "cool",
+   "title": "グリッチ切り替え",
+   "en": "Glitch Transition",
+   "tags": [
+    "steps(1)",
+    "inset() の帯",
+    "3 色のレイヤー"
+   ],
+   "desc": "切り替わる瞬間だけ、色付きの帯が数コマ飛び飛びに走る。帯は <code>inset()</code> で横に切った 3 枚のレイヤーを <code>steps(1)</code> で点滅させるだけ。",
+   "stage": "<div class=\"stage stage-gt cool\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-gl c1\"></div><div class=\"fx-gl c2\"></div><div class=\"fx-gl c3\"></div>\n</div>",
+   "css": ".stage-gt { background: #0f1020; }\n.stage-gt .fx-scene.a { background: #171a2b; color: #fff; }\n.stage-gt .fx-scene.b { background: #1d1040; color: #3ef2ff; }\n.fx-gl { position: absolute; inset: 0; opacity: 0; }\n.fx-gl.c1 { background: #ff4fa3; }\n.fx-gl.c2 { background: #3ef2ff; }\n.fx-gl.c3 { background: #fff; }\n.play.stage-gt .fx-scene.b { animation: scene-swap calc(4s / var(--speed)) steps(1) infinite; }\n.play .fx-gl.c1 { animation: gl-a calc(4s / var(--speed)) steps(1) infinite; }\n.play .fx-gl.c2 { animation: gl-b calc(4s / var(--speed)) steps(1) infinite; }\n.play .fx-gl.c3 { animation: gl-c calc(4s / var(--speed)) steps(1) infinite; }\n@keyframes gl-a { 0%, 42%, 58%, 100% { opacity: 0; } 44% { opacity: 1; clip-path: inset(10% 0 70% 0); translate: -3cqi 0; } 48% { opacity: 1; clip-path: inset(60% 0 20% 0); translate: 2cqi 0; } 52% { opacity: 1; clip-path: inset(30% 0 55% 0); translate: -1cqi 0; } }\n@keyframes gl-b { 0%, 43%, 59%, 100% { opacity: 0; } 45% { opacity: 1; clip-path: inset(50% 0 30% 0); translate: 3cqi 0; } 49% { opacity: 1; clip-path: inset(5% 0 85% 0); translate: -2cqi 0; } 55% { opacity: 1; clip-path: inset(75% 0 5% 0); translate: 1cqi 0; } }\n@keyframes gl-c { 0%, 46%, 54%, 100% { opacity: 0; } 47% { opacity: .9; clip-path: inset(40% 0 58% 0); } 51% { opacity: .9; clip-path: inset(20% 0 78% 0); } }\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "light-leak",
+   "no": 200,
+   "accent": "yellow",
+   "tone": "cute",
+   "title": "光漏れ",
+   "en": "Light Leak",
+   "tags": [
+    "mix-blend-mode: screen",
+    "filter: blur()",
+    "通過中に差し替え"
+   ],
+   "desc": "フィルムの光漏れ風。暖色の光の帯を <code>screen</code> で重ねて左から右へ通し、いちばん明るい瞬間に画面を差し替える。",
+   "stage": "<div class=\"stage stage-leak\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-leak\"></div>\n</div>",
+   "css": ".stage-leak { background: #d7eeff; }\n.fx-leak { position: absolute; top: -40%; bottom: -40%; left: 0; width: 60%; translate: -120% 0; rotate: 18deg; background: linear-gradient(90deg, transparent, rgba(255, 244, 214, .9) 45%, #fff 50%, rgba(255, 214, 230, .9) 55%, transparent); filter: blur(2cqi); mix-blend-mode: screen; }\n.play .fx-leak { animation: leak-sweep calc(4s / var(--speed)) cubic-bezier(.5, 0, .3, 1) infinite; }\n.play.stage-leak .fx-scene.b { animation: scene-swap calc(4s / var(--speed)) steps(1) infinite; }\n@keyframes leak-sweep { 0%, 20% { translate: -120% 0; } 80%, 100% { translate: 300% 0; } }   /* 光が通過する間（50%）に差し替え */\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "ripple-mask",
+   "no": 201,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "波紋で広がる",
+   "en": "Ripple Reveal",
+   "tags": [
+    "clip-path: circle()",
+    "輪が先行",
+    "scale 60"
+   ],
+   "desc": "中心から円が広がるのと同時に、白い輪を 2 本先行させると水面の波紋に見える。輪は小さな円を <code>scale</code> で 60 倍に。",
+   "stage": "<div class=\"stage stage-ripple\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b ripple\">B</div>\n  <div class=\"fx-rp r1\"></div><div class=\"fx-rp r2\"></div>\n</div>",
+   "css": ".stage-ripple { background: #d7eeff; }\n.fx-scene.b.ripple { clip-path: circle(0% at 50% 50%); }\n.fx-rp { position: absolute; left: 50%; top: 50%; width: 2cqi; height: 2cqi; translate: -50% -50%; border-radius: 50%; border: .3cqi solid #fff; opacity: 0; }\n.play .fx-scene.b.ripple { animation: ripple-grow calc(4s / var(--speed)) cubic-bezier(.3, .7, .2, 1) infinite; }\n.play .fx-rp              { animation: ripple-ring calc(4s / var(--speed)) cubic-bezier(.3, .7, .2, 1) infinite; }\n.play .fx-rp.r2           { animation-delay: calc(.2s / var(--speed)); }\n@keyframes ripple-grow { 0%, 15% { clip-path: circle(0% at 50% 50%); } 45%, 100% { clip-path: circle(80% at 50% 50%); } }\n@keyframes ripple-ring { 0%, 15% { scale: 1; opacity: 1; } 45% { scale: 60; opacity: 0; } 100% { scale: 60; opacity: 0; }}   /* 縁の輪が先に走る */",
+   "features": []
+  },
+  {
+   "id": "push",
+   "no": 202,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "押し出し",
+   "en": "Push",
+   "tags": [
+    "2 枚が同時に移動",
+    "translate 100%",
+    "スライド切替"
+   ],
+   "desc": "新しい画面が右から入ってきて、古い画面を左へ押し出す。2 枚を同じカーブ・同じ時間で動かすのがコツ。スライドショーの基本。",
+   "stage": "<div class=\"stage stage-push\" aria-hidden=\"true\">\n  <div class=\"fx-scene a pushout\">A</div>\n  <div class=\"fx-scene b pushin\">B</div>\n</div>",
+   "css": ".stage-push { background: #d7eeff; }\n.fx-scene.b.pushin { translate: 100% 0; }\n.play .fx-scene.a.pushout { animation: push-a calc(4s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n.play .fx-scene.b.pushin  { animation: push-b calc(4s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n@keyframes push-a { 0%, 15% { translate: 0 0; } 40%, 65% { translate: -100% 0; } 90%, 100% { translate: 0 0; } }   /* 2 枚が一緒に動く */\n@keyframes push-b { 0%, 15% { translate: 100% 0; } 40%, 65% { translate: 0 0; } 90%, 100% { translate: 100% 0; } }",
+   "features": []
+  },
+  {
+   "id": "flip-scene",
+   "no": 203,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "画面ごと裏返す",
+   "en": "Flip Scene",
+   "tags": [
+    "preserve-3d",
+    "backface-visibility",
+    "rotateY 180deg"
+   ],
+   "desc": "カードフリップの画面版。表に A、裏に B を貼った板を回す。<code>perspective</code> の値を小さくするほど奥行きが強く出る。",
+   "stage": "<div class=\"stage stage-flipscene\" aria-hidden=\"true\">\n  <div class=\"fx-persp\"><div class=\"fx-flip3d\"><div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b\">B</div></div></div>\n</div>",
+   "css": ".stage-flipscene { background: #eef2fa; }\n.fx-flip3d { position: absolute; inset: 8% 10%; transform-style: preserve-3d; }\n.fx-flip3d .fx-scene { position: absolute; inset: 0; border-radius: 3cqi; backface-visibility: hidden; }\n.fx-flip3d .fx-scene.b { transform: rotateY(180deg); }   /* 裏面は最初から裏向き */\n.play .fx-flip3d { animation: flip-scene calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes flip-scene { 0%, 15% { transform: rotateY(0); } 40%, 65% { transform: rotateY(180deg); } 90%, 100% { transform: rotateY(360deg); } }",
+   "features": []
+  },
+  {
+   "id": "fold",
+   "no": 204,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "折りたたみ",
+   "en": "Fold",
+   "tags": [
+    "4 枚のパネル",
+    "origin を交互に",
+    "rotateY ±90deg"
+   ],
+   "desc": "地図を広げるように、縦 4 枚のパネルが左から順に開く。パネルの支点を左右交互にして、±90° から 0° へ。",
+   "stage": "<div class=\"stage stage-fold\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-persp\"><div class=\"fx-fold\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i></div></div>\n  <div class=\"fx-fold-label\">B</div>\n</div>",
+   "css": ".stage-fold { background: #d7eeff; }\n.fx-fold { position: absolute; inset: 0; transform-style: preserve-3d; }\n.fx-fold i { position: absolute; top: 0; bottom: 0; width: 25.5%; left: calc(var(--i) * 25%); background: #ffe3ef; transform: rotateY(90deg); }\n.fx-fold i:nth-child(odd)  { transform-origin: left center; }\n.fx-fold i:nth-child(even) { transform-origin: right center; transform: rotateY(-90deg); background: #ffd6e6; }\n.fx-fold-label { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14cqi/1 var(--font-en); color: var(--ink); opacity: 0; }\n.play .fx-fold i:nth-child(odd)  { animation: fold-in  calc(4.5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(var(--i) * .1s / var(--speed)); }\n.play .fx-fold i:nth-child(even) { animation: fold-in2 calc(4.5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(var(--i) * .1s / var(--speed)); }\n.play .fx-fold-label { animation: fold-label calc(4.5s / var(--speed)) infinite; }\n@keyframes fold-in  { 0%, 10% { transform: rotateY(90deg); }  30%, 70% { transform: rotateY(0); } 90%, 100% { transform: rotateY(90deg); } }\n@keyframes fold-in2 { 0%, 10% { transform: rotateY(-90deg); } 30%, 70% { transform: rotateY(0); } 90%, 100% { transform: rotateY(-90deg); } }\n@keyframes fold-label { 0%, 38% { opacity: 0; } 46%, 68% { opacity: 1; } 76%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "curtain-up",
+   "no": 205,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "幕が上がる",
+   "en": "Curtain Up",
+   "tags": [
+    "scaleY",
+    "transform-origin: top",
+    "スカラップの裾"
+   ],
+   "desc": "舞台の幕。縦縞の布を <code>scaleY</code> で上へ縮めると、裾のスカラップごと持ち上がる。上がりきっている間に裏を差し替える。",
+   "stage": "<div class=\"stage stage-curtainup\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-cu\"></div><div class=\"fx-valance\"></div>\n</div>",
+   "css": ".stage-curtainup { background: #d7eeff; }\n.fx-cu { position: absolute; left: 0; right: 0; top: 0; height: 100%; transform-origin: top; background: repeating-linear-gradient(90deg, #f3aabb 0 6cqi, #efa0b2 6cqi 12cqi); }\n.fx-cu::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: -4cqi; height: 4cqi; background: radial-gradient(4cqi at 50% 0, #efa0b2 98%, transparent 100%) 0 0 / 8cqi 4cqi repeat-x; }   /* 裾のスカラップ */\n.fx-valance { position: absolute; left: 0; right: 0; top: 0; height: 5cqi; background: #e4879f; z-index: 1; }\n.play .fx-cu { animation: curtain-up calc(5s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; }\n.play.stage-curtainup .fx-scene.b { animation: scene-swap calc(5s / var(--speed)) steps(1) infinite; }\n@keyframes curtain-up { 0%, 15% { transform: scaleY(1); } 40%, 70% { transform: scaleY(.06); } 92%, 100% { transform: scaleY(1); } }   /* 幕が上がる間だけ中が見える */\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "stripe-wipe",
+   "no": 206,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "斜め帯の多段ワイプ",
+   "en": "Stripe Wipe",
+   "tags": [
+    "skewX",
+    "帯ごとに遅延",
+    "translateX 800%"
+   ],
+   "desc": "斜めの帯 6 本が左から順に流れ込んで画面を覆い、右へ抜けていく。帯は flex で並べて <code>skewX</code> で傾け、遅延を 0.07 秒ずつ。",
+   "stage": "<div class=\"stage stage-stripewipe\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b swap\">B</div>\n  <div class=\"fx-sw\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i></div>\n</div>",
+   "css": ".stage-stripewipe { background: #d7eeff; }\n.fx-sw { position: absolute; inset: -10% -20%; display: flex; }\n.fx-sw i { flex: 1; background: #f3aabb; transform: skewX(-20deg) translateX(-800%); }\n.fx-sw i:nth-child(even) { background: #f8d2db; }\n.play .fx-sw i { animation: sw-in calc(4s / var(--speed)) cubic-bezier(.7, 0, .2, 1) infinite; animation-delay: calc(var(--i) * .07s / var(--speed)); }   /* 帯ごとに少し遅らせる */\n.play.stage-stripewipe .fx-scene.b { animation: scene-swap calc(4s / var(--speed)) steps(1) infinite; }\n@keyframes sw-in { 0%, 8% { transform: skewX(-20deg) translateX(-800%); } 30%, 60% { transform: skewX(-20deg) translateX(0); } 85%, 100% { transform: skewX(-20deg) translateX(800%); } }\n@keyframes scene-swap { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "chroma-zoom",
+   "no": 207,
+   "accent": "lavender",
+   "tone": "cool",
+   "title": "色収差ズーム",
+   "en": "Chromatic Zoom",
+   "tags": [
+    "mix-blend-mode: screen",
+    "RGB 3 枚",
+    "scale 1.6 → 1"
+   ],
+   "desc": "赤・緑・青の 3 枚を別方向からズームインさせ、ぴったり重なると <code>screen</code> 合成で白くなる。重なる前のズレが色収差に見える。",
+   "stage": "<div class=\"stage stage-chroma cool\" aria-hidden=\"true\">\n  <div class=\"fx-cz\"><span class=\"r\">NEXT</span><span class=\"g\">NEXT</span><span class=\"b\">NEXT</span></div>\n</div>",
+   "css": ".stage-chroma { background: #0b0c16; }\n.fx-cz { position: absolute; inset: 0; display: grid; place-items: center; font: 400 22cqi/1 var(--font-cool-en); letter-spacing: .1em; }\n.fx-cz span { grid-area: 1 / 1; mix-blend-mode: screen; opacity: 0; }   /* 3 色が重なると白になる */\n.fx-cz .r { color: #ff2a6d; }\n.fx-cz .g { color: #2aff7a; }\n.fx-cz .b { color: #2a8cff; }\n.play .fx-cz .r { animation: cz-r calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n.play .fx-cz .g { animation: cz-g calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n.play .fx-cz .b { animation: cz-b calc(4s / var(--speed)) cubic-bezier(.2, .8, .2, 1) infinite; }\n@keyframes cz-r { 0%, 10% { opacity: 0; transform: scale(1.6) translate(-6cqi, 0); }  30%, 80% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(.8) translate(5cqi, 0); } }\n@keyframes cz-g { 0%, 10% { opacity: 0; transform: scale(1.6) translate(0, 4cqi); }   30%, 80% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(.8) translate(0, -4cqi); } }\n@keyframes cz-b { 0%, 10% { opacity: 0; transform: scale(1.6) translate(6cqi, -3cqi); } 30%, 80% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(.8) translate(-5cqi, 3cqi); } }",
+   "features": []
+  },
+  {
+   "id": "iris",
+   "no": 208,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "絞り",
+   "en": "Iris",
+   "tags": [
+    "polygon 8 頂点",
+    "中心へ絞る",
+    "古い画面が閉じる"
+   ],
+   "desc": "カメラの絞りのように八角形が中心へ閉じ、下の画面が残る。今の画面を上に置いて切り抜くのがポイント。開く時はその逆。",
+   "stage": "<div class=\"stage stage-iris\" aria-hidden=\"true\">\n  <div class=\"fx-scene b\">B</div>\n  <div class=\"fx-scene a iris\">A</div>\n</div>",
+   "css": ".stage-iris { background: #d7eeff; }\n.fx-scene.a.iris { clip-path: polygon(50% -60%, 128% -18%, 160% 50%, 128% 118%, 50% 160%, -28% 118%, -60% 50%, -28% -18%); }   /* 画面より大きな八角形 */\n.play .fx-scene.a.iris { animation: iris-close calc(4s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes iris-close {\n  0%, 12%   { clip-path: polygon(50% -60%, 128% -18%, 160% 50%, 128% 118%, 50% 160%, -28% 118%, -60% 50%, -28% -18%); }\n  40%, 62%  { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); }   /* 中心に絞る */\n  90%, 100% { clip-path: polygon(50% -60%, 128% -18%, 160% 50%, 128% 118%, 50% 160%, -28% 118%, -60% 50%, -28% -18%); }\n}",
+   "features": []
+  },
+  {
+   "id": "book-flip",
+   "no": 209,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "ページ束めくり",
+   "en": "Book Flip",
+   "tags": [
+    "表と裏の 2 面",
+    "transform-origin: left",
+    "--i で順番"
+   ],
+   "desc": "本の右ページが背表紙を軸に 1 枚ずつ左へめくれる。各ページは表と裏の 2 面を持ち、裏は最初から <code>rotateY(180deg)</code>。上のページから順に遅らせる。",
+   "stage": "<div class=\"stage stage-book\" aria-hidden=\"true\">\n  <div class=\"fx-persp\"><div class=\"fx-book\">\n    <div class=\"side l\">B</div><div class=\"side r\">A</div>\n    <div class=\"pg\" style=\"--i:2\"><b class=\"f\">A</b><b class=\"k\">B</b></div>\n    <div class=\"pg\" style=\"--i:1\"><b class=\"f\">A</b><b class=\"k\">B</b></div>\n    <div class=\"pg\" style=\"--i:0\"><b class=\"f\">A</b><b class=\"k\">B</b></div>\n  </div></div>\n</div>",
+   "css": ".stage-book { background: #eef2fa; }\n.fx-book { position: absolute; left: 50%; top: 50%; width: 70cqi; height: 40cqi; translate: -50% -50%; transform-style: preserve-3d; }\n.fx-book .side { position: absolute; top: 0; bottom: 0; width: 50%; display: grid; place-items: center; font: 700 10cqi/1 var(--font-en); color: var(--ink); box-shadow: 0 1cqi 3cqi rgba(75, 74, 94, .12); }\n.fx-book .side.l { left: 0;  background: #ffe3ef; border-radius: 2cqi 0 0 2cqi; }   /* 左ページ（めくった後の面） */\n.fx-book .side.r { right: 0; background: #d7eeff; border-radius: 0 2cqi 2cqi 0; }   /* 右ページの下地 */\n.fx-book .pg { position: absolute; left: 50%; top: 0; bottom: 0; width: 50%; transform-origin: left center; transform-style: preserve-3d; }   /* 背表紙を軸に */\n.fx-book .pg b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10cqi/1 var(--font-en); color: var(--ink); backface-visibility: hidden; }\n.fx-book .pg .f { background: #d7eeff; border-radius: 0 2cqi 2cqi 0; }                       /* 表 */\n.fx-book .pg .k { background: #ffe3ef; border-radius: 2cqi 0 0 2cqi; transform: rotateY(180deg); }   /* 裏（左に着地する面） */\n.play .fx-book .pg { animation: pg-flip calc(6s / var(--speed)) cubic-bezier(.5, 0, .3, 1) infinite; animation-delay: calc(var(--i) * .5s / var(--speed)); }   /* 1 枚ずつ順に */\n@keyframes pg-flip { 0%, 10% { transform: rotateY(0); } 35%, 100% { transform: rotateY(-180deg); } }   /* opacity は動かさない（3D が平坦化される） */",
+   "features": []
+  },
+  {
+   "id": "shatter",
+   "no": 210,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "ガラスが割れる",
+   "en": "Shatter",
+   "tags": [
+    "polygon の破片 8 枚",
+    "重心の方向へ",
+    "白フラッシュ"
+   ],
+   "desc": "今の画面を中心から 8 枚の三角形に切り分け、一瞬光ってから、それぞれ外側へ飛びつつ落ちる。破片の形と飛ぶ向きはビルド時に計算している。",
+   "stage": "<div class=\"stage stage-shatter\" aria-hidden=\"true\">\n  <div class=\"fx-scene b\">B</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 0% 0%, 50% 0%; --dx:-20; --dy:-40; --r:-45; --d:0\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 50% 0%, 100% 0%; --dx:20; --dy:-40; --r:52; --d:1\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 100% 0%, 100% 50%; --dx:40; --dy:-20; --r:41; --d:2\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 100% 50%, 100% 100%; --dx:40; --dy:20; --r:22; --d:3\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 100% 100%, 50% 100%; --dx:20; --dy:40; --r:10; --d:4\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 50% 100%, 0% 100%; --dx:-20; --dy:40; --r:2; --d:5\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 0% 100%, 0% 50%; --dx:-40; --dy:20; --r:5; --d:6\">A</div>\n  <div class=\"fx-scene a fx-shard\" style=\"--p: 50% 50%, 0% 50%, 0% 0%; --dx:-40; --dy:-20; --r:21; --d:7\">A</div>\n  <div class=\"fx-flash\"></div>\n</div>",
+   "css": ".stage-shatter { background: #d7eeff; }\n.fx-shard { clip-path: polygon(var(--p)); }   /* 中心から縁へ扇形に割った破片。--p は HTML 側 */\n.play .fx-shard { animation: shard-fly calc(4.5s / var(--speed)) cubic-bezier(.5, 0, .8, .4) infinite; animation-delay: calc(var(--d) * .05s / var(--speed)); }\n.play.stage-shatter .fx-flash { animation: shard-flash calc(4.5s / var(--speed)) infinite; }\n@keyframes shard-fly {\n  0%, 22%   { translate: 0 0; rotate: 0deg; opacity: 1; }\n  70%, 92%  { translate: calc(var(--dx) * 1cqi) calc(var(--dy) * 1cqi + 20cqi); rotate: calc(var(--r) * 1deg); opacity: 0; }   /* 外へ飛びつつ重力で落ちる */\n  100%      { translate: 0 0; rotate: 0deg; opacity: 1; }\n}\n@keyframes shard-flash { 0%, 20% { opacity: 0; } 22% { opacity: .8; } 28%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "concentric",
+   "no": 211,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "同心円の多重ワイプ",
+   "en": "Concentric Wipe",
+   "tags": [
+    "circle() 4 層",
+    "0.18 秒ずつ",
+    "色の輪"
+   ],
+   "desc": "色の違う円を 3 枚、少しずつ遅らせて広げ、最後に次の画面の円が追いつく。輪が重なって見えるのは遅延の分だけ半径がずれているから。",
+   "stage": "<div class=\"stage stage-concentric\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-cc c1\"></div><div class=\"fx-cc c2\"></div><div class=\"fx-cc c3\"></div>\n  <div class=\"fx-scene b cc4\">B</div>\n</div>",
+   "css": ".stage-concentric { background: #d7eeff; }\n.fx-cc { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }\n.fx-cc.c1 { background: #f3aabb; }\n.fx-cc.c2 { background: #d9c6f0; }\n.fx-cc.c3 { background: #bccbee; }\n.play .fx-cc           { animation: cc-grow calc(4.5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n.play .fx-cc.c2        { animation-delay: calc(.18s / var(--speed)); }\n.play .fx-cc.c3        { animation-delay: calc(.36s / var(--speed)); }\n.play .fx-scene.b.cc4  { animation: cc-grow calc(4.5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(.54s / var(--speed)); }\n@keyframes cc-grow { 0%, 10% { clip-path: circle(0% at 50% 50%); opacity: 1; } 40%, 80% { clip-path: circle(80% at 50% 50%); opacity: 1; } 92%, 100% { clip-path: circle(80% at 50% 50%); opacity: 0; } }   /* 色の輪が順に広がり、最後に次の画面 */",
+   "features": []
+  },
+  {
+   "id": "fab-expand",
+   "no": 212,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "ボタンが画面に広がる",
+   "en": "FAB Expand",
+   "tags": [
+    "scale(24) で覆う",
+    "ボタン色 = 次画面の色",
+    "覆ってから中身を出す"
+   ],
+   "desc": "右下の丸いボタンが押されると、その色が画面全体に広がって次の画面になる。ボタンを <code>scale</code> で大きくするだけなので、clip-path を使うより軽い。",
+   "stage": "<div class=\"stage stage-fabx\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-fabx\"><span>+</span></div>\n  <div class=\"fx-scene b fabb\">B</div>\n</div>",
+   "css": ".stage-fabx { background: #d7eeff; }\n.fx-scene.b.fabb { background: #ff6fa8; color: #fff; opacity: 0; }\n.fx-fabx { position: absolute; right: 8%; bottom: 12%; width: 11cqi; height: 11cqi; border-radius: 50%; background: #ff6fa8; box-shadow: 0 1.5cqi 4cqi rgba(255, 111, 168, .4); display: grid; place-items: center; color: #fff; font: 400 6cqi/1 var(--font-en); }\n/* 実装：クリックでボタンを scale(24) まで拡大し、覆い切ったら次の画面を opacity で出す。ボタンの色 = 次画面の背景色にする */\n.play .fx-fabx          { animation: fab-grow calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n.play .fx-scene.b.fabb { animation: fab-page calc(5s / var(--speed)) ease infinite; }\n.play .fx-fabx span      { animation: fab-icon calc(5s / var(--speed)) ease infinite; }   /* 拡大中は + を消す */\n@keyframes fab-icon { 0%, 16% { opacity: 1; } 22%, 90% { opacity: 0; } 96%, 100% { opacity: 1; } }\n@keyframes fab-grow { 0%, 14% { scale: 1; } 17% { scale: .9; } 40%, 78% { scale: 24; } 92%, 100% { scale: 1; } }\n@keyframes fab-page { 0%, 36% { opacity: 0; } 44%, 76% { opacity: 1; } 80%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "card-pull",
+   "no": 213,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "カードのように引き出す",
+   "en": "Card Pull",
+   "tags": [
+    "前の画面は奥へ",
+    "rotateY で厚み",
+    "brightness で暗く"
+   ],
+   "desc": "今の画面が少し奥へ引っ込んで暗くなり、次の画面がカードのように右から引き出される。親に <code>perspective</code> を付けて、入ってくる側を少し <code>rotateY</code> すると厚みが出る。",
+   "stage": "<div class=\"stage stage-cpull\" aria-hidden=\"true\">\n  <div class=\"fx-scene a pullback\">A</div>\n  <div class=\"fx-scene b pullin\">B</div>\n</div>",
+   "css": ".stage-cpull { background: #2e2d3d; perspective: 120cqi; }\n.fx-scene.a.pullback { transform-origin: 50% 50%; }\n.fx-scene.b.pullin { transform: translateX(110%) rotateY(-14deg); box-shadow: -3cqi 0 8cqi rgba(0, 0, 0, .3); border-radius: 2cqi 0 0 2cqi; }\n/* 実装：現在の画面を少し奥に引っ込め、次の画面をカードのように右から引き出す */\n.play .fx-scene.a.pullback { animation: cpull-a calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n.play .fx-scene.b.pullin   { animation: cpull-b calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes cpull-a { 0%, 14% { transform: scale(1) translateX(0); filter: brightness(1); border-radius: 0; } 40%, 70% { transform: scale(.86) translateX(-10%) rotateY(6deg); filter: brightness(.6); border-radius: 2cqi; } 94%, 100% { transform: scale(1) translateX(0); filter: brightness(1); border-radius: 0; } }\n@keyframes cpull-b { 0%, 18% { transform: translateX(110%) rotateY(-14deg); } 44%, 68% { transform: translateX(0) rotateY(0deg); } 92%, 100% { transform: translateX(110%) rotateY(-14deg); } }",
+   "features": []
+  },
+  {
+   "id": "page-tear",
+   "no": 214,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "紙が破れる",
+   "en": "Page Tear",
+   "tags": [
+    "ギザギザの clip-path 2 枚",
+    "左右に倒して落とす",
+    "drop-shadow で紙の縁"
+   ],
+   "desc": "画面が真ん中からビリッと破れて、左右に倒れながら落ちると次の画面が現れる。同じ画面を 2 枚重ねてギザギザの <code>polygon()</code> で切り分け、破れる瞬間に小さく揺らす。",
+   "stage": "<div class=\"stage stage-tear\" aria-hidden=\"true\">\n  <div class=\"fx-tear-b\">B</div>\n  <div class=\"fx-tear l\">A</div>\n  <div class=\"fx-tear r\">A</div>\n</div>",
+   "css": ".stage-tear { background: #ffe3ef; }\n.fx-tear-b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14cqi/1 var(--font-en); color: var(--ink); background: #ffe3ef; scale: .94; }\n.fx-tear { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14cqi/1 var(--font-en); color: var(--ink); background: #d7eeff; filter: drop-shadow(0 0 .8cqi rgba(75, 74, 94, .25)); }\n.fx-tear.l { clip-path: polygon(0 0, 52% 0, 48% 12%, 53% 24%, 47% 36%, 52% 48%, 48% 60%, 53% 72%, 47% 84%, 52% 100%, 0 100%); transform-origin: 0 100%; }   /* ギザギザの左半分 */\n.fx-tear.r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 47% 84%, 53% 72%, 48% 60%, 52% 48%, 47% 36%, 53% 24%, 48% 12%); transform-origin: 100% 100%; }   /* 右半分 */\n/* 実装：現在の画面を 2 枚複製して同じギザギザで切り、左右に倒して落とす */\n.play .fx-tear.l  { animation: tear-l calc(5s / var(--speed)) cubic-bezier(.5, 0, .8, .4) infinite; }\n.play .fx-tear.r  { animation: tear-r calc(5s / var(--speed)) cubic-bezier(.5, 0, .8, .4) infinite; }\n.play .fx-tear-b  { animation: tear-b calc(5s / var(--speed)) ease infinite; }\n@keyframes tear-l { 0%, 18% { translate: 0 0; rotate: 0deg; opacity: 1; } 20% { translate: -.6cqi 0; } 22% { translate: .4cqi 0; } 24% { translate: -.5cqi 0; rotate: 0deg; opacity: 1; } 50%, 88% { translate: -14% 16%; rotate: -10deg; opacity: 0; } 92%, 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }\n@keyframes tear-r { 0%, 18% { translate: 0 0; rotate: 0deg; opacity: 1; } 20% { translate: .6cqi 0; } 22% { translate: -.4cqi 0; } 24% { translate: .5cqi 0; rotate: 0deg; opacity: 1; } 50%, 88% { translate: 14% 16%; rotate: 10deg; opacity: 0; } 92%, 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }\n@keyframes tear-b { 0%, 24% { scale: .94; } 50%, 88% { scale: 1; } 92%, 100% { scale: .94; } }",
+   "features": []
+  },
+  {
+   "id": "text-crumble",
+   "no": 215,
+   "accent": "pink",
+   "tone": "cool",
+   "title": "文字が崩れて次の文字になる",
+   "en": "Text Crumble",
+   "tags": [
+    "落ちる側は ease-in",
+    "集まる側は ease-out",
+    "--i で回転をばらす"
+   ],
+   "desc": "前の単語の文字が重力で落ちながら回り、次の単語の文字が下から集まってくる。落ちる側は加速、集まる側は減速のカーブにすると自然。",
+   "stage": "<div class=\"stage stage-crumble cool\" aria-hidden=\"true\">\n  <div class=\"fx-crumble\"><div class=\"w w1\"><b style=\"--i:0\">H</b><b style=\"--i:1\">E</b><b style=\"--i:2\">L</b><b style=\"--i:3\">L</b><b style=\"--i:4\">O</b></div><div class=\"w w2\"><b style=\"--i:0\">W</b><b style=\"--i:1\">O</b><b style=\"--i:2\">R</b><b style=\"--i:3\">L</b><b style=\"--i:4\">D</b></div></div>\n</div>",
+   "css": ".stage-crumble { background: #15141f; }\n.fx-crumble { position: absolute; inset: 0; display: grid; place-items: center; font: 400 20cqi/1 var(--font-cool-en); letter-spacing: .08em; }\n.fx-crumble .w { grid-area: 1 / 1; display: flex; }\n.fx-crumble .w b { display: block; color: #fff; }\n.fx-crumble .w2 b { color: #ff6fa8; transform: translateY(30cqi) rotate(calc(var(--i) * 23deg - 40deg)); opacity: 0; }\n/* 実装：前の文字は落ちながら回り、次の文字は下から集まる。回転量は --i から適当にばらす */\n.play .fx-crumble .w1 b { animation: crumble-out calc(5s / var(--speed)) cubic-bezier(.5, 0, .9, .4) infinite; animation-delay: calc(var(--i) * .06s / var(--speed)); }\n.play .fx-crumble .w2 b { animation: crumble-in  calc(5s / var(--speed)) cubic-bezier(.2, .9, .3, 1) infinite; animation-delay: calc(var(--i) * .06s / var(--speed)); }\n@keyframes crumble-out { 0%, 16% { transform: translateY(0) rotate(0deg); opacity: 1; } 40%, 86% { transform: translateY(34cqi) rotate(calc(var(--i) * 31deg - 60deg)); opacity: 0; } 92%, 100% { transform: translateY(0) rotate(0deg); opacity: 1; } }\n@keyframes crumble-in  { 0%, 34% { transform: translateY(30cqi) rotate(calc(var(--i) * 23deg - 40deg)); opacity: 0; } 58%, 84% { transform: translateY(0) rotate(0deg); opacity: 1; } 88%, 100% { transform: translateY(30cqi) rotate(calc(var(--i) * 23deg - 40deg)); opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "clock-wipe",
+   "no": 216,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "時計回りワイプ",
+   "en": "Clock Wipe",
+   "tags": [
+    "conic-gradient の mask",
+    "@property で角度",
+    "針は演出用"
+   ],
+   "desc": "時計の針が一周するように、次の画面が扇形に広がって切り替わる。<code>conic-gradient</code> の mask の角度を 0 → 360° にするだけ。角度は <code>@property</code> で登録しておくと補間できる。",
+   "stage": "<div class=\"stage stage-clock\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b clockb\">B</div>\n  <div class=\"fx-clock-hand\"></div>\n</div>",
+   "css": ".stage-clock { background: #d7eeff; }\n@property --ca { syntax: \"<angle>\"; inherits: false; initial-value: 0deg; }\n.fx-scene.b.clockb { --ca: 0deg; -webkit-mask: conic-gradient(#000 var(--ca), transparent 0); mask: conic-gradient(#000 var(--ca), transparent 0); }   /* 時計回りに見える範囲を広げる */\n.fx-clock-hand { position: absolute; left: 50%; top: 50%; width: .5cqi; height: 60cqi; margin: -60cqi 0 0 -.25cqi; background: rgba(75, 74, 94, .5); transform-origin: 50% 100%; opacity: 0; }   /* 針（演出用、なくてもよい） */\n/* 実装：mask の角度を 0 → 360deg。@property で角度として登録すると補間できる */\n.play .fx-scene.b.clockb { animation: clock-mask calc(4s / var(--speed)) cubic-bezier(.5, 0, .5, 1) infinite; }\n.play .fx-clock-hand     { animation: clock-hand calc(4s / var(--speed)) cubic-bezier(.5, 0, .5, 1) infinite; }\n@keyframes clock-mask { 0%, 12% { --ca: 0deg; opacity: 1; } 62%, 88% { --ca: 360deg; opacity: 1; } 94%, 100% { --ca: 360deg; opacity: 0; } }\n@keyframes clock-hand { 0%, 12% { rotate: 0deg; opacity: 0; } 14% { opacity: 1; } 60% { opacity: 1; } 62%, 100% { rotate: 360deg; opacity: 0; } }",
+   "features": [
+    {
+     "name": "@property",
+     "note": "登録カスタムプロパティ。Chrome 85+ / Safari 16.4+ / Firefox 128+"
+    },
+    {
+     "name": "mask",
+     "note": "CSS マスク。Chrome 120+ はプレフィックスなしで可。古い Chrome は -webkit-mask"
+    }
+   ]
+  },
+  {
+   "id": "multi-circle",
+   "no": 217,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "複数の円が同時に広がる",
+   "en": "Multi Circle",
+   "tags": [
+    "5 点から scale(14)",
+    "--i で少しずらす",
+    "覆ってから中身"
+   ],
+   "desc": "画面のあちこちから円が同時に広がって重なり、次の画面に変わる。円の数と位置を変えるだけで表情が変わる。クリック位置を起点にしてもよい。",
+   "stage": "<div class=\"stage stage-mcirc\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-mcirc\"><i style=\"--x:20%; --y:30%; --i:0\"></i><i style=\"--x:70%; --y:20%; --i:1\"></i><i style=\"--x:45%; --y:70%; --i:2\"></i><i style=\"--x:85%; --y:65%; --i:3\"></i><i style=\"--x:10%; --y:80%; --i:4\"></i></div>\n  <div class=\"fx-scene b mcircb\">B</div>\n</div>",
+   "css": ".stage-mcirc { background: #d7eeff; }\n.fx-mcirc { position: absolute; inset: 0; overflow: hidden; }\n.fx-mcirc i { position: absolute; left: var(--x); top: var(--y); width: 10cqi; height: 10cqi; margin: -5cqi; border-radius: 50%; background: #ffe3ef; scale: 0; }   /* 各点から広がる円 */\n.fx-scene.b.mcircb { background: transparent; opacity: 0; }\n/* 実装：クリック位置や複数の点から同時に円を広げる。scale(0 → 14) を --i で少しずつずらす */\n.play .fx-mcirc i       { animation: mcirc-grow calc(5s / var(--speed)) cubic-bezier(.5, 0, .3, 1) infinite; animation-delay: calc(var(--i) * .1s / var(--speed)); }\n.play .fx-scene.b.mcircb { animation: mcirc-b   calc(5s / var(--speed)) ease infinite; }\n@keyframes mcirc-grow { 0%, 12% { scale: 0; } 40%, 80% { scale: 14; } 92%, 100% { scale: 0; } }\n@keyframes mcirc-b    { 0%, 34% { opacity: 0; } 42%, 78% { opacity: 1; } 86%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "droplet-trans",
+   "no": 218,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "水滴が落ちて広がる",
+   "en": "Droplet",
+   "tags": [
+    "滴は加速で落ちる",
+    "着地でつぶれる",
+    "円を scale(16) で広げる"
+   ],
+   "desc": "上から水滴が落ちてきて、着地した点から円が広がって次の画面になる。滴は着地で少しつぶしてから消すと、液体らしさが出る。",
+   "stage": "<div class=\"stage stage-droplet\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-drop\"></div>\n  <div class=\"fx-drop-ring\"></div>\n  <div class=\"fx-scene b dropb\">B</div>\n</div>",
+   "css": ".stage-droplet { background: #d7eeff; }\n.fx-drop { position: absolute; left: 50%; top: 0; width: 7cqi; height: 9cqi; margin-left: -3.5cqi; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #ffe3ef; translate: 0 -12cqi; }   /* 落ちてくる滴 */\n.fx-drop-ring { position: absolute; left: 50%; top: 50%; width: 10cqi; height: 10cqi; margin: -5cqi; border-radius: 50%; background: #ffe3ef; scale: 0; }   /* 着地点から広がる円 */\n.fx-scene.b.dropb { background: transparent; opacity: 0; }\n/* 実装：滴が落ちた瞬間に円を scale(0 → 16) で広げる。滴は着地で少しつぶれる */\n.play .fx-drop        { animation: drop-fall calc(5s / var(--speed)) cubic-bezier(.5, 0, .9, .5) infinite; }\n.play .fx-drop-ring   { animation: drop-ring calc(5s / var(--speed)) cubic-bezier(.3, 0, .2, 1) infinite; }\n.play .fx-scene.b.dropb { animation: drop-b   calc(5s / var(--speed)) ease infinite; }\n@keyframes drop-fall { 0%, 8% { translate: 0 -12cqi; scale: 1; opacity: 1; } 28% { translate: 0 44cqi; scale: 1; opacity: 1; } 31% { translate: 0 46cqi; scale: 1.5 .5; opacity: 1; } 34%, 100% { translate: 0 46cqi; scale: 1.5 .5; opacity: 0; } }\n@keyframes drop-ring { 0%, 29% { scale: 0; } 58%, 86% { scale: 16; } 96%, 100% { scale: 0; } }\n@keyframes drop-b    { 0%, 48% { opacity: 0; } 56%, 84% { opacity: 1; } 92%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "scroll-unroll",
+   "no": 219,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "巻物のように開く",
+   "en": "Unroll",
+   "tags": [
+    "clip-path: inset の左右",
+    "芯は translate",
+    "両側へ同時に"
+   ],
+   "desc": "中央の芯が左右に転がって、巻物を開くように次の画面が現れる。見える範囲は inset の左右を 50% → 0 に、芯は同じ速さで外へ動かす。",
+   "stage": "<div class=\"stage stage-unroll\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-unroll\">B</div>\n  <div class=\"fx-unroll-bar l\"></div>\n  <div class=\"fx-unroll-bar r\"></div>\n</div>",
+   "css": ".stage-unroll { background: #d7eeff; }\n.fx-unroll { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14cqi/1 var(--font-en); color: var(--ink); background: #ffe3ef; clip-path: inset(0 50% 0 50%); }   /* 中央から左右へ開く */\n.fx-unroll-bar { position: absolute; top: -2cqi; bottom: -2cqi; left: 50%; width: 3cqi; margin-left: -1.5cqi; border-radius: 1.5cqi; background: linear-gradient(90deg, #c9b8ff, #fff 45%, #c9b8ff); box-shadow: 0 0 2cqi rgba(75, 74, 94, .25); }   /* 巻き芯 */\n.fx-unroll-bar.r { translate: 0 0; }\n/* 実装：clip-path の inset の左右を 50% → 0 に。両端の芯を同じ速さで外へ動かす */\n.play .fx-unroll        { animation: unroll-open calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n.play .fx-unroll-bar.l  { animation: unroll-l    calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n.play .fx-unroll-bar.r  { animation: unroll-r    calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; }\n@keyframes unroll-open { 0%, 12% { clip-path: inset(0 50% 0 50%); } 48%, 82% { clip-path: inset(0 0 0 0); } 96%, 100% { clip-path: inset(0 50% 0 50%); } }\n@keyframes unroll-l    { 0%, 12% { translate: 0 0; opacity: 1; } 48% { translate: -52cqi 0; opacity: 1; } 50%, 82% { translate: -52cqi 0; opacity: 0; } 83% { translate: -52cqi 0; opacity: 1; } 96%, 100% { translate: 0 0; opacity: 1; } }\n@keyframes unroll-r    { 0%, 12% { translate: 0 0; opacity: 1; } 48% { translate: 52cqi 0; opacity: 1; } 50%, 82% { translate: 52cqi 0; opacity: 0; } 83% { translate: 52cqi 0; opacity: 1; } 96%, 100% { translate: 0 0; opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "shutter-trans",
+   "no": 220,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "カメラのシャッター",
+   "en": "Shutter",
+   "tags": [
+    "羽根 6 枚を rotate で配置",
+    "translate で閉じる",
+    "閉じたら差し替え"
+   ],
+   "desc": "カメラの絞り羽根のように 6 枚の三角が中心へ閉じて画面を覆い、開くと次の画面になる。羽根は 60° ずつ回して並べ、閉じる動きは translate だけ。",
+   "stage": "<div class=\"stage stage-shutter\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-scene b shutterb\">B</div>\n  <div class=\"fx-shutter\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i></div>\n</div>",
+   "css": ".stage-shutter { background: #d7eeff; }\n.fx-shutter { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }\n.fx-shutter i { position: absolute; left: 0; top: 0; width: 120cqi; height: 120cqi; margin: -60cqi; background: #2e2d3d; clip-path: polygon(50% 50%, 100% 50%, 100% 0, 50% 0); transform: rotate(calc(var(--i) * 60deg)) translate(60cqi, -60cqi); }   /* 6 枚の羽根（90° の扇を 60° おきに重ねる）。閉じると中心を覆う */\n.fx-scene.b.shutterb { opacity: 0; }\n/* 実装：羽根の translate を 0 にすると閉じる。閉じ切ったら中身を差し替えて開く */\n.play .fx-shutter i      { animation: shutter-blade calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(var(--i) * .03s / var(--speed)); }\n.play .fx-scene.b.shutterb { animation: shutter-b calc(5s / var(--speed)) steps(1) infinite; }\n@keyframes shutter-blade { 0%, 12% { transform: rotate(calc(var(--i) * 60deg)) translate(60cqi, -60cqi); } 34%, 54% { transform: rotate(calc(var(--i) * 60deg)) translate(0, 0); } 76%, 100% { transform: rotate(calc(var(--i) * 60deg)) translate(60cqi, -60cqi); } }\n@keyframes shutter-b { 0%, 43% { opacity: 0; } 44%, 100% { opacity: 1; } }",
+   "features": []
+  },
+  {
+   "id": "crane-fold",
+   "no": 221,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "折り紙のように畳まれる",
+   "en": "Paper Fold",
+   "tags": [
+    "4 枚を中心の角で折る",
+    "rotate3d の対角軸",
+    "順に 0.15s 遅らせる"
+   ],
+   "desc": "画面を 4 つに分けた紙が、中心の角を軸に対角線で順に折り畳まれて消え、次の画面が現れる。折る軸は <code>rotate3d</code> で対角線を指定する。",
+   "stage": "<div class=\"stage stage-crane\" aria-hidden=\"true\">\n  <div class=\"fx-scene b craneb\">B</div>\n  <div class=\"fx-crane\"><div class=\"q tl\">A</div><div class=\"q tr\"></div><div class=\"q bl\"></div><div class=\"q br\"></div></div>\n</div>",
+   "css": ".stage-crane { background: #ffe3ef; perspective: 120cqi; }\n.fx-crane { position: absolute; inset: 0; transform-style: preserve-3d; }\n.fx-crane .q { position: absolute; width: 50%; height: 50%; background: #d7eeff; display: grid; place-items: center; font: 700 10cqi/1 var(--font-en); color: var(--ink); backface-visibility: hidden; }   /* 画面を 4 つに分けた紙 */\n.fx-crane .q.tl { left: 0; top: 0; transform-origin: 100% 100%; }\n.fx-crane .q.tr { left: 50%; top: 0; transform-origin: 0 100%; }\n.fx-crane .q.bl { left: 0; top: 50%; transform-origin: 100% 0; }\n.fx-crane .q.br { left: 50%; top: 50%; transform-origin: 0 0; }\n.fx-scene.b.craneb { opacity: 0; }\n/* 実装：4 枚を中心の角を軸に順に裏返して畳む（折り紙）。畳み終わったら次の画面を出す */\n.play .fx-crane .q.tl { animation: crane-tl calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n.play .fx-crane .q.tr { animation: crane-tr calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(.15s / var(--speed)); }\n.play .fx-crane .q.bl { animation: crane-bl calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(.3s / var(--speed)); }\n.play .fx-crane .q.br { animation: crane-br calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; animation-delay: calc(.45s / var(--speed)); }\n.play .fx-scene.b.craneb { animation: crane-b calc(5s / var(--speed)) ease infinite; }\n@keyframes crane-tl { 0%, 14% { transform: rotate3d(1, -1, 0, 0deg); } 40%, 78% { transform: rotate3d(1, -1, 0, 180deg); } 94%, 100% { transform: rotate3d(1, -1, 0, 0deg); } }\n@keyframes crane-tr { 0%, 14% { transform: rotate3d(1, 1, 0, 0deg); } 40%, 78% { transform: rotate3d(1, 1, 0, 180deg); } 94%, 100% { transform: rotate3d(1, 1, 0, 0deg); } }\n@keyframes crane-bl { 0%, 14% { transform: rotate3d(1, 1, 0, 0deg); } 40%, 78% { transform: rotate3d(1, 1, 0, -180deg); } 94%, 100% { transform: rotate3d(1, 1, 0, 0deg); } }\n@keyframes crane-br { 0%, 14% { transform: rotate3d(1, -1, 0, 0deg); } 40%, 78% { transform: rotate3d(1, -1, 0, -180deg); } 94%, 100% { transform: rotate3d(1, -1, 0, 0deg); } }\n@keyframes crane-b  { 0%, 30% { opacity: 0; } 42%, 80% { opacity: 1; } 92%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "flip-tiles",
+   "no": 222,
+   "accent": "blue",
+   "tone": "cute",
+   "title": "タイルが裏返って切り替わる",
+   "en": "Flip Tiles",
+   "tags": [
+    "6×3 の rotateY",
+    "裏面に次の色",
+    "--i = 行 + 列"
+   ],
+   "desc": "画面がタイルに分かれて左上から順に裏返り、裏面の色で次の画面になる。表と裏は疑似要素で作り、めくり終わってから中身を出す。",
+   "stage": "<div class=\"stage stage-fliptiles\" aria-hidden=\"true\">\n  <div class=\"fx-scene a\">A</div>\n  <div class=\"fx-fliptiles\"><i style=\"--i:0\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:1\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:2\"></i><i style=\"--i:3\"></i><i style=\"--i:4\"></i><i style=\"--i:5\"></i><i style=\"--i:6\"></i><i style=\"--i:7\"></i></div>\n  <div class=\"fx-scene b ftb\">B</div>\n</div>",
+   "css": ".stage-fliptiles { background: #d7eeff; perspective: 120cqi; }\n.fx-fliptiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(3, 1fr); transform-style: preserve-3d; }\n.fx-fliptiles i { position: relative; transform-style: preserve-3d; transform: rotateY(0deg); }\n.fx-fliptiles i::before, .fx-fliptiles i::after { content: \"\"; position: absolute; inset: 0; backface-visibility: hidden; }\n.fx-fliptiles i::before { background: #d7eeff; }                       /* 表（前の画面の色） */\n.fx-fliptiles i::after  { background: #ffe3ef; transform: rotateY(180deg); }   /* 裏（次の画面の色） */\n.fx-scene.b.ftb { background: transparent; opacity: 0; }\n/* 実装：タイルを --i（行 + 列）の順に rotateY(180deg)。裏面に次の画面の色を置き、めくり終わったら中身を出す */\n.play .fx-fliptiles i { animation: fliptiles-flip calc(5s / var(--speed)) cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: calc(var(--i) * .06s / var(--speed)); }\n.play .fx-scene.b.ftb { animation: fliptiles-b calc(5s / var(--speed)) ease infinite; }\n@keyframes fliptiles-flip { 0%, 12% { transform: rotateY(0deg); } 36%, 72% { transform: rotateY(180deg); } 96%, 100% { transform: rotateY(360deg); } }\n@keyframes fliptiles-b { 0%, 44% { opacity: 0; } 52%, 70% { opacity: 1; } 78%, 100% { opacity: 0; } }",
+   "features": []
+  },
+  {
+   "id": "drop-bounce",
+   "no": 223,
+   "accent": "pink",
+   "tone": "cute",
+   "title": "次の画面が落ちてきて弾む",
+   "en": "Drop Bounce",
+   "tags": [
+    "translate -110% → 0",
+    "着地で 2 回バウンド",
+    "下の画面は少しつぶす"
+   ],
+   "desc": "次の画面が上から落ちてきて、着地で 2 回小さく弾んで止まる。下の画面を着地の瞬間だけつぶすと重さが出る。",
+   "stage": "<div class=\"stage stage-dropb\" aria-hidden=\"true\">\n  <div class=\"fx-scene a dropba\">A</div>\n  <div class=\"fx-scene b dropbb\">B</div>\n</div>",
+   "css": ".stage-dropb { background: #d7eeff; }\n.fx-scene.b.dropbb { translate: 0 -110%; }\n/* 実装：次の画面を上から落として、着地で少し行き過ぎて戻る（バウンド）。下の画面は着地の瞬間に少しつぶす */\n.play .fx-scene.b.dropbb { animation: dropb-in calc(5s / var(--speed)) infinite; }\n.play .fx-scene.a.dropba { animation: dropb-a  calc(5s / var(--speed)) infinite; }\n@keyframes dropb-in { 0%, 14% { translate: 0 -110%; animation-timing-function: cubic-bezier(.5, 0, .9, .5); } 30% { translate: 0 0; animation-timing-function: ease-out; } 36% { translate: 0 -5%; animation-timing-function: ease-in; } 42% { translate: 0 0; animation-timing-function: ease-out; } 46% { translate: 0 -1.5%; } 50%, 84% { translate: 0 0; } 96%, 100% { translate: 0 -110%; } }\n@keyframes dropb-a  { 0%, 29% { scale: 1 1; } 32% { scale: 1.02 .96; transform-origin: 50% 100%; } 38%, 100% { scale: 1 1; } }",
+   "features": []
+  },
+  {
+   "id": "cube-pages",
+   "no": 224,
+   "accent": "lavender",
+   "tone": "cute",
+   "title": "立方体の面として回る",
+   "en": "Cube Pages",
+   "tags": [
+    "translateZ(-50cqi) で奥に",
+    "右の面に次の画面",
+    "rotateY(-90deg)"
+   ],
+   "desc": "画面が立方体の正面で、回転すると右の面に貼った次の画面が正面に来る。箱を画面幅の半分だけ奥に置くのがコツ。",
+   "stage": "<div class=\"stage stage-cubep\" aria-hidden=\"true\">\n  <div class=\"fx-cubep\"><div class=\"f a\">A</div><div class=\"f b\">B</div></div>\n</div>",
+   "css": ".stage-cubep { background: #2e2d3d; perspective: 140cqi; }\n.fx-cubep { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(-50cqi) rotateY(0deg); }   /* 立方体の中心を奥に置いて回す */\n.fx-cubep .f { position: absolute; inset: 0; display: grid; place-items: center; font: 700 14cqi/1 var(--font-en); color: var(--ink); backface-visibility: hidden; }\n.fx-cubep .f.a { background: #d7eeff; transform: translateZ(50cqi); }                   /* 正面 */\n.fx-cubep .f.b { background: #ffe3ef; transform: rotateY(90deg) translateZ(50cqi); }    /* 右の面 */\n/* 実装：画面幅の半分だけ奥に置いた箱を -90deg 回す。次の画面は右の面に貼っておく */\n.play .fx-cubep { animation: cubep-turn calc(5s / var(--speed)) cubic-bezier(.6, 0, .3, 1) infinite; }\n@keyframes cubep-turn { 0%, 16% { transform: translateZ(-50cqi) rotateY(0deg); } 48%, 80% { transform: translateZ(-50cqi) rotateY(-90deg); } 96%, 100% { transform: translateZ(-50cqi) rotateY(0deg); } }",
+   "features": []
+  }
+ ]
+}

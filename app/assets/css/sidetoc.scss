@@ -1,0 +1,483 @@
+// SideToc.vue から分離したスタイル（@use で scoped ブロックに取り込む）
+.sidetoc {
+  font-size: 0.8125rem;
+  width: 280px;
+  background-color: var(--color-background-light);
+  border-radius: 8px;
+  border: 1px solid var(--color-primary);
+  transition: all 0.3s ease;
+  position: sticky;
+  top: 20px;
+  max-height: 70vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  contain: layout paint;
+
+  &.hidden {
+    .sidetoc-content {
+      display: none;
+    }
+  }
+}
+
+.sidetoc-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  color: white;
+  border-radius: 8px 8px 0 0;
+  position: relative;
+  flex-shrink: 0;
+  
+  &::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 0.75rem;
+    opacity: 0.7;
+  }
+
+  .toc-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-left: 1.25rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.025em;
+    }
+
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 4px;
+      padding: 4px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+    }
+  }
+
+  .reading-info {
+    padding-left: 1.25rem;
+    font-size: 0.75rem;
+    opacity: 0.9;
+
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reading-time {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+
+      svg {
+        opacity: 0.8;
+        flex-shrink: 0;
+      }
+
+      span {
+        font-size: 0.75rem;
+      }
+    }
+
+    .scroll-progress {
+      .progress-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .progress-bar {
+        flex: 1;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+
+        .progress-fill {
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), white);
+          border-radius: 2px;
+          transform-origin: left center;
+          transition: transform 80ms linear;
+          will-change: transform;
+        }
+      }
+
+      .progress-text {
+        font-size: 0.75rem;
+        min-width: 30px;
+        text-align: right;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.95);
+      }
+    }
+  }
+}
+
+.sidetoc-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 16px;
+}
+
+.sidetoc-content {
+  padding: 12px 16px 16px 12px;
+  animation: fadeIn 0.3s ease;
+  flex: 1;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.02);
+  
+  // カスタムスクロールバー
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 2px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 2px;
+    
+    &:hover {
+      background: var(--color-secondary);
+    }
+  }
+
+  ul {
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      position: relative;
+      margin-bottom: 2px;
+
+      &.sidetoc-item {
+        &.active {
+          background-color: var(--color-background);
+          border-radius: 4px;
+          margin: 1px 0;
+
+          &::before {
+            background-color: var(--color-secondary);
+          }
+        } 
+
+        &.sidetoc-child {
+          padding-left: 16px;
+          margin-left: 16px;
+
+          &::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            bottom: auto;
+            width: auto;
+            height: auto;
+            transform: translateY(-50%);
+            color: var(--color-accent);
+            font-size: 12px;
+            background: none;
+          }
+
+          &.active {
+            background-color: var(--color-background);
+            border-radius: 4px;
+            margin: 1px 0;
+            
+            &::before {
+              color: var(--color-accent);
+            }
+          }
+        }
+
+        a {
+          display: block;
+          padding: 6px 10px;
+          text-decoration: none;
+          color: var(--color-text);
+          border-radius: 4px;
+          transition: all 0.2s ease;
+          position: relative;
+          line-height: 1.3;
+          font-size: 0.8125rem;
+          font-weight: 500;
+
+          &:hover {
+            color: var(--color-text);
+            background: rgba(51, 51, 51, 0.1);
+          }
+
+          &.active {
+            color: var(--color-text);
+            font-weight: 700;
+          }
+        }
+        
+        // h2レベル（メインアイテム）のスタイル
+        &:not(.sidetoc-child) {
+          a {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--color-text);
+            
+            &.active {
+              color: var(--color-text);
+              font-weight: 700;
+            }
+          }
+        }
+        
+        // h3レベル（子アイテム）のスタイル
+        &.sidetoc-child {
+          a {
+            font-weight: 400;
+            font-size: 0.8125rem;
+            color: var(--color-text-muted);
+            
+            &.active {
+              color: var(--color-text);
+              font-weight: 600;
+            }
+          }
+        }
+
+      }
+    }
+  }
+
+  .auto-toc {
+    padding: 20px;
+    text-align: center;
+    color: var(--color-text-muted);
+
+    .toc-notice {
+      margin: 0;
+      font-style: italic;
+    }
+  }
+}
+
+// アニメーション
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+  }
+}
+
+// レスポンシブ
+@media (max-width: 768px) {
+  .sidetoc {
+    width: 100%;
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    z-index: auto;
+    border-radius: 4px;
+    max-height: none;
+
+    &.hidden {
+      .sidetoc-header {
+        border-radius: 3px;
+      }
+    }
+
+    .sidetoc-header {
+      border-radius: 3px 3px 0 0;
+    }
+  }
+}
+
+/* Detail page mood: side TOC uses the same soft paper stock as the article. */
+.sidetoc {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(188, 180, 188, 0.035) 0 0.055rem, transparent 0.065rem),
+    radial-gradient(circle at 74% 34%, rgba(188, 180, 188, 0.03) 0 0.045rem, transparent 0.055rem),
+    radial-gradient(circle at 88% 8%, rgba(221, 235, 232, 0.32), transparent 12rem),
+    linear-gradient(180deg, #fffefe 0%, #fbfbf8 100%);
+  background-size: 2.6rem 2.6rem, 3.2rem 3.2rem, auto, auto;
+  background-position: 0 0;
+  background-repeat: repeat, repeat, no-repeat, repeat;
+  border: 1px solid rgba(224, 109, 138, 0.18);
+  border-radius: 4px;
+  box-shadow:
+    0.07rem 0.09rem 0.16rem rgba(92, 76, 83, 0.09),
+    0.18rem 0.26rem 0.42rem rgba(92, 76, 83, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  overflow: visible;
+  transform: rotate(0.25deg);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -0.68rem;
+    left: 50%;
+    width: 5.8rem;
+    height: 1.15rem;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent 24% 76%, rgba(255, 255, 255, 0.16)),
+      rgba(246, 168, 192, 0.38);
+    border-left: 1px dashed rgba(255, 255, 255, 0.54);
+    border-right: 1px dashed rgba(255, 255, 255, 0.54);
+    box-shadow: 0 2px 4px rgba(116, 95, 104, 0.08);
+    transform: translateX(-50%) rotate(-2.4deg);
+    pointer-events: none;
+    z-index: 2;
+  }
+}
+
+.sidetoc-header {
+  margin: 0.9rem 0.85rem 0.2rem;
+  padding: 0.7rem 0.85rem 0.65rem;
+  color: #8b4258;
+  background: linear-gradient(180deg, #fff3f6 0%, #ffe8ef 100%);
+  border: 1px solid rgba(224, 109, 138, 0.12);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset;
+}
+
+.sidetoc-header .toc-title {
+  margin-bottom: 0.55rem;
+  padding-left: 0;
+
+  h3 {
+    color: #8b4258;
+    font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+    letter-spacing: 0;
+  }
+}
+
+.sidetoc-header .toggle-btn {
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #8b4258 !important;
+  border: 1px solid rgba(224, 109, 138, 0.12) !important;
+}
+
+.sidetoc-header .reading-info {
+  padding-left: 0;
+  color: #7a5260;
+  opacity: 1;
+}
+
+.sidetoc-header .reading-time {
+  color: #7a5260 !important;
+}
+
+.sidetoc-header .progress-bar {
+  background: rgba(224, 109, 138, 0.14) !important;
+  box-shadow: none !important;
+}
+
+.sidetoc-header .progress-fill {
+  background: linear-gradient(90deg, #f6a8c0, #e06d8a) !important;
+}
+
+.sidetoc-header .progress-text {
+  color: #8b4258 !important;
+}
+
+.sidetoc-divider {
+  display: none;
+}
+
+.sidetoc-content {
+  margin: 0.2rem 0.85rem 0.85rem;
+  padding: 0.35rem 0.25rem 0.65rem;
+  background: transparent;
+  overflow: hidden auto;
+}
+
+.sidetoc-content ul li.sidetoc-item {
+  margin-bottom: 0.15rem;
+
+  &.active {
+    background: rgba(255, 228, 230, 0.58);
+    border-radius: 3px;
+  }
+
+  a {
+    padding: 0.42rem 0.55rem 0.42rem 0.85rem;
+    border-radius: 3px;
+    color: #6f5963;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0.28rem;
+      width: 0.32rem;
+      height: 0.32rem;
+      border-radius: 999px;
+      background: rgba(224, 109, 138, 0.34);
+      transform: translateY(-50%);
+    }
+
+    &:hover {
+      background: rgba(255, 228, 230, 0.45);
+      color: #8b4258;
+    }
+
+    &.active {
+      color: #8b4258;
+    }
+
+    &.active::before {
+      background: #e06d8a;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .sidetoc {
+    transform: none;
+    overflow: hidden;
+
+    &::before {
+      display: none;
+    }
+  }
+}

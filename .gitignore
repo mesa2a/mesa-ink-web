@@ -1,0 +1,39 @@
+node_modules
+*.log*
+.nuxt
+.nitro
+.cache
+.output
+.data
+.env
+.wrangler
+dist
+
+# 一時ファイルとキャッシュ
+temp/
+content/temp-article/
+__pycache__/
+*.pyc
+*.pyo
+
+# バックアップ
+backups/
+
+# レポートと分析結果
+docs/reports/*.txt
+*.txt
+!public/robots.txt
+
+# Claude Code ローカル設定
+.claude/settings.local.json
+
+
+# Claude temporary files
+tmpclaude-*
+nul
+
+# Codex screenshots
+.codex-screenshots/
+
+# Claude Code のサブエージェント用 worktree
+.claude/worktrees/

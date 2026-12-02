@@ -1,0 +1,16 @@
+[
+  {
+    "date": "2026-06-05",
+    "title": "エンチャントデータ更新",
+    "description": "エンチャント支援ツール用のデータを更新しました。",
+    "toolPath": "/ro/tool/enchant",
+    "toolName": "エンチャント支援ツール"
+  },
+  {
+    "date": "2026-06-01",
+    "title": "モンスターデータ更新",
+    "description": "モンスター検索用の出現マップ・配置数・ドロップ情報を更新しました。",
+    "toolPath": "/ro/tool/monster-map",
+    "toolName": "モンスター検索"
+  }
+]

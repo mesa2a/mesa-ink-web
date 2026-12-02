@@ -1,0 +1,1 @@
+module.exports = [{ id: 'cat-x', en: 'X', title: 'X', accent: 'pink', lead: '', cards: [{ id: 'nocss', accent: 'pink', title: 'no css', en: 'None', tags: [], stage: '<div class="stage"></div>', desc: '' }] }];
