@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   PORTAL_SCENES,
   clampSplitRatio,
+  computeBookPose,
   computeSlashGeometry,
   getNextBatonScene,
   getPortalScene,
@@ -145,6 +146,36 @@ describe('portalStage utilities', () => {
       expect(resolveWheelNextScene('about', -120)).toBe('tech')
 
       expect(resolveWheelNextScene('portal', 0)).toBe('portal')
+    })
+  })
+
+  describe('computeBookPose', () => {
+    it('computes 3D spread mode, continuous pageTurnDeg [-180, 0], and spineTiltY from ratio and scene', () => {
+      expect(computeBookPose(0.5, 'portal')).toEqual({
+        spread: 'closed',
+        pageTurnDeg: -90,
+        spineTiltY: 0,
+      })
+      expect(computeBookPose(0, 'tech')).toMatchObject({
+        spread: 'tech',
+        pageTurnDeg: 0,
+      })
+      expect(computeBookPose(1, 'ro')).toMatchObject({
+        spread: 'ro',
+        pageTurnDeg: -180,
+      })
+      expect(computeBookPose(0.5, 'about')).toMatchObject({
+        spread: 'about',
+        pageTurnDeg: -90,
+      })
+
+      const quarter = computeBookPose(0.25, 'portal')
+      expect(quarter.pageTurnDeg).toBe(-45)
+      expect(quarter.spineTiltY).toBeLessThan(0)
+
+      const threeQuarter = computeBookPose(0.75, 'portal')
+      expect(threeQuarter.pageTurnDeg).toBe(-135)
+      expect(threeQuarter.spineTiltY).toBeGreaterThan(0)
     })
   })
 })

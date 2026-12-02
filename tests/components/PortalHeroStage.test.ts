@@ -20,7 +20,7 @@ const sampleRoArticles = [
   { path: '/ro/blog/2026-06-08', title: 'エンチャント支援ツールを作りました', created_at: '2026-06-08' },
 ]
 
-describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll sync)', () => {
+describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedural audio)', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'matchMedia',
@@ -38,7 +38,7 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     vi.unstubAllGlobals()
   })
 
-  it('renders 4-scene bookmark dock, world entry cards, brand visuals, and no imitated/floating chrome', () => {
+  it('renders 3D closed grimoire in portal, full-motion default, sound/motion toggles, and color logos without imitated chrome', () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -57,9 +57,19 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(root.attributes('data-scene')).toBe('portal')
     expect(root.attributes('data-focus')).toBe('split')
     expect(root.attributes('data-transition')).toBe('instant')
+    expect(root.attributes('data-reduced-motion')).toBe('false')
     expect(root.attributes('data-mood')).toBeUndefined()
 
-    // 参考サイトに似ていた記号やポータルから浮いていたファン見本帳が撤去されていること
+    const grimoire = wrapper.find('[data-grimoire]')
+    expect(grimoire.exists()).toBe(true)
+    expect(grimoire.attributes('data-book-mode')).toBe('closed')
+
+    expect(wrapper.find('[data-motion-toggle]').exists()).toBe(true)
+    const soundToggle = wrapper.find('[data-sound-toggle]')
+    expect(soundToggle.exists()).toBe(true)
+    expect(soundToggle.attributes('aria-pressed')).toBe('false')
+
+    // 参考サイト由来の記号・旧ファン見本帳・白ロゴを含まないこと
     expect(wrapper.find('[data-mood-toggle]').exists()).toBe(false)
     expect(wrapper.find('[data-motion-cube]').exists()).toBe(false)
     expect(wrapper.find('[data-motion-fan]').exists()).toBe(false)
@@ -71,8 +81,6 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(html).toContain('/hero.webp')
     expect(html).toContain('/top-hero-desk.mp4')
     expect(html).toContain('/top-hero-desk-poster.webp')
-
-    expect(wrapper.find('[data-motion-toggle]').exists()).toBe(false)
 
     const navTabs = wrapper.findAll('[data-scene-nav]')
     expect(navTabs.map(t => t.text().trim())).toEqual([
@@ -93,7 +101,7 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(slider.attributes('aria-valuemax')).toBe('100')
   })
 
-  it('switches scenes via world cards, baton swap, integrated motion preview, and RO tool cards', async () => {
+  it('opens washi folio and astral grimoire spreads, flips via corner curl, swaps baton, and shows 2-page about spread', async () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -108,15 +116,16 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     })
 
     const root = wrapper.find('[data-portal-stage]')
+    const grimoire = wrapper.find('[data-grimoire]')
 
-    // 玄関のIT側カードクリックで IT解説へ
+    // 朱の頁をひらく → 和綴じ和紙書見台（tech）
     await wrapper.find('[data-world-card="tech"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('tech')
     expect(root.attributes('data-focus')).toBe('tech')
     expect(root.attributes('data-transition')).toBe('from-right')
+    expect(grimoire.attributes('data-book-mode')).toBe('tech')
     expect(wrapper.html()).toContain('/character-icons/mesa_')
 
-    // IT解説内にCSSアニメ図鑑プレビューが自然統合されていること
     const motionPreview = wrapper.find('[data-motion-preview]')
     expect(motionPreview.exists()).toBe(true)
     expect(motionPreview.attributes('href')).toBe('/motion/')
@@ -125,36 +134,41 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(techLinks).toContain('/tech')
     expect(techLinks).toContain('/article/it-term/dns')
 
-    // バトン交代でらぐなろくへ
-    await wrapper.find('[data-baton-swap]').trigger('click')
+    // 和綴じ本右下のページめくり角をクリック → 星屑の魔導書（ro）へバトン交代
+    const pageFlip = wrapper.find('[data-page-flip]')
+    expect(pageFlip.exists()).toBe(true)
+    await pageFlip.trigger('click')
     expect(root.attributes('data-scene')).toBe('ro')
     expect(root.attributes('data-focus')).toBe('ro')
     expect(root.attributes('data-transition')).toBe('from-left')
-    const glyph = wrapper.find('[data-baton-glyph]')
-    expect(glyph.exists()).toBe(true)
-    expect(glyph.attributes('style')).toContain('rotate(180deg)')
+    expect(grimoire.attributes('data-book-mode')).toBe('ro')
     expect(wrapper.html()).toContain('/chara-icon/sticker-bust-display/cd_')
     expect(wrapper.html()).toContain('/logo2.webp')
     expect(wrapper.text()).toContain('装備とエンチャント検索')
+
     const roLinks = wrapper.findAll('a').map(a => a.attributes('href'))
     expect(roLinks).toContain('/ro')
     expect(roLinks).toContain('/ro/tool/enchant')
     expect(roLinks).toContain('/ro/blog/2026-06-08')
 
-    // もう一度バトン交代で IT解説へ
+    // バトン交代ボタンで和綴じ本（tech）へ戻る
+    const glyph = wrapper.find('[data-baton-glyph]')
+    expect(glyph.exists()).toBe(true)
     await wrapper.find('[data-baton-swap]').trigger('click')
     expect(root.attributes('data-scene')).toBe('tech')
     expect(root.attributes('data-transition')).toBe('from-right')
-    expect(glyph.attributes('style')).toContain('rotate(360deg)')
+    expect(grimoire.attributes('data-book-mode')).toBe('tech')
+    expect(glyph.attributes('style')).toContain('rotate(180deg)')
 
-    // 案内タブ
+    // 案内 → 中央2ページ見開き奥付
     await wrapper.find('[data-scene-nav="about"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('about')
     expect(root.attributes('data-transition')).toBe('bloom')
+    expect(grimoire.attributes('data-book-mode')).toBe('about')
     expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/about')
   })
 
-  it('syncs displayed scene and transition animation on slider keys, pointer drag, and wheel scroll', async () => {
+  it('syncs 3D grimoire spread and scene transitions on slider keys, pointer drag, and wheel scroll', async () => {
     vi.useFakeTimers()
 
     const wrapper = mount(PortalHeroStage, {
@@ -171,26 +185,29 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     })
 
     const root = wrapper.find('[data-portal-stage]')
+    const grimoire = wrapper.find('[data-grimoire]')
     const slider = wrapper.find('[role="slider"]')
 
-    // スライダーキー操作で表示シーンもアニメーション切替されること
     await slider.trigger('keydown', { key: 'ArrowRight' })
     await slider.trigger('keydown', { key: 'ArrowRight' })
     expect(root.attributes('data-focus')).toBe('ro')
     expect(root.attributes('data-scene')).toBe('ro')
     expect(root.attributes('data-transition')).toBe('from-left')
+    expect(grimoire.attributes('data-book-mode')).toBe('ro')
 
     await slider.trigger('keydown', { key: 'ArrowLeft' })
     await slider.trigger('keydown', { key: 'ArrowLeft' })
     expect(root.attributes('data-scene')).toBe('portal')
     expect(root.attributes('data-transition')).toBe('bloom')
+    expect(grimoire.attributes('data-book-mode')).toBe('closed')
 
     await slider.trigger('keydown', { key: 'ArrowLeft' })
     await slider.trigger('keydown', { key: 'ArrowLeft' })
     expect(root.attributes('data-scene')).toBe('tech')
     expect(root.attributes('data-transition')).toBe('from-right')
+    expect(grimoire.attributes('data-book-mode')).toBe('tech')
 
-    // ポインタードラッグでリアルタイムに表示シーンが切り替わること
+    // ドラッグ連動
     vi.spyOn(root.element, 'getBoundingClientRect').mockReturnValue({
       left: 0,
       top: 0,
@@ -206,15 +223,15 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     await slider.trigger('pointerdown', { pointerId: 1 })
     await root.trigger('pointermove', { clientX: 150, clientY: 300 })
     expect(root.attributes('data-scene')).toBe('ro')
-    expect(root.attributes('data-transition')).toBe('from-left')
+    expect(grimoire.attributes('data-book-mode')).toBe('ro')
 
     await root.trigger('pointermove', { clientX: 850, clientY: 300 })
     expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
+    expect(grimoire.attributes('data-book-mode')).toBe('tech')
 
     window.dispatchEvent(new Event('pointerup'))
 
-    // 玄関へ戻し、マウスホイールスクロールでシーンがアニメーション遷移すること
+    // ホイールスクロール連動
     await wrapper.find('[data-scene-nav="portal"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('portal')
 
@@ -233,7 +250,7 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     expect(root.attributes('data-transition')).toBe('from-right')
   })
 
-  it('animates user-triggered transitions even under prefers-reduced-motion and provides a full-motion toggle', async () => {
+  it('starts in full-motion mode even if OS prefers-reduced-motion is set, and toggles both reduced-motion and audio states', async () => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockImplementation((query: string) => ({
@@ -258,25 +275,32 @@ describe('PortalHeroStage (4-scene unified portal & continuous slider/scroll syn
     })
 
     const root = wrapper.find('[data-portal-stage]')
-    expect(root.attributes('data-reduced-motion')).toBe('true')
     const video = wrapper.find('video')
-    expect(video.exists()).toBe(true)
-    expect(video.attributes('autoplay')).toBeUndefined()
+    expect(root.attributes('data-reduced-motion')).toBe('false')
+    expect(video.attributes('autoplay')).toBeDefined()
 
-    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
-
-    await wrapper.find('[data-baton-swap]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('ro')
-    expect(root.attributes('data-transition')).toBe('from-left')
-    expect(wrapper.find('[data-baton-glyph]').attributes('style')).toContain('rotate(180deg)')
-
+    // 控えめ演出へ切替
     const motionToggle = wrapper.find('[data-motion-toggle]')
     expect(motionToggle.exists()).toBe(true)
     await motionToggle.trigger('click')
-    expect(root.attributes('data-reduced-motion')).toBe('false')
-    await motionToggle.trigger('click')
     expect(root.attributes('data-reduced-motion')).toBe('true')
+    expect(video.attributes('autoplay')).toBeUndefined()
+
+    // 控えめ演出中でも操作遷移は方向付きアニメーションを維持
+    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
+    expect(root.attributes('data-transition')).toBe('from-right')
+
+    // フル演出に戻す
+    await motionToggle.trigger('click')
+    expect(root.attributes('data-reduced-motion')).toBe('false')
+    expect(video.attributes('autoplay')).toBeDefined()
+
+    // Web Audio 効果音トグル
+    const soundToggle = wrapper.find('[data-sound-toggle]')
+    expect(soundToggle.attributes('aria-pressed')).toBe('false')
+    await soundToggle.trigger('click')
+    expect(soundToggle.attributes('aria-pressed')).toBe('true')
+    await soundToggle.trigger('click')
+    expect(soundToggle.attributes('aria-pressed')).toBe('false')
   })
 })
