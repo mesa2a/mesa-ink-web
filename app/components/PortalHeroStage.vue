@@ -148,18 +148,46 @@
       ></div>
 
       <Transition name="portal-scene">
-        <!-- 玄関 (portal / closed): キャラを避けた下部中央に浮遊する3D閉本＋しおり翼 -->
+        <!-- 玄関 (portal / closed): ライブ反応する二世界のキャスト ＋ 下部中央の3D閉本＆しおり翼 -->
         <div v-if="activeScene === 'portal'" key="portal" class="scene-layer scene-layer--portal">
+          <div class="portal-cast-row">
+            <PortalCharacterActor
+              :character="portalActors.mesa.character"
+              :emotion="portalActors.mesa.emotion"
+              :motion="portalActors.mesa.motion"
+              :line="portalActors.mesa.line"
+              :pulse="actorPulses.mesa"
+              :emphasized="portalHoverSide === 'tech'"
+              :reduced-motion="isReducedMotion"
+              variant="stage"
+              align="left"
+              @poke="onActorPoke"
+            />
+            <PortalCharacterActor
+              :character="portalActors.cd.character"
+              :emotion="portalActors.cd.emotion"
+              :motion="portalActors.cd.motion"
+              :line="portalActors.cd.line"
+              :pulse="actorPulses.cd"
+              :emphasized="portalHoverSide === 'ro'"
+              :reduced-motion="isReducedMotion"
+              variant="stage"
+              align="right"
+              @poke="onActorPoke"
+            />
+          </div>
+
           <div class="grimoire-pedestal" :style="closedBookStyle">
             <button
               type="button"
               data-world-card="tech"
               class="ribbon-wing ribbon-wing--tech"
               @click="selectScene('tech')"
-              @pointerenter="setHoverNudge(-0.09)"
-              @pointerleave="setHoverNudge(0)"
+              @pointerenter="onPortalWingHover('tech')"
+              @pointerleave="onPortalWingLeave"
+              @focus="onPortalWingHover('tech')"
             >
-              <img src="/character-icons/mesa_happy.png" alt="" class="ribbon-wing__avatar" width="44" height="44" />
+              <img :src="mesaWingIcon" alt="" class="ribbon-wing__avatar" width="44" height="44" />
               <span class="ribbon-wing__body">
                 <span class="ribbon-wing__tag ribbon-wing__tag--tech">IT / TECH</span>
                 <strong class="ribbon-wing__title">朱の頁をひらく</strong>
@@ -190,10 +218,11 @@
               data-world-card="ro"
               class="ribbon-wing ribbon-wing--ro"
               @click="selectScene('ro')"
-              @pointerenter="setHoverNudge(0.09)"
-              @pointerleave="setHoverNudge(0)"
+              @pointerenter="onPortalWingHover('ro')"
+              @pointerleave="onPortalWingLeave"
+              @focus="onPortalWingHover('ro')"
             >
-              <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="" class="ribbon-wing__avatar ribbon-wing__avatar--sticker" width="48" height="48" />
+              <img :src="cdWingIcon" alt="" class="ribbon-wing__avatar ribbon-wing__avatar--sticker" width="48" height="48" />
               <span class="ribbon-wing__body">
                 <span class="ribbon-wing__tag ribbon-wing__tag--ro">RAGNAROK</span>
                 <strong class="ribbon-wing__title">蒼の頁をひらく</strong>
@@ -223,34 +252,62 @@
                 <span class="folio-badge folio-badge--tech">和綴じ・IT解説</span>
               </header>
 
-              <div class="scene-dialogue">
-                <img src="/character-icons/mesa_excited.png" alt="メサニア" class="scene-dialogue__avatar" width="52" height="52" />
-                <div class="scene-dialogue__bubble scene-dialogue__bubble--it">
-                  <span class="scene-dialogue__name">メサニア</span>
-                  <p>むずかしいカタカナ語も、日常のたとえと会話でスッキリ解けるぞ。</p>
-                </div>
-              </div>
+              <PortalCharacterActor
+                :character="techReaction.character"
+                :emotion="techReaction.emotion"
+                :motion="techReaction.motion"
+                :line="techReaction.line"
+                :pulse="actorPulses[techReaction.character]"
+                :reduced-motion="isReducedMotion"
+                variant="dialogue"
+                @poke="onActorPoke"
+              />
 
               <div class="folio-tanzaku-grid" aria-label="ITコンテンツ一覧">
-                <NuxtLink to="/article/it-term/" class="tanzaku-card tanzaku-card--tech">
+                <NuxtLink
+                  to="/article/it-term/"
+                  data-reaction-card="it-term"
+                  class="tanzaku-card tanzaku-card--tech"
+                  @pointerenter="onCardReaction('it-term')"
+                  @focus="onCardReaction('it-term')"
+                >
                   <span class="tanzaku-card__kicker">基礎解説</span>
                   <strong class="tanzaku-card__title">ITことば帖</strong>
                   <small>身近なたとえで理解</small>
                 </NuxtLink>
 
-                <NuxtLink to="/article/name-origin/" class="tanzaku-card tanzaku-card--tech">
+                <NuxtLink
+                  to="/article/name-origin/"
+                  data-reaction-card="name-origin"
+                  class="tanzaku-card tanzaku-card--tech"
+                  @pointerenter="onCardReaction('name-origin')"
+                  @focus="onCardReaction('name-origin')"
+                >
                   <span class="tanzaku-card__kicker">豆知識</span>
                   <strong class="tanzaku-card__title">語源ものがたり</strong>
                   <small>名前の由来を辿る</small>
                 </NuxtLink>
 
-                <NuxtLink to="/article/security-incident/" class="tanzaku-card tanzaku-card--tech">
+                <NuxtLink
+                  to="/article/security-incident/"
+                  data-reaction-card="security-incident"
+                  class="tanzaku-card tanzaku-card--tech"
+                  @pointerenter="onCardReaction('security-incident')"
+                  @focus="onCardReaction('security-incident')"
+                >
                   <span class="tanzaku-card__kicker">実例学ぶ</span>
                   <strong class="tanzaku-card__title">セキュリティ事件簿</strong>
                   <small>仕組みから防ぐコツ</small>
                 </NuxtLink>
 
-                <NuxtLink to="/motion/" data-motion-preview class="tanzaku-card tanzaku-card--motion">
+                <NuxtLink
+                  to="/motion/"
+                  data-motion-preview
+                  data-reaction-card="motion"
+                  class="tanzaku-card tanzaku-card--motion"
+                  @pointerenter="onCardReaction('motion')"
+                  @focus="onCardReaction('motion')"
+                >
                   <div class="tanzaku-card__motion-head">
                     <span class="tanzaku-card__kicker">動く図鑑</span>
                     <svg viewBox="0 0 64 20" class="tanzaku-card__spark" aria-hidden="true">
@@ -266,7 +323,13 @@
                 <div class="folio-toc__label">新着のIT記事</div>
                 <ul>
                   <li v-for="article in latestTechArticles" :key="article.path">
-                    <NuxtLink :to="article.path" class="folio-toc__link">
+                    <NuxtLink
+                      :to="article.path"
+                      data-reaction-card="tech-article"
+                      class="folio-toc__link"
+                      @pointerenter="onCardReaction('tech-article', { title: article.title })"
+                      @focus="onCardReaction('tech-article', { title: article.title })"
+                    >
                       <span class="folio-toc__title">{{ article.title }}</span>
                       <time v-if="article.created_at" class="folio-toc__date">{{ formatToJapaneseDate(article.created_at) }}</time>
                     </NuxtLink>
@@ -315,20 +378,37 @@
                 <span class="folio-badge folio-badge--ro">星屑魔導書・RO</span>
               </header>
 
-              <div class="scene-dialogue">
-                <img src="/chara-icon/sticker-bust-display/cd_happy.png" alt="カーディナル" class="scene-dialogue__avatar scene-dialogue__avatar--sticker" width="56" height="56" />
-                <div class="scene-dialogue__bubble scene-dialogue__bubble--ro">
-                  <span class="scene-dialogue__name">カーディナル</span>
-                  <p>…ようこそ、らぐなろく側へ。エンチャント支援やMAP検索をすぐ使えますよ。</p>
-                </div>
-              </div>
+              <PortalCharacterActor
+                :character="roReaction.character"
+                :emotion="roReaction.emotion"
+                :motion="roReaction.motion"
+                :line="roReaction.line"
+                :pulse="actorPulses[roReaction.character]"
+                :reduced-motion="isReducedMotion"
+                variant="dialogue"
+                @poke="onActorPoke"
+              />
 
               <div class="folio-tablet-grid" aria-label="RO公開ツール">
-                <NuxtLink v-for="tool in publicTools" :key="tool.path" :to="tool.path" class="tablet-card">
+                <NuxtLink
+                  v-for="tool in publicTools"
+                  :key="tool.path"
+                  :to="tool.path"
+                  data-reaction-card="ro-tool"
+                  class="tablet-card"
+                  @pointerenter="onCardReaction('ro-tool', { title: tool.title })"
+                  @focus="onCardReaction('ro-tool', { title: tool.title })"
+                >
                   <strong class="tablet-card__title">{{ tool.title }}</strong>
                   <small v-if="tool.description" class="tablet-card__desc">{{ tool.description }}</small>
                 </NuxtLink>
-                <NuxtLink to="/ro/tool" class="tablet-card tablet-card--all">
+                <NuxtLink
+                  to="/ro/tool"
+                  data-reaction-card="ro-tool-all"
+                  class="tablet-card tablet-card--all"
+                  @pointerenter="onCardReaction('ro-tool-all')"
+                  @focus="onCardReaction('ro-tool-all')"
+                >
                   <strong class="tablet-card__title">ツール一覧 ↗</strong>
                   <small class="tablet-card__desc">公開ツールをすべて見る</small>
                 </NuxtLink>
@@ -338,7 +418,13 @@
                 <div class="folio-toc__label">新着のRO記事</div>
                 <ul>
                   <li v-for="article in latestRoArticles" :key="article.path">
-                    <NuxtLink :to="article.path" class="folio-toc__link">
+                    <NuxtLink
+                      :to="article.path"
+                      data-reaction-card="ro-article"
+                      class="folio-toc__link"
+                      @pointerenter="onCardReaction('ro-article', { title: article.title })"
+                      @focus="onCardReaction('ro-article', { title: article.title })"
+                    >
                       <span class="folio-toc__title">{{ article.title }}</span>
                       <time v-if="article.created_at" class="folio-toc__date">{{ formatToJapaneseDate(article.created_at) }}</time>
                     </NuxtLink>
@@ -385,7 +471,14 @@
                 <p class="spread-leaf__desc">
                   初心者向けのやさしいIT用語解説ブログ（メサニア＆ユイ）と、ラグナロクオンライン攻略・自作ツール（カーディナル）をひとつの書に綴じた個人サイトです。
                 </p>
-                <button type="button" class="spread-cast-btn spread-cast-btn--tech" @click="selectScene('tech')">
+                <button
+                  type="button"
+                  data-reaction-card="about-mesa"
+                  class="spread-cast-btn spread-cast-btn--tech"
+                  @click="selectScene('tech')"
+                  @pointerenter="onCardReaction('about-mesa')"
+                  @focus="onCardReaction('about-mesa')"
+                >
                   <img src="/character-icons/mesa_happy.png" alt="メサニア" width="44" height="44" />
                   <div>
                     <strong>メサニア</strong>
@@ -402,7 +495,14 @@
                 <p class="spread-leaf__desc">
                   画面上のどこをクリックしても和紙のインクや星の波紋が広がり、ドラッグ・ホイール・ページめくり角で二人の世界をシームレスに行き来できます。
                 </p>
-                <button type="button" class="spread-cast-btn spread-cast-btn--ro" @click="selectScene('ro')">
+                <button
+                  type="button"
+                  data-reaction-card="about-cd"
+                  class="spread-cast-btn spread-cast-btn--ro"
+                  @click="selectScene('ro')"
+                  @pointerenter="onCardReaction('about-cd')"
+                  @focus="onCardReaction('about-cd')"
+                >
                   <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="カーディナル" width="44" height="44" class="is-sticker" />
                   <div>
                     <strong>カーディナル</strong>
@@ -410,6 +510,19 @@
                   </div>
                 </button>
               </section>
+            </div>
+
+            <div class="folio-spread__live-actor">
+              <PortalCharacterActor
+                :character="aboutReaction.character"
+                :emotion="aboutReaction.emotion"
+                :motion="aboutReaction.motion"
+                :line="aboutReaction.line"
+                :pulse="actorPulses[aboutReaction.character]"
+                :reduced-motion="isReducedMotion"
+                variant="dialogue"
+                @poke="onActorPoke"
+              />
             </div>
 
             <footer class="folio-spread__colophon">
@@ -520,8 +633,21 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowRight, Volume2, VolumeX } from 'lucide-vue-next'
+import PortalCharacterActor from './PortalCharacterActor.vue'
 import { formatToJapaneseDate } from '~/utils/dateFormat'
 import { createPortalAudioEngine } from '~/utils/portalAudio'
+import {
+  getCardHoverReaction,
+  getDefaultReaction,
+  getPointerFocusReaction,
+  getPokeReaction,
+  getStageEventReaction,
+  resolvePortalCharacterAsset,
+  type PortalCharacterId,
+  type PortalCharacterReaction,
+  type PortalReactionCardId,
+  type PortalStageReactionEvent,
+} from '~/utils/portalCharacter'
 import {
   PORTAL_SCENES,
   WHEEL_COOLDOWN_MS,
@@ -576,6 +702,94 @@ const slashEnergy = ref<number>(0)
 const hasInteracted = ref<boolean>(false)
 const flipAnim = ref<'none' | 'ltr' | 'rtl'>('none')
 const flipPulse = ref<number>(0)
+
+// ライブキャラクターリアクション状態
+const portalHoverSide = ref<'tech' | 'ro' | null>(null)
+const portalActors = ref<{ mesa: PortalCharacterReaction; cd: PortalCharacterReaction }>({
+  mesa: getDefaultReaction('portal'),
+  cd: {
+    character: 'cd',
+    emotion: 'normal',
+    motion: 'float',
+    line: '…ようこそ。星屑の魔導書、いつでも開けますよ。',
+  },
+})
+const techReaction = ref<PortalCharacterReaction>(getDefaultReaction('tech'))
+const roReaction = ref<PortalCharacterReaction>(getDefaultReaction('ro'))
+const aboutReaction = ref<PortalCharacterReaction>(getDefaultReaction('about'))
+const actorPulses = ref<Record<PortalCharacterId, number>>({ mesa: 0, yui: 0, cd: 0 })
+const pokeCounters = new Map<PortalCharacterId, { count: number; lastAt: number }>()
+let lastFastDragReactAt = 0
+
+const mesaWingIcon = computed(() =>
+  resolvePortalCharacterAsset('mesa', portalActors.value.mesa.emotion)
+)
+const cdWingIcon = computed(() =>
+  resolvePortalCharacterAsset('cd', portalActors.value.cd.emotion)
+)
+
+function applyCharacterReaction(
+  reaction: PortalCharacterReaction,
+  options?: { sceneScope?: PortalSceneId; playSound?: boolean; burst?: boolean }
+) {
+  const scope = options?.sceneScope ?? activeScene.value
+  actorPulses.value[reaction.character] += 1
+
+  if (scope === 'portal') {
+    if (reaction.character === 'cd') {
+      portalActors.value = { ...portalActors.value, cd: reaction }
+    } else {
+      portalActors.value = { ...portalActors.value, mesa: reaction }
+    }
+  } else if (scope === 'tech') {
+    techReaction.value = reaction
+  } else if (scope === 'ro') {
+    roReaction.value = reaction
+  } else {
+    aboutReaction.value = reaction
+  }
+
+  if (options?.playSound) {
+    audio.playVoiceChime(reaction.character, reaction.emotion)
+  }
+  if (options?.burst && !isReducedMotion.value) {
+    const xNorm = reaction.character === 'cd' ? 0.78 : 0.22
+    const accent: PortalSceneAccent = reaction.character === 'cd' ? 'ice' : 'rose'
+    spawnBatonBurst(xNorm, accent)
+    ensureLoopRunning()
+  }
+}
+
+function onPortalWingHover(side: 'tech' | 'ro') {
+  portalHoverSide.value = side
+  setHoverNudge(side === 'tech' ? -0.09 : 0.09)
+  applyCharacterReaction(getPointerFocusReaction(side), { sceneScope: 'portal' })
+}
+
+function onPortalWingLeave() {
+  portalHoverSide.value = null
+  setHoverNudge(0)
+}
+
+function onCardReaction(cardId: PortalReactionCardId, meta?: { title?: string }) {
+  const reaction = getCardHoverReaction(cardId, meta)
+  applyCharacterReaction(reaction, { playSound: false })
+}
+
+function onActorPoke(character: PortalCharacterId) {
+  hasInteracted.value = true
+  const now = Date.now()
+  const prev = pokeCounters.get(character)
+  const nextCount = prev && now - prev.lastAt < 4500 ? prev.count + 1 : 1
+  pokeCounters.set(character, { count: nextCount, lastAt: now })
+  const reaction = getPokeReaction(character, nextCount)
+  applyCharacterReaction(reaction, { playSound: true, burst: true })
+}
+
+function applyStageEventReaction(event: PortalStageReactionEvent, playSound = false) {
+  const reaction = getStageEventReaction(event)
+  applyCharacterReaction(reaction, { playSound })
+}
 
 const tabButtonRefs = new Map<PortalSceneId, HTMLElement>()
 const dockIndicator = ref<{ left: number; width: number; ready: boolean }>({
@@ -708,6 +922,10 @@ function toggleMotionMode() {
 
 function toggleSound() {
   isSoundEnabled.value = audio.toggle()
+  applyStageEventReaction(
+    { type: 'sound-toggle', enabled: isSoundEnabled.value, scene: activeScene.value },
+    isSoundEnabled.value
+  )
   if (isSoundEnabled.value) {
     audio.playRipple(focus.value === 'ro' ? 'ro' : 'tech')
   }
@@ -815,6 +1033,7 @@ function spawnClickRipple(xNorm: number, yNorm: number) {
   const boundaryNorm = (geo.topX + (geo.bottomX - geo.topX) * yNorm) / 100
   const side: 'tech' | 'ro' = xNorm >= boundaryNorm ? 'ro' : 'tech'
   audio.playRipple(side)
+  applyStageEventReaction({ type: 'ripple', side })
   if (isReducedMotion.value) return
 
   ripples.push({ x: xNorm, y: yNorm, progress: 0, side })
@@ -883,6 +1102,9 @@ function swapBaton() {
   batonSpinCount.value += 1
   const nextScene = getNextBatonScene(focus.value)
   selectScene(nextScene)
+  if (nextScene === 'tech' || nextScene === 'ro') {
+    applyStageEventReaction({ type: 'baton-swap', nextScene }, true)
+  }
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -920,11 +1142,24 @@ function onPointerMove(event: PointerEvent) {
       slashEnergy.value = Math.max(slashEnergy.value, 0.72)
       spawnSlashTrail(3)
     }
+    const now = Date.now()
+    if (Math.abs(pointer.value.vx) > 0.025 && now - lastFastDragReactAt > 900) {
+      lastFastDragReactAt = now
+      applyStageEventReaction({
+        type: 'fast-drag',
+        side: draggedRatio >= 0.5 ? 'ro' : 'tech',
+      })
+    }
+  } else if (activeScene.value === 'portal' && !portalHoverSide.value) {
+    // 玄関でカーソルが左右へ寄ると、近づいた側のキャラをそっと強調する
+    if (nx < 0.36) portalHoverSide.value = 'tech'
+    else if (nx > 0.64) portalHoverSide.value = 'ro'
   }
 }
 
 function onPointerLeave() {
   pointer.value = { ...pointer.value, x: 0.5, y: 0.5, vx: 0, vy: 0 }
+  portalHoverSide.value = null
 }
 
 function onStageClick(event: MouseEvent) {
@@ -1431,8 +1666,20 @@ onBeforeUnmount(() => {
   object-fit: cover;
   display: block;
 
-  &--tech { object-position: 18% center; }
+  &--tech {
+    object-position: 18% center;
+    transform-origin: 25% 50%;
+  }
   &--ro { object-position: 82% center; }
+}
+
+.washi-hub[data-reduced-motion='false'] .world-visual--tech {
+  animation: techAmbientBreath 12s ease-in-out infinite;
+}
+
+@keyframes techAmbientBreath {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.018) translate3d(0, -4px, 0); }
 }
 
 .world-sayagata {
@@ -1693,8 +1940,31 @@ onBeforeUnmount(() => {
   pointer-events: none;
 
   &--portal {
-    align-items: flex-end;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(0.65rem, 1.8vh, 1.15rem);
     padding-bottom: 5.5rem;
+  }
+}
+
+.portal-cast-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100%, 66rem);
+  pointer-events: none;
+}
+
+.folio-spread__live-actor {
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .portal-cast-row {
+    justify-content: center;
+    gap: 0.6rem;
   }
 }
 

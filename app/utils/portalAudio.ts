@@ -48,6 +48,7 @@ export interface PortalAudioEngine {
   playPageFlip: (target: PortalSceneId) => void
   playRipple: (side: 'tech' | 'ro') => void
   playTick: () => void
+  playVoiceChime: (character: 'mesa' | 'yui' | 'cd', emotion: string) => void
   dispose: () => void
 }
 
@@ -186,6 +187,43 @@ export function createPortalAudioEngine(
     }
   }
 
+  function playVoiceChime(character: 'mesa' | 'yui' | 'cd', emotion: string) {
+    try {
+      const audio = ensureContext()
+      if (!audio) return
+      const isAlert = emotion === 'panic' || emotion === 'surprised' || emotion === 'angry'
+      if (character === 'cd') {
+        if (isAlert) {
+          playTone(audio, 740, 0, 0.09, 'triangle', 0.032)
+          playTone(audio, 987.77, 0.055, 0.12, 'sine', 0.03)
+        } else {
+          playTone(audio, 783.99, 0, 0.12, 'sine', 0.03)
+          playTone(audio, 1174.66, 0.06, 0.18, 'sine', 0.026)
+        }
+      } else if (character === 'yui') {
+        if (isAlert) {
+          playTone(audio, 659.25, 0, 0.08, 'triangle', 0.032)
+          playTone(audio, 523.25, 0.05, 0.08, 'triangle', 0.028)
+          playTone(audio, 783.99, 0.1, 0.12, 'sine', 0.026)
+        } else {
+          playTone(audio, 659.25, 0, 0.11, 'triangle', 0.03)
+          playTone(audio, 880, 0.05, 0.15, 'sine', 0.026)
+        }
+      } else {
+        // mesa: 澄んだ和風ペンタトニックの鈴音
+        if (isAlert) {
+          playTone(audio, 587.33, 0, 0.08, 'triangle', 0.035)
+          playTone(audio, 880, 0.055, 0.1, 'triangle', 0.03)
+        } else {
+          playTone(audio, 587.33, 0, 0.12, 'triangle', 0.032)
+          playTone(audio, 880, 0.055, 0.18, 'sine', 0.028)
+        }
+      }
+    } catch {
+      // AudioContext 非対応環境では無音で継続
+    }
+  }
+
   function setEnabled(next: boolean) {
     enabled = Boolean(next)
     if (enabled) {
@@ -212,6 +250,7 @@ export function createPortalAudioEngine(
     playPageFlip,
     playRipple,
     playTick,
+    playVoiceChime,
     dispose,
   }
 }
