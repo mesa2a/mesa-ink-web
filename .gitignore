@@ -6,6 +6,10 @@ node_modules
 .output
 .data
 .env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 .wrangler
 dist
 

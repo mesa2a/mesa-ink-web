@@ -1,0 +1,14 @@
+# 改行コードを LF に統一（Windows / Linux / CI 間の差分ノイズ防止）
+* text=auto eol=lf
+
+# バイナリファイルは変換対象外
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
