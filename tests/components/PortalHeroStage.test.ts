@@ -171,4 +171,113 @@ describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
     expect(video.exists()).toBe(true)
     expect(video.attributes('autoplay')).toBeUndefined()
   })
+
+  it('tracks scene transition direction, baton glyph rotation, and bookmark dock slider on interaction', async () => {
+    const wrapper = mount(PortalHeroStage, {
+      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
+        publicTools: sampleTools,
+      },
+      global: {
+        stubs: {
+          NuxtLink: NuxtLinkStub,
+        },
+      },
+    })
+
+    const root = wrapper.find('[data-portal-stage]')
+    expect(root.attributes('data-transition')).toBe('instant')
+    expect(wrapper.find('[data-dock-slider]').exists()).toBe(true)
+
+    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
+
+    await wrapper.find('[data-baton-swap]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('ro')
+    expect(root.attributes('data-transition')).toBe('from-left')
+    const glyph = wrapper.find('[data-baton-glyph]')
+    expect(glyph.exists()).toBe(true)
+    expect(glyph.attributes('style')).toContain('rotate(180deg)')
+
+    await wrapper.find('[data-baton-swap]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('from-right')
+    expect(glyph.attributes('style')).toContain('rotate(360deg)')
+
+    await wrapper.find('[data-scene-nav="motion"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('motion')
+    expect(root.attributes('data-transition')).toBe('bloom')
+  })
+
+  it('keeps both fan cover and spread cards mounted for smooth open and close folding transitions', async () => {
+    const wrapper = mount(PortalHeroStage, {
+      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
+        publicTools: sampleTools,
+      },
+      global: {
+        stubs: {
+          NuxtLink: NuxtLinkStub,
+        },
+      },
+    })
+
+    await wrapper.find('[data-scene-nav="motion"]').trigger('click')
+    const fan = wrapper.find('[data-motion-fan]')
+    const cover = fan.find('.fan-cover')
+    const spread = fan.find('.fan-spread')
+    const cta = fan.find('.fan-card--cta')
+
+    expect(fan.attributes('data-fan-open')).toBe('false')
+    expect(cover.exists()).toBe(true)
+    expect(spread.exists()).toBe(true)
+    expect(cover.attributes('aria-hidden')).toBe('false')
+    expect(spread.attributes('aria-hidden')).toBe('true')
+    expect(cta.attributes('tabindex')).toBe('-1')
+
+    await fan.trigger('click')
+    expect(fan.attributes('data-fan-open')).toBe('true')
+    expect(cover.attributes('aria-hidden')).toBe('true')
+    expect(spread.attributes('aria-hidden')).toBe('false')
+    expect(cta.attributes('tabindex')).toBe('0')
+
+    await fan.find('.fan-close-btn').trigger('click')
+    expect(fan.attributes('data-fan-open')).toBe('false')
+    expect(cover.attributes('aria-hidden')).toBe('false')
+    expect(spread.attributes('aria-hidden')).toBe('true')
+    expect(cta.attributes('tabindex')).toBe('-1')
+  })
+
+  it('keeps scene transition instant when prefers-reduced-motion is enabled', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+    )
+
+    const wrapper = mount(PortalHeroStage, {
+      props: {
+        latestTechArticles: sampleTechArticles,
+        latestRoArticles: sampleRoArticles,
+        publicTools: sampleTools,
+      },
+      global: {
+        stubs: {
+          NuxtLink: NuxtLinkStub,
+        },
+      },
+    })
+
+    const root = wrapper.find('[data-portal-stage]')
+    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
+    expect(root.attributes('data-scene')).toBe('tech')
+    expect(root.attributes('data-transition')).toBe('instant')
+  })
 })

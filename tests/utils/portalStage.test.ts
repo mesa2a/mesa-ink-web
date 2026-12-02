@@ -6,6 +6,7 @@ import {
   getNextBatonScene,
   getPortalScene,
   resolvePortalFocus,
+  resolveSceneTransition,
   stepSpring,
 } from '../../app/utils/portalStage'
 
@@ -94,6 +95,19 @@ describe('portalStage utilities', () => {
       expect(settled).toBe(true)
       expect(current).toBe(1)
       expect(velocity).toBe(0)
+    })
+  })
+
+  describe('resolveSceneTransition', () => {
+    it('resolves directional, bloom, and instant transition names based on target and reducedMotion', () => {
+      expect(resolveSceneTransition('portal', 'tech')).toBe('from-right')
+      expect(resolveSceneTransition('tech', 'ro')).toBe('from-left')
+      expect(resolveSceneTransition('ro', 'tech')).toBe('from-right')
+      expect(resolveSceneTransition('tech', 'portal')).toBe('bloom')
+      expect(resolveSceneTransition('portal', 'motion')).toBe('bloom')
+      expect(resolveSceneTransition('motion', 'about')).toBe('bloom')
+      expect(resolveSceneTransition('tech', 'tech')).toBe('instant')
+      expect(resolveSceneTransition('portal', 'tech', true)).toBe('instant')
     })
   })
 })
