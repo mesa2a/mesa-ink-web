@@ -61,16 +61,16 @@ describe('portalStage utilities', () => {
   })
 
   describe('PORTAL_SCENES, getPortalScene, and getNextBatonScene', () => {
-    it('defines 01 Portal through 05 About scenes with camera parameters', () => {
-      expect(PORTAL_SCENES.map(s => `${s.index}:${s.id}`)).toEqual([
-        '01:portal',
-        '02:tech',
-        '03:motion',
-        '04:ro',
-        '05:about',
+    it('defines original Japanese bookmark labels and accents without numbered index prefixes', () => {
+      expect(PORTAL_SCENES.map(s => `${s.id}:${s.label}:${s.accent}`)).toEqual([
+        'portal:玄関:rose',
+        'tech:IT解説:rose',
+        'motion:動き図鑑:honey',
+        'ro:らぐなろく:ice',
+        'about:案内:rose',
       ])
-      expect(getPortalScene('tech')).toMatchObject({ id: 'tech', ratio: 0, castLabel: 'MESANIA' })
-      expect(getPortalScene('ro')).toMatchObject({ id: 'ro', ratio: 1, castLabel: 'CARDINAL' })
+      expect(getPortalScene('tech')).toMatchObject({ id: 'tech', label: 'IT解説', ratio: 0, accent: 'rose' })
+      expect(getPortalScene('ro')).toMatchObject({ id: 'ro', label: 'らぐなろく', ratio: 1, accent: 'ice' })
       expect(getNextBatonScene('tech')).toBe('ro')
       expect(getNextBatonScene('split')).toBe('ro')
       expect(getNextBatonScene('ro')).toBe('tech')

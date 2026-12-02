@@ -20,7 +20,7 @@ const sampleRoArticles = [
   { path: '/ro/blog/2026-06-08', title: 'エンチャント支援ツールを作りました', created_at: '2026-06-08' },
 ]
 
-describe('PortalHeroStage (viewport-locked spatial hub)', () => {
+describe('PortalHeroStage (original mesa.ink bookmark dock & fan deck)', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'matchMedia',
@@ -37,7 +37,7 @@ describe('PortalHeroStage (viewport-locked spatial hub)', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders 01-05 scene navigation, real IT & RO visuals, mood toggle, and slider', () => {
+  it('renders original Japanese bookmark dock, brand logo, and real IT/RO visuals without imitated UI chrome', () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -55,24 +55,36 @@ describe('PortalHeroStage (viewport-locked spatial hub)', () => {
     expect(root.exists()).toBe(true)
     expect(root.attributes('data-scene')).toBe('portal')
     expect(root.attributes('data-focus')).toBe('split')
-    expect(root.attributes('data-mood')).toBe('day')
+    expect(root.attributes('data-mood')).toBeUndefined()
+
+    // 参考サイトに似ていた記号（Day/Dusk切替・立体キューブ・ブロックカーソル）が撤去されていること
+    expect(wrapper.find('[data-mood-toggle]').exists()).toBe(false)
+    expect(wrapper.find('[data-motion-cube]').exists()).toBe(false)
 
     const html = wrapper.html()
+    expect(html).not.toContain('▮')
+    expect(html).toContain('/logo_touka.webp')
     expect(html).toContain('/hero.webp')
     expect(html).toContain('/top-hero-desk.mp4')
     expect(html).toContain('/top-hero-desk-poster.webp')
 
-    expect(wrapper.findAll('[data-scene-nav]').length).toBe(5)
-    expect(wrapper.find('[data-mood-toggle]').exists()).toBe(true)
-    expect(wrapper.find('[data-baton-swap]').exists()).toBe(true)
+    const navTabs = wrapper.findAll('[data-scene-nav]')
+    expect(navTabs.map(t => t.text().trim())).toEqual([
+      '玄関',
+      'IT解説',
+      '動き図鑑',
+      'らぐなろく',
+      '案内',
+    ])
 
+    expect(wrapper.find('[data-baton-swap]').exists()).toBe(true)
     const slider = wrapper.find('[role="slider"]')
     expect(slider.exists()).toBe(true)
     expect(slider.attributes('aria-valuemin')).toBe('0')
     expect(slider.attributes('aria-valuemax')).toBe('100')
   })
 
-  it('transitions seamlessly across 01-05 scenes, baton swap, motion cube unfold, and Day/Dusk mood', async () => {
+  it('switches scenes, unfolds the washi motion fan deck, swaps baton, and handles slider keys', async () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -88,15 +100,16 @@ describe('PortalHeroStage (viewport-locked spatial hub)', () => {
 
     const root = wrapper.find('[data-portal-stage]')
 
-    // 02 IT / Tech
+    // IT解説
     await wrapper.find('[data-scene-nav="tech"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('tech')
     expect(root.attributes('data-focus')).toBe('tech')
     expect(wrapper.html()).toContain('/character-icons/mesa_')
-    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/tech')
-    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/article/it-term/dns')
+    const techLinks = wrapper.findAll('a').map(a => a.attributes('href'))
+    expect(techLinks).toContain('/tech')
+    expect(techLinks).toContain('/article/it-term/dns')
 
-    // バトンタッチで RO へ
+    // バトン交代でらぐなろくへ
     await wrapper.find('[data-baton-swap]').trigger('click')
     expect(root.attributes('data-scene')).toBe('ro')
     expect(root.attributes('data-focus')).toBe('ro')
@@ -106,28 +119,22 @@ describe('PortalHeroStage (viewport-locked spatial hub)', () => {
     expect(roLinks).toContain('/ro/tool/enchant')
     expect(roLinks).toContain('/ro/blog/2026-06-08')
 
-    // 03 Motion: キューブをクリックして展開図へ変形
+    // 動き図鑑: 和紙見本帳をクリックして扇状に展開
     await wrapper.find('[data-scene-nav="motion"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('motion')
-    const cube = wrapper.find('[data-motion-cube]')
-    expect(cube.exists()).toBe(true)
-    expect(cube.attributes('data-cube-unfolded')).toBe('false')
-    await cube.trigger('click')
-    expect(cube.attributes('data-cube-unfolded')).toBe('true')
+    const fan = wrapper.find('[data-motion-fan]')
+    expect(fan.exists()).toBe(true)
+    expect(fan.attributes('data-fan-open')).toBe('false')
+    await fan.trigger('click')
+    expect(fan.attributes('data-fan-open')).toBe('true')
     expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/motion/')
 
-    // 05 About
+    // 案内
     await wrapper.find('[data-scene-nav="about"]').trigger('click')
     expect(root.attributes('data-scene')).toBe('about')
     expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/about')
 
-    // Day <-> Dusk 環境光切替
-    await wrapper.find('[data-mood-toggle]').trigger('click')
-    expect(root.attributes('data-mood')).toBe('dusk')
-    await wrapper.find('[data-mood-toggle]').trigger('click')
-    expect(root.attributes('data-mood')).toBe('day')
-
-    // スライダーのキーボード操作
+    // スライダーキー操作
     const slider = wrapper.find('[role="slider"]')
     await slider.trigger('keydown', { key: 'ArrowRight' })
     await slider.trigger('keydown', { key: 'ArrowRight' })
