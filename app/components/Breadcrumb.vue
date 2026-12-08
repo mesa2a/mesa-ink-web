@@ -85,6 +85,7 @@
 import { useRoute, useHead } from '#imports'
 import { computed } from 'vue'
 import { labelMap, iconMap } from '~/utils/courseTitle'
+import { serializeJsonLd } from '~/utils/jsonLd'
 
 const props = defineProps({
   items: {
@@ -211,14 +212,14 @@ const breadcrumbStructuredData = computed(() => {
 })
 
 // 構造化データをheadに追加
-useHead({
+useHead(() => ({
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify(breadcrumbStructuredData.value)
+      innerHTML: serializeJsonLd(breadcrumbStructuredData.value)
     }
   ]
-})
+}))
 </script>
 
 <style scoped lang="scss">

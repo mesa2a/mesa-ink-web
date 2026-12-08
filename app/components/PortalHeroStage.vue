@@ -121,6 +121,7 @@
       aria-valuemin="0"
       aria-valuemax="100"
       :aria-valuenow="Math.round(targetRatio * 100)"
+      :aria-valuetext="sliderValueText"
       :style="{ left: `clamp(26px, ${geometry.midX.toFixed(2)}%, calc(100% - 26px))`, opacity: activeScene === 'portal' || isDragging ? 1 : 0.8 }"
       @pointerdown="onHandlePointerDown"
       @keydown="onHandleKeydown"
@@ -413,6 +414,7 @@
             </div>
 
             <footer class="folio-spread__colophon">
+              <NuxtLink to="/search" class="colophon-link colophon-link--tech">記事検索</NuxtLink>
               <NuxtLink to="/about" class="colophon-link colophon-link--tech">ITサイトについて</NuxtLink>
               <NuxtLink to="/ro/about" class="colophon-link colophon-link--ro">ROサイトについて</NuxtLink>
               <NuxtLink to="/privacy" class="colophon-link colophon-link--tech">プライバシー</NuxtLink>
@@ -472,6 +474,7 @@
         <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="" class="baton-pill__face baton-pill__face--ro" :class="{ 'is-lead': focus === 'ro' }" width="26" height="26" />
       </button>
       <div class="corner-direct-links">
+        <NuxtLink to="/search" class="corner-mini-link">検索</NuxtLink>
         <NuxtLink to="/tech" class="corner-mini-link">ITへ</NuxtLink>
         <NuxtLink to="/ro" class="corner-mini-link corner-mini-link--ro">ROへ</NuxtLink>
       </div>
@@ -499,6 +502,7 @@
               :data-scene-nav="scene.id"
               class="bookmark-tab"
               :class="[`is-accent-${scene.accent}`, { 'is-active': activeScene === scene.id }]"
+              :aria-current="activeScene === scene.id ? 'true' : undefined"
               @click="selectScene(scene.id)"
             >
               <span class="bookmark-tab__dot" aria-hidden="true"></span>
@@ -596,6 +600,12 @@ const camState = ref({ scale: 1.02, x: 0, y: 0, blur: 0 })
 
 const activeSceneConfig = computed(() => getPortalScene(activeScene.value))
 const focus = computed(() => resolvePortalFocus(targetRatio.value))
+const sliderValueText = computed(() => {
+  const pct = Math.round(targetRatio.value * 100)
+  if (focus.value === 'tech') return `IT解説側（${pct}%）`
+  if (focus.value === 'ro') return `らぐなろく側（${pct}%）`
+  return `中央・玄関（${pct}%）`
+})
 const geometry = computed(() => computeSlashGeometry(currentRatio.value, 7))
 const bookPose = computed(() => computeBookPose(currentRatio.value, activeScene.value))
 
@@ -765,6 +775,8 @@ const trailPoints: TrailPoint[] = []
 const ripples: StageRipple[] = []
 
 let rafId: number | null = null
+const IDLE_SLEEP_MS = 4500
+let lastActiveAt = Date.now()
 
 const paletteByAccent: Record<PortalSceneAccent, readonly [string, string, string]> = {
   rose: ['#e11d48', '#fb7185', '#ffd451'],
@@ -907,6 +919,7 @@ function onPointerMove(event: PointerEvent) {
     if (trailPoints.length > 22) {
       trailPoints.shift()
     }
+    ensureLoopRunning()
   }
 
   if (isDragging.value) {
@@ -992,6 +1005,18 @@ function onHandleKeydown(event: KeyboardEvent) {
     audio.playTick()
     syncSceneFromRatio(next)
     applyRatio(next, false)
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    const next = clampSplitRatio(0)
+    audio.playTick()
+    syncSceneFromRatio(next)
+    applyRatio(next, false)
+  } else if (event.key === 'End') {
+    event.preventDefault()
+    const next = clampSplitRatio(1)
+    audio.playTick()
+    syncSceneFromRatio(next)
+    applyRatio(next, false)
   }
 }
 
@@ -1007,7 +1032,7 @@ function canScrollInsideBook(target: EventTarget | null, deltaY: number): boolea
 
 function onStageWheel(event: WheelEvent) {
   const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
-  if (Math.abs(rawDelta) < 12) return
+  if (Math.abs(rawDelta) < 28) return
   if (Math.abs(event.deltaY) >= Math.abs(event.deltaX) && canScrollInsideBook(event.target, event.deltaY)) {
     return
   }
@@ -1024,8 +1049,9 @@ function onStageWheel(event: WheelEvent) {
 }
 
 function onGlobalKeydown(event: KeyboardEvent) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return
   const target = event.target as HTMLElement | null
-  if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+  if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return
   const index = ['1', '2', '3', '4'].indexOf(event.key)
   if (index >= 0 && PORTAL_SCENES[index]) {
     selectScene(PORTAL_SCENES[index]!.id)
@@ -1055,9 +1081,15 @@ function drawCanvasFrame() {
   const rect = stage.getBoundingClientRect()
   const w = Math.max(1, Math.floor(rect.width))
   const h = Math.max(1, Math.floor(rect.height))
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w
-    canvas.height = h
+  const dpr = typeof window !== 'undefined' ? Math.min(2, Math.max(1, window.devicePixelRatio || 1)) : 1
+  const pixelW = Math.floor(w * dpr)
+  const pixelH = Math.floor(h * dpr)
+  if (canvas.width !== pixelW || canvas.height !== pixelH) {
+    canvas.width = pixelW
+    canvas.height = pixelH
+  }
+  if (typeof ctx.setTransform === 'function') {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   }
   ctx.clearRect(0, 0, w, h)
 
@@ -1264,13 +1296,21 @@ function tick() {
 
   drawCanvasFrame()
 
-  const keepGoing = !reduced || !springSettled
+  const hasTransientEffects =
+    isDragging.value ||
+    slashEnergy.value > 0.01 ||
+    ripples.length > 0 ||
+    bursts.length > 0 ||
+    trailPoints.length > 0
+  const recentlyActive = Date.now() - lastActiveAt < IDLE_SLEEP_MS
+  const keepGoing = !springSettled || (!reduced && (hasTransientEffects || recentlyActive))
   if (keepGoing && typeof requestAnimationFrame === 'function') {
     rafId = requestAnimationFrame(tick)
   }
 }
 
 function ensureLoopRunning() {
+  lastActiveAt = Date.now()
   if (rafId !== null || typeof requestAnimationFrame !== 'function') return
   rafId = requestAnimationFrame(tick)
 }

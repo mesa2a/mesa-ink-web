@@ -1,5 +1,5 @@
 <template>
-  <main class="about-slow-start-page">
+  <div class="about-slow-start-page">
     <section id="about-top" class="about-kv about-kv--extended" aria-labelledby="about-title">
       <img
         class="about-kv__visual"
@@ -249,7 +249,7 @@
         <NuxtLink to="/search" class="about-pill-link about-pill-link--white">記事を探す</NuxtLink>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">

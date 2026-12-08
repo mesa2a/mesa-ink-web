@@ -370,7 +370,7 @@ export const useAdvancedSearch = () => {
     // 重複チェック（同じ検索条件は更新）
     const existingIndex = currentHistory.findIndex(item =>
       item.keyword === filters.keyword &&
-      JSON.stringify(item.tags.sort()) === JSON.stringify(filters.tags.sort()) &&
+      JSON.stringify([...item.tags].sort()) === JSON.stringify([...filters.tags].sort()) &&
       item.difficulty === filters.difficulty &&
       item.category === filters.category
     )

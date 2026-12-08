@@ -77,7 +77,7 @@ export default defineNuxtConfig({
       ],
       crawlLinks: true,
       ignore: ['/api/**', ...hiddenToolRoutes, ...retiredToolRoutes],
-      failOnError: false
+      failOnError: true
     },
     minify: true,
     experimental: {
@@ -89,12 +89,13 @@ export default defineNuxtConfig({
       '/**': {
         headers: securityHeaders
       },
-      // 静的アセット（1年間キャッシュ）
-      '/**/*.{js,css,png,jpg,jpeg,gif,ico,svg,woff,woff2,ttf,eot}': {
+      // ハッシュ付きビルド成果物のみ1年間 immutable キャッシュ
+      '/_nuxt/**': {
         headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }
       },
-      '/**/*.{webp,avif}': {
-        headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }
+      // public/ 配下のハッシュなし静的アセット（画像・フォント差し替え時に再検証可能にする）
+      '/**/*.{css,png,jpg,jpeg,gif,ico,svg,woff,woff2,ttf,eot,webp,avif}': {
+        headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' }
       },
       // ROツール用の大容量 JSON データ（1日キャッシュ / CDN 7日）
       '/data/**': {
@@ -102,6 +103,9 @@ export default defineNuxtConfig({
       },
       // サイトマップ（1日間キャッシュ）
       '/sitemap.xml': {
+        headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' }
+      },
+      '/sitemap-images.xml': {
         headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' }
       },
       // ホームページ（1時間キャッシュ）
@@ -132,6 +136,7 @@ export default defineNuxtConfig({
       { redirect: { to: '/ro/tool/enchant', statusCode: 301 } }
     ])),
     '/author_icon.png': { redirect: { to: '/author_icon.webp', statusCode: 301 } },
+    '/logo.png': { redirect: { to: '/logo.webp', statusCode: 301 } },
     '/logo2.png': { redirect: { to: '/logo2.webp', statusCode: 301 } },
     '/top-hero-desk.png': { redirect: { to: '/top-hero-desk.webp', statusCode: 301 } },
     '/top-hero-desk.jpg': { redirect: { to: '/top-hero-desk.webp', statusCode: 301 } },
@@ -302,8 +307,12 @@ export default defineNuxtConfig({
 
   components: [
     {
-      path: '~/components',
+      path: '~/components/content',
       global: true,
+      pathPrefix: false
+    },
+    {
+      path: '~/components',
       pathPrefix: false
     }
   ],

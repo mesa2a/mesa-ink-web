@@ -3,10 +3,17 @@ import { queryCollection } from '@nuxt/content/server'
 import motionIndex from '../../data/motion/index.json'
 import toolCatalog from '../../data/tool-catalog.json'
 
+const SERIES_INDEX_PATHS = [
+  '/article/it-term/',
+  '/article/name-origin/',
+  '/article/security-incident/',
+] as const
+
 export default defineEventHandler(async (event) => {
   const [articleDocs, roDocs] = await Promise.all([
     queryCollection(event, 'article')
       .select('path', 'created_at', 'updated_at')
+      .where('isArchived', '=', false)
       .all()
       .catch(() => []),
     queryCollection(event, 'roBlog')
@@ -20,7 +27,7 @@ export default defineEventHandler(async (event) => {
     hostname: 'https://mesa.ink/'
   })
 
-  // ポータル・IT側トップ・モーションギャラリー
+  // ポータル・IT側トップ・固定ページ・連載一覧
   sitemap.write({
     url: '/',
     changefreq: 'daily',
@@ -33,6 +40,14 @@ export default defineEventHandler(async (event) => {
     priority: 0.95
   })
 
+  sitemap.write({ url: '/about', changefreq: 'monthly', priority: 0.7 })
+  sitemap.write({ url: '/privacy', changefreq: 'monthly', priority: 0.3 })
+  sitemap.write({ url: '/article', changefreq: 'weekly', priority: 0.85 })
+  for (const seriesPath of SERIES_INDEX_PATHS) {
+    sitemap.write({ url: seriesPath, changefreq: 'weekly', priority: 0.85 })
+  }
+
+  // モーションギャラリー
   sitemap.write({ url: '/motion/', changefreq: 'weekly', priority: 0.8 })
   for (const section of motionIndex.sections) {
     sitemap.write({ url: `/motion/${section.slug}/`, changefreq: 'weekly', priority: 0.7 })
@@ -55,21 +70,9 @@ export default defineEventHandler(async (event) => {
   for (const doc of articleDocs) {
     if (!doc.path) continue
 
-    let priority = 0.5
-    let changefreq: 'daily' | 'weekly' | 'monthly' = 'monthly'
-
-    if (doc.path.startsWith('/blog/')) {
-      priority = 0.8
-      changefreq = 'weekly'
-    } else if (doc.path.startsWith('/docs/')) {
-      priority = 0.7
-      changefreq = 'monthly'
-    }
-
-    if (doc.path.split('/').length === 3) {
-      priority = 0.9
-      changefreq = 'weekly'
-    }
+    const isArticleDetail = doc.path.startsWith('/article/')
+    const priority = isArticleDetail ? 0.8 : 0.6
+    const changefreq: 'daily' | 'weekly' | 'monthly' = isArticleDetail ? 'weekly' : 'monthly'
 
     sitemap.write({
       url: doc.path,

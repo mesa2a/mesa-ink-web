@@ -34,6 +34,7 @@
           >{{ link.label }}</nuxt-link>
           <nuxt-link to="/ro" class="mr-5 hover:text-gray-900" data-vt-title>RO</nuxt-link>
           <nuxt-link to="/about" class="mr-5 hover:text-gray-900" data-vt-title>このサイトについて</nuxt-link>
+          <nuxt-link to="/" class="mr-5 hover:text-gray-900" data-vt-title>総合入口</nuxt-link>
 
           <button
             type="button"
@@ -90,6 +91,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
           </svg>
           <span data-vt-title>RO</span>
+        </nuxt-link>
+
+        <nuxt-link to="/" class="mobile-nav-item">
+          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h12a1 1 0 001-1V10"></path>
+          </svg>
+          <span data-vt-title>総合入口</span>
         </nuxt-link>
 
         <button type="button" class="mobile-nav-item mobile-nav-button" @click="openSearchOverlay">

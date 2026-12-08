@@ -154,14 +154,19 @@ async function runSearch(word) {
       })
   )
 
+  const buildSectionHitQuery = () => {
+    let q = queryCollection('article')
+      .select('path', 'title', 'description', 'eyecatch', 'created_at', 'blog_tags', 'article_number', 'difficulty')
+      .where('path', 'IN', Array.from(sectionMatchPaths))
+    if (!runtimeConfig.public.isDev) {
+      q = q.where('isArchived', '=', false)
+    }
+    return q.all()
+  }
+
   const [metaResults, sectionHitArticles] = await Promise.all([
     metaQuery.all(),
-    sectionMatchPaths.size > 0
-      ? queryCollection('article')
-          .select('path', 'title', 'description', 'eyecatch', 'created_at', 'blog_tags', 'article_number', 'difficulty')
-          .where('path', 'IN', Array.from(sectionMatchPaths))
-          .all()
-      : Promise.resolve([])
+    sectionMatchPaths.size > 0 ? buildSectionHitQuery() : Promise.resolve([])
   ])
 
   // path で重複除去（メタヒットを優先）
@@ -247,7 +252,7 @@ useHead({
   link: [{ rel: "icon", href: "/favicon.ico", type: "image/vnd.microsoft.icon" }]
 });
 </script>
-<style lang="scss">
+<style scoped lang="scss">
 .searchresult {
   background-color: rgba(255, 255, 255, 0.88);
 }

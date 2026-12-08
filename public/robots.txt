@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /api/
 Sitemap: https://mesa.ink/sitemap.xml
+Sitemap: https://mesa.ink/sitemap-images.xml

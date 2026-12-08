@@ -263,7 +263,7 @@ export const compareSearchFilters = (filters1: SearchFilters, filters2: SearchFi
   try {
     return (
       filters1.keyword === filters2.keyword &&
-      JSON.stringify(filters1.tags.sort()) === JSON.stringify(filters2.tags.sort()) &&
+      JSON.stringify([...filters1.tags].sort()) === JSON.stringify([...filters2.tags].sort()) &&
       filters1.difficulty === filters2.difficulty &&
       filters1.category === filters2.category &&
       filters1.fullTextSearch === filters2.fullTextSearch &&

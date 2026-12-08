@@ -62,6 +62,14 @@ const clone = (v) => JSON.parse(JSON.stringify(v))
 const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", "#39": "'", "#x27": "'", nbsp: " " }
 const unescapeText = (s) => String(s ?? "").replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/g, (_, k) => entities[k])
 
+function assertSafeMotionHtml(html, contextId) {
+  const str = String(html ?? '')
+  if (/<script\b|\bon[a-z]+\s*=|javascript\s*:/i.test(str)) {
+    throw new Error(`危険なHTMLまたはスクリプト属性が含まれています: ${contextId}`)
+  }
+  return str
+}
+
 export function buildMotionCatalog(dir) {
   const srcDir = path.join(dir, 'src')
   const req = createRequire(path.join(srcDir, 'cards.js'))
@@ -102,8 +110,8 @@ export function buildMotionCatalog(dir) {
           title: unescapeText(c.title),
           en: unescapeText(c.en),
           tags: (c.tags || []).map(unescapeText),
-          desc: c.desc || '',
-          stage: String(c.stage || '').replace(/\r\n/g, '\n').replace(/\n\s*\n/g, '\n'),
+          desc: assertSafeMotionHtml(c.desc || '', `${c.id}:desc`),
+          stage: assertSafeMotionHtml(String(c.stage || ''), `${c.id}:stage`).replace(/\r\n/g, '\n').replace(/\n\s*\n/g, '\n'),
           css: blocks[c.id],
           features: featuresOf(blocks[c.id]),
         }
@@ -114,7 +122,7 @@ export function buildMotionCatalog(dir) {
       letter: sec.letter,
       en: sec.en || '',
       title: sec.title,
-      lead: sec.lead || '',
+      lead: assertSafeMotionHtml(sec.lead || '', `${sec.id}:lead`),
       accent: sec.accent,
       cards,
     }

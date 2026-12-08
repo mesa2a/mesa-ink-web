@@ -15,7 +15,7 @@
       </div>
     </header>
 
-    <main class="writer-shell">
+    <div class="writer-shell">
       <section class="meta-panel" aria-labelledby="article-settings-title">
         <div class="panel-heading">
           <div>
@@ -133,7 +133,7 @@
           </button>
         </div>
       </section>
-    </main>
+    </div>
 
     <div class="toast" :class="{ visible: notice }" role="status" aria-live="polite">{{ notice }}</div>
   </div>

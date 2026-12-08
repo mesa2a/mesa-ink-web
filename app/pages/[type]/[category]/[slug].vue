@@ -9,7 +9,7 @@
         <div class="mb-4 px-4 sm:px-0">
           <Breadcrumb :current="articleTitle" />
         </div>
-        <main>
+        <div class="article-main">
           <article class="article">
             <template v-if="articleData">
               <div id="eyecatch" :class="{ 'is-hero-reveal-complete': heroRevealComplete }">
@@ -116,7 +116,7 @@
             <LazyArticlePagination :prev="prev" :next="next" :category="category" :type="type" @direction="setDirection" />
 
           </article>
-        </main>
+        </div>
       </div>
 
       <aside class="sidebar">
@@ -132,6 +132,7 @@
 
 
 <script setup>
+import { serializeJsonLd } from '~/utils/jsonLd'
 import { useArticleViewTransition } from '~/composables/useArticleViewTransition'
 
 defineOptions({ inheritAttrs: false })
@@ -470,7 +471,7 @@ const articleStructuredData = computed(() => {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: article.title || article.title,
+    headline: article.title,
     description: article.description,
     image: dynamicOgpImage.value,
     datePublished: article.created_at,
@@ -478,14 +479,14 @@ const articleStructuredData = computed(() => {
     author: orgInfo,
     publisher: {
       ...orgInfo,
-      logo: { '@type': 'ImageObject', url: `${BASE_URL}/logo.png` }
+      logo: { '@type': 'ImageObject', url: `${BASE_URL}/logo.webp` }
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${BASE_URL}${route.path}` }
   }
 })
 
 // メタタグ設定
-useHead({
+useHead(() => ({
   title: articleData.value?.title ?? 'No Title',
   titleTemplate: (title) => title ? `${title}｜めされよ！` : 'めされよ！',
   meta: [
@@ -497,8 +498,8 @@ useHead({
     { property: 'article:author', content: runtimeConfig.public.siteName || 'mesa.ink' },
     { name: 'author', content: runtimeConfig.public.siteName || 'mesa.ink' },
     // カテゴリ・タグ情報
-    { property: 'article:section', content: categoryLabel.value },
-    ...(articleData.value?.blog_tags || []).map(tag => ({
+    { property: 'article:section', content: String(categoryLabel.value) },
+    ...(articleData.value?.blog_tags || []).map((tag: string) => ({
       property: 'article:tag',
       content: tag
     })),
@@ -512,17 +513,18 @@ useHead({
     { property: 'og:locale', content: 'ja_JP' },
     // Twitter Card（X Card）の実装
     { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: articleData.value?.title },
-    { name: 'twitter:description', content: articleData.value?.description },
+    { name: 'twitter:title', content: articleData.value?.title ?? '' },
+    { name: 'twitter:description', content: articleData.value?.description ?? '' },
     { name: 'twitter:image', content: dynamicOgpImage.value },
   ],
-  script: [
-    // Article構造化データを追加
-    articleStructuredData.value ? {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(articleStructuredData.value)
-    } : null
-  ].filter(Boolean),
+  script: articleStructuredData.value
+    ? [
+        {
+          type: 'application/ld+json',
+          innerHTML: serializeJsonLd(articleStructuredData.value)
+        }
+      ]
+    : [],
   link: [
     // canonicalタグの実装
     {
@@ -530,7 +532,7 @@ useHead({
       href: `${BASE_URL}${route.path}`
     },
   ],
-})
+}))
 </script>
 <style lang="scss">
 .main-container {
@@ -573,7 +575,7 @@ useHead({
   }
 }
 
-main {
+.article-main {
   margin-left: 0;
   margin-right: 0;
   overflow: visible;
@@ -1403,7 +1405,7 @@ main {
   }
 }
 
-main {
+.article-main {
   .article-title {
     font-size: 1.8rem;
     height: fit-content;
@@ -1604,7 +1606,7 @@ code {
 }
 
 @media screen and (max-width: 520px) {
-  main {
+  .article-main {
 
     .tags,
     .at {
@@ -1618,7 +1620,7 @@ code {
 }
 
 @media screen and (max-width: 426px) {
-  main {
+  .article-main {
     .article {
       padding-top: 0;
     }

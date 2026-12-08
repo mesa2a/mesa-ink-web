@@ -26,19 +26,11 @@
       </div>
     </div>
   </a>
-  <div v-else-if="isLoading" class="ogpcard ogpcard-loading">
-    <div class="ogpimage">
-      <div class="ogp-skeleton-image" />
-      <div class="ogptext">
-        <div class="ogp-skeleton-title" />
-        <div class="ogp-skeleton-desc" />
-      </div>
-    </div>
-  </div>
   <a
     v-else
     :href="href"
     class="ogpcard-fallback"
+    :class="{ 'is-loading': isLoading }"
     target="_blank"
     rel="noopener noreferrer nofollow"
   >
@@ -49,11 +41,11 @@
 
 <script setup lang="ts">
 interface Props {
-  href: string;
+  href: string
 }
 
-const props = defineProps<Props>();
-const { fetchOGPData } = useOGP();
+const props = defineProps<Props>()
+const { fetchOGPData } = useOGP()
 
 interface OGPCardData {
   title: string
@@ -61,10 +53,9 @@ interface OGPCardData {
   image?: string
 }
 
-const ogpData = ref<OGPCardData | null>(null);
-const isLoading = ref(true);
-// OGP画像URLが死んでいた場合に壊れ画像を出さずテキストのみ表示するためのフラグ
-const imageFailed = ref(false);
+const ogpData = ref<OGPCardData | null>(null)
+const isLoading = ref(true)
+const imageFailed = ref(false)
 
 const displayUrl = computed(() => {
   try {
@@ -77,13 +68,13 @@ const displayUrl = computed(() => {
 
 onMounted(async () => {
   try {
-    ogpData.value = await fetchOGPData(props.href);
+    ogpData.value = await fetchOGPData(props.href)
   } catch {
-    // fetch失敗時はフォールバック表示
+    // fetch失敗時はフォールバックリンクのまま表示
   } finally {
-    isLoading.value = false;
+    isLoading.value = false
   }
-});
+})
 </script>
 
 <style scoped>
@@ -114,31 +105,29 @@ onMounted(async () => {
   height: 125px;
   object-fit: cover;
   border: none;
+  flex-shrink: 0;
 }
 
 .ogptext {
-  margin-left: 1rem;
-  margin-bottom: 0;
-  /* 高さは line-clamp に任せる。max-height で固定すると狭幅で
-     説明文が行の途中（グリフの半分）で切れてしまうため指定しない */
+  padding: 0.5rem 1rem;
+  margin: 0;
+  min-width: 0;
   width: 100%;
 }
 
 .ogptitle {
-  margin: 0.5rem 0;
-  max-width: 95%;
+  margin: 0 0 0.35rem;
   font-weight: bold;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
 .ogpdescription {
   margin: 0;
   font-size: 0.8rem;
-  max-width: 97%;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -146,45 +135,24 @@ onMounted(async () => {
   -webkit-box-orient: vertical;
 }
 
-/* ローディングスケルトン */
-.ogpcard-loading {
-  pointer-events: none;
+@media (max-width: 640px) {
+  .ogpcard,
+  .ogpcard-fallback {
+    margin: 1.5rem 0;
+    width: 100%;
+  }
+
+  .ogpimage {
+    flex-direction: column;
+  }
+
+  .ogpimage img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.91 / 1;
+  }
 }
 
-.ogp-skeleton-image {
-  width: calc(125px * 1.91);
-  height: 125px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: ogp-shimmer 1.5s infinite;
-  flex-shrink: 0;
-}
-
-.ogp-skeleton-title {
-  width: 70%;
-  height: 16px;
-  margin: 0.5rem 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: ogp-shimmer 1.5s infinite;
-}
-
-.ogp-skeleton-desc {
-  width: 90%;
-  height: 12px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: ogp-shimmer 1.5s infinite;
-}
-
-@keyframes ogp-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* フォールバックリンク */
 .ogpcard-fallback {
   margin: 2rem 1rem;
   width: calc(100% - 2rem);
@@ -198,6 +166,17 @@ onMounted(async () => {
   text-decoration: none;
   background: rgb(254, 246, 247);
   transition: background 0.2s;
+}
+
+.ogpcard-fallback.is-loading {
+  background: linear-gradient(90deg, rgb(254, 246, 247) 25%, #fff1f2 50%, rgb(254, 246, 247) 75%);
+  background-size: 200% 100%;
+  animation: ogp-shimmer 1.5s infinite;
+}
+
+@keyframes ogp-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 .ogpcard-fallback:hover {

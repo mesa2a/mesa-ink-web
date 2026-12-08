@@ -18,37 +18,39 @@
   </div>
 </template>
 
-<script setup>
-const runtimeConfig = useRuntimeConfig();
+<script setup lang="ts">
+import { serializeJsonLd } from '~/utils/jsonLd'
+
+const runtimeConfig = useRuntimeConfig()
 
 // Organization構造化データ（JSON-LD）
-const organizationStructuredData = {
+const organizationStructuredData = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: runtimeConfig.public.siteName || 'mesa.ink',
   url: 'https://mesa.ink',
-  logo: 'https://mesa.ink/logo.png',
+  logo: 'https://mesa.ink/logo.webp',
   sameAs: [],
   description: 'IT用語をキャラクターの会話でやさしく解説するサイトです。プログラミングやWebの知識がなくても読める、初心者向けのIT用語解説をお届けします。',
   foundingDate: '2024-01-01',
   address: {
     '@type': 'PostalAddress',
     addressCountry: 'JP',
-    addressLocality: 'Japan'
-  }
-};
+    addressLocality: 'Japan',
+  },
+})
 
 useHead({
-  htmlAttrs:{
-    lang: 'ja'
+  htmlAttrs: {
+    lang: 'ja',
   },
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify(organizationStructuredData)
-    }
-  ]
-});
+      innerHTML: organizationStructuredData,
+    },
+  ],
+})
 </script>
 
 <style scoped>

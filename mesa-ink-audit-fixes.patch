@@ -1,0 +1,1735 @@
+diff --git a/app/components/Breadcrumb.vue b/app/components/Breadcrumb.vue
+index 0863c6d..b4f0f9b 100644
+--- a/app/components/Breadcrumb.vue
++++ b/app/components/Breadcrumb.vue
+@@ -85,6 +85,7 @@
+ import { useRoute, useHead } from '#imports'
+ import { computed } from 'vue'
+ import { labelMap, iconMap } from '~/utils/courseTitle'
++import { serializeJsonLd } from '~/utils/jsonLd'
+ 
+ const props = defineProps({
+   items: {
+@@ -211,14 +212,14 @@ const breadcrumbStructuredData = computed(() => {
+ })
+ 
+ // 構造化データをheadに追加
+-useHead({
++useHead(() => ({
+   script: [
+     {
+       type: 'application/ld+json',
+-      innerHTML: JSON.stringify(breadcrumbStructuredData.value)
++      innerHTML: serializeJsonLd(breadcrumbStructuredData.value)
+     }
+   ]
+-})
++}))
+ </script>
+ 
+ <style scoped lang="scss">
+diff --git a/app/components/GameHeader.vue b/app/components/GameHeader.vue
+index 673739b..2567906 100644
+--- a/app/components/GameHeader.vue
++++ b/app/components/GameHeader.vue
+@@ -13,13 +13,14 @@
+         <nuxt-link to="/ro/tool" class="header-nav-link"><Wrench :size="16" /> ツール</nuxt-link>
+         <nuxt-link to="/ro#article-index" class="header-nav-link"><Newspaper :size="16" /> 記事一覧</nuxt-link>
+         <nuxt-link to="/tech" class="header-nav-link"><BookOpen :size="16" /> ITブログ</nuxt-link>
++        <nuxt-link to="/" class="header-nav-link"><Compass :size="16" /> 総合入口</nuxt-link>
+       </nav>
+     </div>
+   </div>
+ </template>
+ 
+ <script setup lang="ts">
+-import { BookOpen, Newspaper, Wrench } from 'lucide-vue-next'
++import { BookOpen, Compass, Newspaper, Wrench } from 'lucide-vue-next'
+ </script>
+ 
+ <style lang="scss" scoped>
+diff --git a/app/components/PortalHeroStage.vue b/app/components/PortalHeroStage.vue
+index dec677a..455b012 100644
+--- a/app/components/PortalHeroStage.vue
++++ b/app/components/PortalHeroStage.vue
+@@ -121,6 +121,7 @@
+       aria-valuemin="0"
+       aria-valuemax="100"
+       :aria-valuenow="Math.round(targetRatio * 100)"
++      :aria-valuetext="sliderValueText"
+       :style="{ left: `clamp(26px, ${geometry.midX.toFixed(2)}%, calc(100% - 26px))`, opacity: activeScene === 'portal' || isDragging ? 1 : 0.8 }"
+       @pointerdown="onHandlePointerDown"
+       @keydown="onHandleKeydown"
+@@ -413,6 +414,7 @@
+             </div>
+ 
+             <footer class="folio-spread__colophon">
++              <NuxtLink to="/search" class="colophon-link colophon-link--tech">記事検索</NuxtLink>
+               <NuxtLink to="/about" class="colophon-link colophon-link--tech">ITサイトについて</NuxtLink>
+               <NuxtLink to="/ro/about" class="colophon-link colophon-link--ro">ROサイトについて</NuxtLink>
+               <NuxtLink to="/privacy" class="colophon-link colophon-link--tech">プライバシー</NuxtLink>
+@@ -472,6 +474,7 @@
+         <img src="/chara-icon/sticker-bust-display/cd_normal.png" alt="" class="baton-pill__face baton-pill__face--ro" :class="{ 'is-lead': focus === 'ro' }" width="26" height="26" />
+       </button>
+       <div class="corner-direct-links">
++        <NuxtLink to="/search" class="corner-mini-link">検索</NuxtLink>
+         <NuxtLink to="/tech" class="corner-mini-link">ITへ</NuxtLink>
+         <NuxtLink to="/ro" class="corner-mini-link corner-mini-link--ro">ROへ</NuxtLink>
+       </div>
+@@ -499,6 +502,7 @@
+               :data-scene-nav="scene.id"
+               class="bookmark-tab"
+               :class="[`is-accent-${scene.accent}`, { 'is-active': activeScene === scene.id }]"
++              :aria-current="activeScene === scene.id ? 'true' : undefined"
+               @click="selectScene(scene.id)"
+             >
+               <span class="bookmark-tab__dot" aria-hidden="true"></span>
+@@ -596,6 +600,12 @@ const camState = ref({ scale: 1.02, x: 0, y: 0, blur: 0 })
+ 
+ const activeSceneConfig = computed(() => getPortalScene(activeScene.value))
+ const focus = computed(() => resolvePortalFocus(targetRatio.value))
++const sliderValueText = computed(() => {
++  const pct = Math.round(targetRatio.value * 100)
++  if (focus.value === 'tech') return `IT解説側（${pct}%）`
++  if (focus.value === 'ro') return `らぐなろく側（${pct}%）`
++  return `中央・玄関（${pct}%）`
++})
+ const geometry = computed(() => computeSlashGeometry(currentRatio.value, 7))
+ const bookPose = computed(() => computeBookPose(currentRatio.value, activeScene.value))
+ 
+@@ -765,6 +775,8 @@ const trailPoints: TrailPoint[] = []
+ const ripples: StageRipple[] = []
+ 
+ let rafId: number | null = null
++const IDLE_SLEEP_MS = 4500
++let lastActiveAt = Date.now()
+ 
+ const paletteByAccent: Record<PortalSceneAccent, readonly [string, string, string]> = {
+   rose: ['#e11d48', '#fb7185', '#ffd451'],
+@@ -907,6 +919,7 @@ function onPointerMove(event: PointerEvent) {
+     if (trailPoints.length > 22) {
+       trailPoints.shift()
+     }
++    ensureLoopRunning()
+   }
+ 
+   if (isDragging.value) {
+@@ -992,6 +1005,18 @@ function onHandleKeydown(event: KeyboardEvent) {
+     audio.playTick()
+     syncSceneFromRatio(next)
+     applyRatio(next, false)
++  } else if (event.key === 'Home') {
++    event.preventDefault()
++    const next = clampSplitRatio(0)
++    audio.playTick()
++    syncSceneFromRatio(next)
++    applyRatio(next, false)
++  } else if (event.key === 'End') {
++    event.preventDefault()
++    const next = clampSplitRatio(1)
++    audio.playTick()
++    syncSceneFromRatio(next)
++    applyRatio(next, false)
+   }
+ }
+ 
+@@ -1007,7 +1032,7 @@ function canScrollInsideBook(target: EventTarget | null, deltaY: number): boolea
+ 
+ function onStageWheel(event: WheelEvent) {
+   const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+-  if (Math.abs(rawDelta) < 12) return
++  if (Math.abs(rawDelta) < 28) return
+   if (Math.abs(event.deltaY) >= Math.abs(event.deltaX) && canScrollInsideBook(event.target, event.deltaY)) {
+     return
+   }
+@@ -1024,8 +1049,9 @@ function onStageWheel(event: WheelEvent) {
+ }
+ 
+ function onGlobalKeydown(event: KeyboardEvent) {
++  if (event.metaKey || event.ctrlKey || event.altKey) return
+   const target = event.target as HTMLElement | null
+-  if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
++  if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return
+   const index = ['1', '2', '3', '4'].indexOf(event.key)
+   if (index >= 0 && PORTAL_SCENES[index]) {
+     selectScene(PORTAL_SCENES[index]!.id)
+@@ -1055,9 +1081,15 @@ function drawCanvasFrame() {
+   const rect = stage.getBoundingClientRect()
+   const w = Math.max(1, Math.floor(rect.width))
+   const h = Math.max(1, Math.floor(rect.height))
+-  if (canvas.width !== w || canvas.height !== h) {
+-    canvas.width = w
+-    canvas.height = h
++  const dpr = typeof window !== 'undefined' ? Math.min(2, Math.max(1, window.devicePixelRatio || 1)) : 1
++  const pixelW = Math.floor(w * dpr)
++  const pixelH = Math.floor(h * dpr)
++  if (canvas.width !== pixelW || canvas.height !== pixelH) {
++    canvas.width = pixelW
++    canvas.height = pixelH
++  }
++  if (typeof ctx.setTransform === 'function') {
++    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+   }
+   ctx.clearRect(0, 0, w, h)
+ 
+@@ -1264,13 +1296,21 @@ function tick() {
+ 
+   drawCanvasFrame()
+ 
+-  const keepGoing = !reduced || !springSettled
++  const hasTransientEffects =
++    isDragging.value ||
++    slashEnergy.value > 0.01 ||
++    ripples.length > 0 ||
++    bursts.length > 0 ||
++    trailPoints.length > 0
++  const recentlyActive = Date.now() - lastActiveAt < IDLE_SLEEP_MS
++  const keepGoing = !springSettled || (!reduced && (hasTransientEffects || recentlyActive))
+   if (keepGoing && typeof requestAnimationFrame === 'function') {
+     rafId = requestAnimationFrame(tick)
+   }
+ }
+ 
+ function ensureLoopRunning() {
++  lastActiveAt = Date.now()
+   if (rafId !== null || typeof requestAnimationFrame !== 'function') return
+   rafId = requestAnimationFrame(tick)
+ }
+diff --git a/app/components/TheHeader.vue b/app/components/TheHeader.vue
+index aacd792..747172b 100644
+--- a/app/components/TheHeader.vue
++++ b/app/components/TheHeader.vue
+@@ -34,6 +34,7 @@
+           >{{ link.label }}</nuxt-link>
+           <nuxt-link to="/ro" class="mr-5 hover:text-gray-900" data-vt-title>RO</nuxt-link>
+           <nuxt-link to="/about" class="mr-5 hover:text-gray-900" data-vt-title>このサイトについて</nuxt-link>
++          <nuxt-link to="/" class="mr-5 hover:text-gray-900" data-vt-title>総合入口</nuxt-link>
+ 
+           <button
+             type="button"
+@@ -92,6 +93,13 @@
+           <span data-vt-title>RO</span>
+         </nuxt-link>
+ 
++        <nuxt-link to="/" class="mobile-nav-item">
++          <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h12a1 1 0 001-1V10"></path>
++          </svg>
++          <span data-vt-title>総合入口</span>
++        </nuxt-link>
++
+         <button type="button" class="mobile-nav-item mobile-nav-button" @click="openSearchOverlay">
+           <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+diff --git a/app/components/content/OGPCard.vue b/app/components/content/OGPCard.vue
+index 8392d05..812db05 100644
+--- a/app/components/content/OGPCard.vue
++++ b/app/components/content/OGPCard.vue
+@@ -26,19 +26,11 @@
+       </div>
+     </div>
+   </a>
+-  <div v-else-if="isLoading" class="ogpcard ogpcard-loading">
+-    <div class="ogpimage">
+-      <div class="ogp-skeleton-image" />
+-      <div class="ogptext">
+-        <div class="ogp-skeleton-title" />
+-        <div class="ogp-skeleton-desc" />
+-      </div>
+-    </div>
+-  </div>
+   <a
+     v-else
+     :href="href"
+     class="ogpcard-fallback"
++    :class="{ 'is-loading': isLoading }"
+     target="_blank"
+     rel="noopener noreferrer nofollow"
+   >
+@@ -49,11 +41,11 @@
+ 
+ <script setup lang="ts">
+ interface Props {
+-  href: string;
++  href: string
+ }
+ 
+-const props = defineProps<Props>();
+-const { fetchOGPData } = useOGP();
++const props = defineProps<Props>()
++const { fetchOGPData } = useOGP()
+ 
+ interface OGPCardData {
+   title: string
+@@ -61,10 +53,9 @@ interface OGPCardData {
+   image?: string
+ }
+ 
+-const ogpData = ref<OGPCardData | null>(null);
+-const isLoading = ref(true);
+-// OGP画像URLが死んでいた場合に壊れ画像を出さずテキストのみ表示するためのフラグ
+-const imageFailed = ref(false);
++const ogpData = ref<OGPCardData | null>(null)
++const isLoading = ref(true)
++const imageFailed = ref(false)
+ 
+ const displayUrl = computed(() => {
+   try {
+@@ -77,13 +68,13 @@ const displayUrl = computed(() => {
+ 
+ onMounted(async () => {
+   try {
+-    ogpData.value = await fetchOGPData(props.href);
++    ogpData.value = await fetchOGPData(props.href)
+   } catch {
+-    // fetch失敗時はフォールバック表示
++    // fetch失敗時はフォールバックリンクのまま表示
+   } finally {
+-    isLoading.value = false;
++    isLoading.value = false
+   }
+-});
++})
+ </script>
+ 
+ <style scoped>
+@@ -114,31 +105,29 @@ onMounted(async () => {
+   height: 125px;
+   object-fit: cover;
+   border: none;
++  flex-shrink: 0;
+ }
+ 
+ .ogptext {
+-  margin-left: 1rem;
+-  margin-bottom: 0;
+-  /* 高さは line-clamp に任せる。max-height で固定すると狭幅で
+-     説明文が行の途中（グリフの半分）で切れてしまうため指定しない */
++  padding: 0.5rem 1rem;
++  margin: 0;
++  min-width: 0;
+   width: 100%;
+ }
+ 
+ .ogptitle {
+-  margin: 0.5rem 0;
+-  max-width: 95%;
++  margin: 0 0 0.35rem;
+   font-weight: bold;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   display: -webkit-box;
+-  -webkit-line-clamp: 1;
++  -webkit-line-clamp: 2;
+   -webkit-box-orient: vertical;
+ }
+ 
+ .ogpdescription {
+   margin: 0;
+   font-size: 0.8rem;
+-  max-width: 97%;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   display: -webkit-box;
+@@ -146,45 +135,24 @@ onMounted(async () => {
+   -webkit-box-orient: vertical;
+ }
+ 
+-/* ローディングスケルトン */
+-.ogpcard-loading {
+-  pointer-events: none;
+-}
+-
+-.ogp-skeleton-image {
+-  width: calc(125px * 1.91);
+-  height: 125px;
+-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+-  background-size: 200% 100%;
+-  animation: ogp-shimmer 1.5s infinite;
+-  flex-shrink: 0;
+-}
+-
+-.ogp-skeleton-title {
+-  width: 70%;
+-  height: 16px;
+-  margin: 0.5rem 0;
+-  border-radius: 4px;
+-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+-  background-size: 200% 100%;
+-  animation: ogp-shimmer 1.5s infinite;
+-}
++@media (max-width: 640px) {
++  .ogpcard,
++  .ogpcard-fallback {
++    margin: 1.5rem 0;
++    width: 100%;
++  }
+ 
+-.ogp-skeleton-desc {
+-  width: 90%;
+-  height: 12px;
+-  border-radius: 4px;
+-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+-  background-size: 200% 100%;
+-  animation: ogp-shimmer 1.5s infinite;
+-}
++  .ogpimage {
++    flex-direction: column;
++  }
+ 
+-@keyframes ogp-shimmer {
+-  0% { background-position: 200% 0; }
+-  100% { background-position: -200% 0; }
++  .ogpimage img {
++    width: 100%;
++    height: auto;
++    aspect-ratio: 1.91 / 1;
++  }
+ }
+ 
+-/* フォールバックリンク */
+ .ogpcard-fallback {
+   margin: 2rem 1rem;
+   width: calc(100% - 2rem);
+@@ -200,6 +168,17 @@ onMounted(async () => {
+   transition: background 0.2s;
+ }
+ 
++.ogpcard-fallback.is-loading {
++  background: linear-gradient(90deg, rgb(254, 246, 247) 25%, #fff1f2 50%, rgb(254, 246, 247) 75%);
++  background-size: 200% 100%;
++  animation: ogp-shimmer 1.5s infinite;
++}
++
++@keyframes ogp-shimmer {
++  0% { background-position: 200% 0; }
++  100% { background-position: -200% 0; }
++}
++
+ .ogpcard-fallback:hover {
+   background: var(--color-background, #ffe4e6);
+ }
+@@ -215,4 +194,4 @@ onMounted(async () => {
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ }
+-</style>
+\ No newline at end of file
++</style>
+diff --git a/app/composables/useAdvancedSearch.ts b/app/composables/useAdvancedSearch.ts
+index 034cc71..54e4fd9 100644
+--- a/app/composables/useAdvancedSearch.ts
++++ b/app/composables/useAdvancedSearch.ts
+@@ -370,7 +370,7 @@ export const useAdvancedSearch = () => {
+     // 重複チェック（同じ検索条件は更新）
+     const existingIndex = currentHistory.findIndex(item =>
+       item.keyword === filters.keyword &&
+-      JSON.stringify(item.tags.sort()) === JSON.stringify(filters.tags.sort()) &&
++      JSON.stringify([...item.tags].sort()) === JSON.stringify([...filters.tags].sort()) &&
+       item.difficulty === filters.difficulty &&
+       item.category === filters.category
+     )
+diff --git a/app/composables/useOGP.ts b/app/composables/useOGP.ts
+index 6194f22..45766d4 100644
+--- a/app/composables/useOGP.ts
++++ b/app/composables/useOGP.ts
+@@ -5,55 +5,56 @@ interface OGPProxyResponse {
+   ogpSiteName?: string
+ }
+ 
++function isSafeHttpUrl(candidate: string | undefined): candidate is string {
++  if (!candidate) return false
++  const trimmed = candidate.trim()
++  return /^https?:\/\//i.test(trimmed)
++}
++
+ export const useOGP = () => {
+   const cache = useOGPCache()
+   const runtimeConfig = useRuntimeConfig()
+ 
+   const fetchOGPData = async (url: string) => {
+-    // キャッシュをチェック
+     const cached = cache.get(url)
+     if (cached) {
+       return cached
+     }
+ 
+     try {
+-      // プロキシURLを使用（プロキシがハング/遅延してもカードが永久ローディングにならないようタイムアウトを設定）
+-      const proxyUrl = runtimeConfig.public.ogpProxyUrl as string;
++      const proxyUrl = runtimeConfig.public.ogpProxyUrl as string
+       const response = await $fetch<OGPProxyResponse>(proxyUrl + encodeURIComponent(url), {
+         method: 'GET',
+         headers: {
+-          'Accept': 'application/json',
++          Accept: 'application/json',
+         },
+         timeout: 5000,
+-      });
++      })
+ 
+-      // レスポンスの検証
+-      if (response && response.ogpTitle && response.ogpImageUrl &&
+-          response.ogpTitle.trim() !== '' && response.ogpImageUrl.trim() !== '') {
++      if (response && response.ogpTitle && response.ogpTitle.trim() !== '') {
++        const safeImage = isSafeHttpUrl(response.ogpImageUrl) ? response.ogpImageUrl.trim() : ''
+         const ogpData = {
+-          title: response.ogpTitle,
++          title: response.ogpTitle.trim(),
+           description: response.ogpDescription || '',
+-          image: response.ogpImageUrl,
++          image: safeImage,
+           siteName: response.ogpSiteName || '',
+-          url: url
+-        };
++          url,
++        }
+ 
+-        // キャッシュに保存
+         cache.set(url, ogpData)
+-
+-        return ogpData;
++        return ogpData
+       }
+ 
+-      return null;
++      return null
+     } catch (error) {
+       if (import.meta.dev) {
+         console.warn(`[useOGP] Failed to fetch OGP for ${url}:`, error)
+       }
+-      return null;
++      return null
+     }
+-  };
++  }
+ 
+   return {
+-    fetchOGPData
+-  };
+-};
+\ No newline at end of file
++    fetchOGPData,
++  }
++}
+diff --git a/app/layouts/default.vue b/app/layouts/default.vue
+index b1ab7de..dbab1e5 100644
+--- a/app/layouts/default.vue
++++ b/app/layouts/default.vue
+@@ -18,37 +18,39 @@
+   </div>
+ </template>
+ 
+-<script setup>
+-const runtimeConfig = useRuntimeConfig();
++<script setup lang="ts">
++import { serializeJsonLd } from '~/utils/jsonLd'
++
++const runtimeConfig = useRuntimeConfig()
+ 
+ // Organization構造化データ（JSON-LD）
+-const organizationStructuredData = {
++const organizationStructuredData = serializeJsonLd({
+   '@context': 'https://schema.org',
+   '@type': 'Organization',
+   name: runtimeConfig.public.siteName || 'mesa.ink',
+   url: 'https://mesa.ink',
+-  logo: 'https://mesa.ink/logo.png',
++  logo: 'https://mesa.ink/logo.webp',
+   sameAs: [],
+   description: 'IT用語をキャラクターの会話でやさしく解説するサイトです。プログラミングやWebの知識がなくても読める、初心者向けのIT用語解説をお届けします。',
+   foundingDate: '2024-01-01',
+   address: {
+     '@type': 'PostalAddress',
+     addressCountry: 'JP',
+-    addressLocality: 'Japan'
+-  }
+-};
++    addressLocality: 'Japan',
++  },
++})
+ 
+ useHead({
+-  htmlAttrs:{
+-    lang: 'ja'
++  htmlAttrs: {
++    lang: 'ja',
+   },
+   script: [
+     {
+       type: 'application/ld+json',
+-      innerHTML: JSON.stringify(organizationStructuredData)
+-    }
+-  ]
+-});
++      innerHTML: organizationStructuredData,
++    },
++  ],
++})
+ </script>
+ 
+ <style scoped>
+diff --git a/app/middleware/error.ts b/app/middleware/error.ts
+index 2cb920d..0f69d37 100644
+--- a/app/middleware/error.ts
++++ b/app/middleware/error.ts
+@@ -1,12 +1,15 @@
+ // middleware/error.ts
+ export default defineNuxtRouteMiddleware((to) => {
+-    // URLのクエリパラメータでエラーを制御
+-    if (to.query.error) {
+-      const errorCode = parseInt(to.query.error as string);
++  // 開発環境でのみURLのクエリパラメータでエラー画面表示を検証可能にする
++  if (!import.meta.dev) return
++  if (to.query.error) {
++    const errorCode = parseInt(String(to.query.error), 10)
++    if (!Number.isNaN(errorCode) && errorCode >= 400 && errorCode < 600) {
+       throw createError({
+         statusCode: errorCode,
+         statusMessage: `Forced error ${errorCode}`,
+-        fatal: true
+-      });
++        fatal: true,
++      })
+     }
+-  });
+\ No newline at end of file
++  }
++})
+diff --git a/app/pages/[type]/[category]/[slug].vue b/app/pages/[type]/[category]/[slug].vue
+index ad6f15d..e0826b5 100644
+--- a/app/pages/[type]/[category]/[slug].vue
++++ b/app/pages/[type]/[category]/[slug].vue
+@@ -9,7 +9,7 @@
+         <div class="mb-4 px-4 sm:px-0">
+           <Breadcrumb :current="articleTitle" />
+         </div>
+-        <main>
++        <div class="article-main">
+           <article class="article">
+             <template v-if="articleData">
+               <div id="eyecatch" :class="{ 'is-hero-reveal-complete': heroRevealComplete }">
+@@ -116,7 +116,7 @@
+             <LazyArticlePagination :prev="prev" :next="next" :category="category" :type="type" @direction="setDirection" />
+ 
+           </article>
+-        </main>
++        </div>
+       </div>
+ 
+       <aside class="sidebar">
+@@ -132,6 +132,7 @@
+ 
+ 
+ <script setup>
++import { serializeJsonLd } from '~/utils/jsonLd'
+ import { useArticleViewTransition } from '~/composables/useArticleViewTransition'
+ 
+ defineOptions({ inheritAttrs: false })
+@@ -470,7 +471,7 @@ const articleStructuredData = computed(() => {
+   return {
+     '@context': 'https://schema.org',
+     '@type': 'Article',
+-    headline: article.title || article.title,
++    headline: article.title,
+     description: article.description,
+     image: dynamicOgpImage.value,
+     datePublished: article.created_at,
+@@ -478,14 +479,14 @@ const articleStructuredData = computed(() => {
+     author: orgInfo,
+     publisher: {
+       ...orgInfo,
+-      logo: { '@type': 'ImageObject', url: `${BASE_URL}/logo.png` }
++      logo: { '@type': 'ImageObject', url: `${BASE_URL}/logo.webp` }
+     },
+     mainEntityOfPage: { '@type': 'WebPage', '@id': `${BASE_URL}${route.path}` }
+   }
+ })
+ 
+ // メタタグ設定
+-useHead({
++useHead(() => ({
+   title: articleData.value?.title ?? 'No Title',
+   titleTemplate: (title) => title ? `${title}｜めされよ！` : 'めされよ！',
+   meta: [
+@@ -497,8 +498,8 @@ useHead({
+     { property: 'article:author', content: runtimeConfig.public.siteName || 'mesa.ink' },
+     { name: 'author', content: runtimeConfig.public.siteName || 'mesa.ink' },
+     // カテゴリ・タグ情報
+-    { property: 'article:section', content: categoryLabel.value },
+-    ...(articleData.value?.blog_tags || []).map(tag => ({
++    { property: 'article:section', content: String(categoryLabel.value) },
++    ...(articleData.value?.blog_tags || []).map((tag: string) => ({
+       property: 'article:tag',
+       content: tag
+     })),
+@@ -512,17 +513,18 @@ useHead({
+     { property: 'og:locale', content: 'ja_JP' },
+     // Twitter Card（X Card）の実装
+     { name: 'twitter:card', content: 'summary_large_image' },
+-    { name: 'twitter:title', content: articleData.value?.title },
+-    { name: 'twitter:description', content: articleData.value?.description },
++    { name: 'twitter:title', content: articleData.value?.title ?? '' },
++    { name: 'twitter:description', content: articleData.value?.description ?? '' },
+     { name: 'twitter:image', content: dynamicOgpImage.value },
+   ],
+-  script: [
+-    // Article構造化データを追加
+-    articleStructuredData.value ? {
+-      type: 'application/ld+json',
+-      innerHTML: JSON.stringify(articleStructuredData.value)
+-    } : null
+-  ].filter(Boolean),
++  script: articleStructuredData.value
++    ? [
++        {
++          type: 'application/ld+json',
++          innerHTML: serializeJsonLd(articleStructuredData.value)
++        }
++      ]
++    : [],
+   link: [
+     // canonicalタグの実装
+     {
+@@ -530,7 +532,7 @@ useHead({
+       href: `${BASE_URL}${route.path}`
+     },
+   ],
+-})
++}))
+ </script>
+ <style lang="scss">
+ .main-container {
+@@ -573,7 +575,7 @@ useHead({
+   }
+ }
+ 
+-main {
++.article-main {
+   margin-left: 0;
+   margin-right: 0;
+   overflow: visible;
+@@ -1403,7 +1405,7 @@ main {
+   }
+ }
+ 
+-main {
++.article-main {
+   .article-title {
+     font-size: 1.8rem;
+     height: fit-content;
+@@ -1604,7 +1606,7 @@ code {
+ }
+ 
+ @media screen and (max-width: 520px) {
+-  main {
++  .article-main {
+ 
+     .tags,
+     .at {
+@@ -1618,7 +1620,7 @@ code {
+ }
+ 
+ @media screen and (max-width: 426px) {
+-  main {
++  .article-main {
+     .article {
+       padding-top: 0;
+     }
+diff --git a/app/pages/about.vue b/app/pages/about.vue
+index ec5e9e9..5821e5f 100644
+--- a/app/pages/about.vue
++++ b/app/pages/about.vue
+@@ -1,5 +1,5 @@
+ <template>
+-  <main class="about-slow-start-page">
++  <div class="about-slow-start-page">
+     <section id="about-top" class="about-kv about-kv--extended" aria-labelledby="about-title">
+       <img
+         class="about-kv__visual"
+@@ -249,7 +249,7 @@
+         <NuxtLink to="/search" class="about-pill-link about-pill-link--white">記事を探す</NuxtLink>
+       </div>
+     </section>
+-  </main>
++  </div>
+ </template>
+ 
+ <script setup lang="ts">
+diff --git a/app/pages/ro/tool/article-writer/index.vue b/app/pages/ro/tool/article-writer/index.vue
+index 70458c4..27796e2 100644
+--- a/app/pages/ro/tool/article-writer/index.vue
++++ b/app/pages/ro/tool/article-writer/index.vue
+@@ -15,7 +15,7 @@
+       </div>
+     </header>
+ 
+-    <main class="writer-shell">
++    <div class="writer-shell">
+       <section class="meta-panel" aria-labelledby="article-settings-title">
+         <div class="panel-heading">
+           <div>
+@@ -133,7 +133,7 @@
+           </button>
+         </div>
+       </section>
+-    </main>
++    </div>
+ 
+     <div class="toast" :class="{ visible: notice }" role="status" aria-live="polite">{{ notice }}</div>
+   </div>
+diff --git a/app/pages/search/index.vue b/app/pages/search/index.vue
+index 0009df0..28e98aa 100644
+--- a/app/pages/search/index.vue
++++ b/app/pages/search/index.vue
+@@ -154,14 +154,19 @@ async function runSearch(word) {
+       })
+   )
+ 
++  const buildSectionHitQuery = () => {
++    let q = queryCollection('article')
++      .select('path', 'title', 'description', 'eyecatch', 'created_at', 'blog_tags', 'article_number', 'difficulty')
++      .where('path', 'IN', Array.from(sectionMatchPaths))
++    if (!runtimeConfig.public.isDev) {
++      q = q.where('isArchived', '=', false)
++    }
++    return q.all()
++  }
++
+   const [metaResults, sectionHitArticles] = await Promise.all([
+     metaQuery.all(),
+-    sectionMatchPaths.size > 0
+-      ? queryCollection('article')
+-          .select('path', 'title', 'description', 'eyecatch', 'created_at', 'blog_tags', 'article_number', 'difficulty')
+-          .where('path', 'IN', Array.from(sectionMatchPaths))
+-          .all()
+-      : Promise.resolve([])
++    sectionMatchPaths.size > 0 ? buildSectionHitQuery() : Promise.resolve([])
+   ])
+ 
+   // path で重複除去（メタヒットを優先）
+@@ -247,7 +252,7 @@ useHead({
+   link: [{ rel: "icon", href: "/favicon.ico", type: "image/vnd.microsoft.icon" }]
+ });
+ </script>
+-<style lang="scss">
++<style scoped lang="scss">
+ .searchresult {
+   background-color: rgba(255, 255, 255, 0.88);
+ }
+diff --git a/app/utils/searchUtils.ts b/app/utils/searchUtils.ts
+index 72194f0..55bd1d2 100644
+--- a/app/utils/searchUtils.ts
++++ b/app/utils/searchUtils.ts
+@@ -263,7 +263,7 @@ export const compareSearchFilters = (filters1: SearchFilters, filters2: SearchFi
+   try {
+     return (
+       filters1.keyword === filters2.keyword &&
+-      JSON.stringify(filters1.tags.sort()) === JSON.stringify(filters2.tags.sort()) &&
++      JSON.stringify([...filters1.tags].sort()) === JSON.stringify([...filters2.tags].sort()) &&
+       filters1.difficulty === filters2.difficulty &&
+       filters1.category === filters2.category &&
+       filters1.fullTextSearch === filters2.fullTextSearch &&
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index a5a6e18..8411d39 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -77,7 +77,7 @@ export default defineNuxtConfig({
+       ],
+       crawlLinks: true,
+       ignore: ['/api/**', ...hiddenToolRoutes, ...retiredToolRoutes],
+-      failOnError: false
++      failOnError: true
+     },
+     minify: true,
+     experimental: {
+@@ -89,12 +89,13 @@ export default defineNuxtConfig({
+       '/**': {
+         headers: securityHeaders
+       },
+-      // 静的アセット（1年間キャッシュ）
+-      '/**/*.{js,css,png,jpg,jpeg,gif,ico,svg,woff,woff2,ttf,eot}': {
++      // ハッシュ付きビルド成果物のみ1年間 immutable キャッシュ
++      '/_nuxt/**': {
+         headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }
+       },
+-      '/**/*.{webp,avif}': {
+-        headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }
++      // public/ 配下のハッシュなし静的アセット（画像・フォント差し替え時に再検証可能にする）
++      '/**/*.{css,png,jpg,jpeg,gif,ico,svg,woff,woff2,ttf,eot,webp,avif}': {
++        headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' }
+       },
+       // ROツール用の大容量 JSON データ（1日キャッシュ / CDN 7日）
+       '/data/**': {
+@@ -104,6 +105,9 @@ export default defineNuxtConfig({
+       '/sitemap.xml': {
+         headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' }
+       },
++      '/sitemap-images.xml': {
++        headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=86400' }
++      },
+       // ホームページ（1時間キャッシュ）
+       '/': {
+         headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=7200' }
+@@ -132,6 +136,7 @@ export default defineNuxtConfig({
+       { redirect: { to: '/ro/tool/enchant', statusCode: 301 } }
+     ])),
+     '/author_icon.png': { redirect: { to: '/author_icon.webp', statusCode: 301 } },
++    '/logo.png': { redirect: { to: '/logo.webp', statusCode: 301 } },
+     '/logo2.png': { redirect: { to: '/logo2.webp', statusCode: 301 } },
+     '/top-hero-desk.png': { redirect: { to: '/top-hero-desk.webp', statusCode: 301 } },
+     '/top-hero-desk.jpg': { redirect: { to: '/top-hero-desk.webp', statusCode: 301 } },
+@@ -302,9 +307,13 @@ export default defineNuxtConfig({
+ 
+   components: [
+     {
+-      path: '~/components',
++      path: '~/components/content',
+       global: true,
+       pathPrefix: false
++    },
++    {
++      path: '~/components',
++      pathPrefix: false
+     }
+   ],
+ 
+diff --git a/public/.well-known/appspecific/com.chrome.devtools.json b/public/.well-known/appspecific/com.chrome.devtools.json
+deleted file mode 100644
+index 9e26dfe..0000000
+--- a/public/.well-known/appspecific/com.chrome.devtools.json
++++ /dev/null
+@@ -1 +0,0 @@
+-{}
+\ No newline at end of file
+diff --git a/public/robots.txt b/public/robots.txt
+index 863f0ad..a27eba4 100644
+--- a/public/robots.txt
++++ b/public/robots.txt
+@@ -1,3 +1,4 @@
+ User-agent: *
+ Disallow: /api/
+ Sitemap: https://mesa.ink/sitemap.xml
++Sitemap: https://mesa.ink/sitemap-images.xml
+diff --git a/scripts/motion/catalog.mjs b/scripts/motion/catalog.mjs
+index 8f746ce..d9fda06 100644
+--- a/scripts/motion/catalog.mjs
++++ b/scripts/motion/catalog.mjs
+@@ -62,6 +62,14 @@ const clone = (v) => JSON.parse(JSON.stringify(v))
+ const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", "#39": "'", "#x27": "'", nbsp: " " }
+ const unescapeText = (s) => String(s ?? "").replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/g, (_, k) => entities[k])
+ 
++function assertSafeMotionHtml(html, contextId) {
++  const str = String(html ?? '')
++  if (/<script\b|\bon[a-z]+\s*=|javascript\s*:/i.test(str)) {
++    throw new Error(`危険なHTMLまたはスクリプト属性が含まれています: ${contextId}`)
++  }
++  return str
++}
++
+ export function buildMotionCatalog(dir) {
+   const srcDir = path.join(dir, 'src')
+   const req = createRequire(path.join(srcDir, 'cards.js'))
+@@ -102,8 +110,8 @@ export function buildMotionCatalog(dir) {
+           title: unescapeText(c.title),
+           en: unescapeText(c.en),
+           tags: (c.tags || []).map(unescapeText),
+-          desc: c.desc || '',
+-          stage: String(c.stage || '').replace(/\r\n/g, '\n').replace(/\n\s*\n/g, '\n'),
++          desc: assertSafeMotionHtml(c.desc || '', `${c.id}:desc`),
++          stage: assertSafeMotionHtml(String(c.stage || ''), `${c.id}:stage`).replace(/\r\n/g, '\n').replace(/\n\s*\n/g, '\n'),
+           css: blocks[c.id],
+           features: featuresOf(blocks[c.id]),
+         }
+@@ -114,7 +122,7 @@ export function buildMotionCatalog(dir) {
+       letter: sec.letter,
+       en: sec.en || '',
+       title: sec.title,
+-      lead: sec.lead || '',
++      lead: assertSafeMotionHtml(sec.lead || '', `${sec.id}:lead`),
+       accent: sec.accent,
+       cards,
+     }
+diff --git a/server/middleware/static-404.ts b/server/middleware/static-404.ts
+index 78e584f..facf598 100644
+--- a/server/middleware/static-404.ts
++++ b/server/middleware/static-404.ts
+@@ -1,11 +1,26 @@
+ import { resolveStatic404Response, type CloudflareStatic404Env } from '../utils/static404'
+ 
+ export default defineEventHandler(async (event) => {
++  const requestUrl = getRequestURL(event)
++
++  // /search/<keyword> の動的リダイレクトルートを static-404 より先に解決する
++  const searchMatch = requestUrl.pathname.match(/^\/search\/([^/]+)\/?$/)
++  if (searchMatch?.[1]) {
++    let keyword = searchMatch[1]
++    try {
++      keyword = decodeURIComponent(keyword)
++    } catch {
++      // 不正なエンコーディング時はそのまま扱う
++    }
++    const trimmed = keyword.trim().slice(0, 200)
++    const location = trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search'
++    return sendRedirect(event, location, 301)
++  }
++
+   const cloudflareContext = (event.context as {
+     cloudflare?: { env?: CloudflareStatic404Env }
+   }).cloudflare
+ 
+-  const requestUrl = getRequestURL(event)
+   const result = await resolveStatic404Response({
+     isDev: Boolean(import.meta.dev),
+     isPrerender: Boolean(import.meta.prerender),
+diff --git a/server/routes/sitemap-images.xml.ts b/server/routes/sitemap-images.xml.ts
+index 6efed97..0b49984 100644
+--- a/server/routes/sitemap-images.xml.ts
++++ b/server/routes/sitemap-images.xml.ts
+@@ -1,10 +1,85 @@
+ import { SitemapStream, streamToPromise } from 'sitemap'
+ import { queryCollection } from '@nuxt/content/server'
+ 
++const BASE_URL = 'https://mesa.ink'
++const IMAGE_TAGS = new Set(['img', 'nuxt-img', 'nuxt-picture', 'NuxtImg', 'NuxtPicture'])
++
++interface ExtractedImage {
++  src: string
++  alt: string
++}
++
++function toAbsoluteUrl(rawUrl: string): string | null {
++  const trimmed = rawUrl.trim()
++  if (!trimmed || trimmed.startsWith('data:')) return null
++  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed
++  return `${BASE_URL}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`
++}
++
++/**
++ * Nuxt Content v3 の minimark AST / HAST オブジェクト / Markdown 文字列から画像を抽出する
++ */
++function extractBodyImages(body: unknown): ExtractedImage[] {
++  const found: ExtractedImage[] = []
++
++  const walk = (node: unknown) => {
++    if (!node) return
++
++    if (Array.isArray(node)) {
++      if (typeof node[0] === 'string' && node[1] && typeof node[1] === 'object' && !Array.isArray(node[1])) {
++        const tag = node[0]
++        const props = node[1] as Record<string, unknown>
++        if (IMAGE_TAGS.has(tag) && typeof props.src === 'string') {
++          found.push({
++            src: props.src,
++            alt: typeof props.alt === 'string' ? props.alt : '',
++          })
++        }
++        for (let i = 2; i < node.length; i++) {
++          walk(node[i])
++        }
++        return
++      }
++      for (const item of node) walk(item)
++      return
++    }
++
++    if (typeof node === 'object') {
++      const obj = node as Record<string, unknown>
++      if (typeof obj.tag === 'string' && IMAGE_TAGS.has(obj.tag) && obj.props && typeof obj.props === 'object') {
++        const props = obj.props as Record<string, unknown>
++        if (typeof props.src === 'string') {
++          found.push({
++            src: props.src,
++            alt: typeof props.alt === 'string' ? props.alt : '',
++          })
++        }
++      }
++      if (Array.isArray(obj.value)) walk(obj.value)
++      if (Array.isArray(obj.children)) walk(obj.children)
++    }
++  }
++
++  if (typeof body === 'string') {
++    const imageRegex = /!\[([^\]]*)\]\(([^)]+)\)/g
++    let match: RegExpExecArray | null
++    while ((match = imageRegex.exec(body)) !== null) {
++      if (match[2]) {
++        found.push({ src: match[2], alt: match[1] || '' })
++      }
++    }
++  } else {
++    walk(body)
++  }
++
++  return found
++}
++
+ export default defineEventHandler(async (event) => {
+   const [articleDocs, roDocs] = await Promise.all([
+     queryCollection(event, 'article')
+       .select('path', 'title', 'eyecatch', 'chara', 'description', 'body')
++      .where('isArchived', '=', false)
+       .all()
+       .catch(() => []),
+     queryCollection(event, 'roBlog')
+@@ -17,66 +92,40 @@ export default defineEventHandler(async (event) => {
+   const docs = [...articleDocs, ...roDocs]
+ 
+   const sitemap = new SitemapStream({
+-    hostname: 'https://mesa.ink/',
++    hostname: `${BASE_URL}/`,
+     xmlns: {
+       image: true,
+       news: false,
+       video: false,
+-      xhtml: true
+-    }
++      xhtml: true,
++    },
+   })
+ 
+   for (const doc of docs) {
+     if (!doc.path) continue
+ 
+-    const images = []
++    const images: Array<{ url: string; title: string; caption: string }> = []
++    const seenUrls = new Set<string>()
+ 
+-    if (doc.eyecatch) {
+-      images.push({
+-        url: doc.eyecatch.startsWith('http')
+-          ? doc.eyecatch
+-          : `https://mesa.ink${doc.eyecatch}`,
+-        title: doc.title || '',
+-        caption: doc.description || ''
+-      })
++    const pushImage = (rawUrl: string | undefined, title: string, caption: string) => {
++      if (!rawUrl) return
++      const url = toAbsoluteUrl(rawUrl)
++      if (!url || seenUrls.has(url)) return
++      seenUrls.add(url)
++      images.push({ url, title, caption })
+     }
+ 
+-    if (doc.chara) {
+-      images.push({
+-        url: doc.chara.startsWith('http')
+-          ? doc.chara
+-          : `https://mesa.ink${doc.chara}`,
+-        title: `${doc.title || ''} - Character`,
+-        caption: 'Character illustration'
+-      })
+-    }
++    pushImage(doc.eyecatch, doc.title || '', doc.description || '')
++    pushImage(doc.chara, `${doc.title || ''} - Character`, 'Character illustration')
+ 
+-    if (doc.body && typeof doc.body === 'string') {
+-      const imageRegex = /!\[([^\]]*)\]\(([^)]+)\)/g
+-      let match
+-      while ((match = imageRegex.exec(doc.body)) !== null) {
+-        const imageUrl = match[2]
+-        const imageAlt = match[1]
+-        if (imageUrl) {
+-          images.push({
+-            url: imageUrl.startsWith('http')
+-              ? imageUrl
+-              : `https://mesa.ink${imageUrl}`,
+-            title: imageAlt || '',
+-            caption: imageAlt || ''
+-          })
+-        }
+-      }
++    for (const img of extractBodyImages(doc.body)) {
++      pushImage(img.src, img.alt || doc.title || '', img.alt || '')
+     }
+ 
+     if (images.length > 0) {
+       sitemap.write({
+         url: doc.path,
+-        img: images.map(img => ({
+-          url: img.url,
+-          title: img.title,
+-          caption: img.caption
+-        }))
++        img: images,
+       })
+     }
+   }
+diff --git a/server/routes/sitemap.xml.ts b/server/routes/sitemap.xml.ts
+index 2d0e63e..1798447 100644
+--- a/server/routes/sitemap.xml.ts
++++ b/server/routes/sitemap.xml.ts
+@@ -3,10 +3,17 @@ import { queryCollection } from '@nuxt/content/server'
+ import motionIndex from '../../data/motion/index.json'
+ import toolCatalog from '../../data/tool-catalog.json'
+ 
++const SERIES_INDEX_PATHS = [
++  '/article/it-term/',
++  '/article/name-origin/',
++  '/article/security-incident/',
++] as const
++
+ export default defineEventHandler(async (event) => {
+   const [articleDocs, roDocs] = await Promise.all([
+     queryCollection(event, 'article')
+       .select('path', 'created_at', 'updated_at')
++      .where('isArchived', '=', false)
+       .all()
+       .catch(() => []),
+     queryCollection(event, 'roBlog')
+@@ -20,7 +27,7 @@ export default defineEventHandler(async (event) => {
+     hostname: 'https://mesa.ink/'
+   })
+ 
+-  // ポータル・IT側トップ・モーションギャラリー
++  // ポータル・IT側トップ・固定ページ・連載一覧
+   sitemap.write({
+     url: '/',
+     changefreq: 'daily',
+@@ -33,6 +40,14 @@ export default defineEventHandler(async (event) => {
+     priority: 0.95
+   })
+ 
++  sitemap.write({ url: '/about', changefreq: 'monthly', priority: 0.7 })
++  sitemap.write({ url: '/privacy', changefreq: 'monthly', priority: 0.3 })
++  sitemap.write({ url: '/article', changefreq: 'weekly', priority: 0.85 })
++  for (const seriesPath of SERIES_INDEX_PATHS) {
++    sitemap.write({ url: seriesPath, changefreq: 'weekly', priority: 0.85 })
++  }
++
++  // モーションギャラリー
+   sitemap.write({ url: '/motion/', changefreq: 'weekly', priority: 0.8 })
+   for (const section of motionIndex.sections) {
+     sitemap.write({ url: `/motion/${section.slug}/`, changefreq: 'weekly', priority: 0.7 })
+@@ -55,21 +70,9 @@ export default defineEventHandler(async (event) => {
+   for (const doc of articleDocs) {
+     if (!doc.path) continue
+ 
+-    let priority = 0.5
+-    let changefreq: 'daily' | 'weekly' | 'monthly' = 'monthly'
+-
+-    if (doc.path.startsWith('/blog/')) {
+-      priority = 0.8
+-      changefreq = 'weekly'
+-    } else if (doc.path.startsWith('/docs/')) {
+-      priority = 0.7
+-      changefreq = 'monthly'
+-    }
+-
+-    if (doc.path.split('/').length === 3) {
+-      priority = 0.9
+-      changefreq = 'weekly'
+-    }
++    const isArticleDetail = doc.path.startsWith('/article/')
++    const priority = isArticleDetail ? 0.8 : 0.6
++    const changefreq: 'daily' | 'weekly' | 'monthly' = isArticleDetail ? 'weekly' : 'monthly'
+ 
+     sitemap.write({
+       url: doc.path,
+diff --git a/tests/highPriorityBugFixes.test.ts b/tests/highPriorityBugFixes.test.ts
+new file mode 100644
+index 0000000..bfc1823
+--- /dev/null
++++ b/tests/highPriorityBugFixes.test.ts
+@@ -0,0 +1,501 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { flushPromises, mount } from '@vue/test-utils'
++import { readdirSync, readFileSync, statSync } from 'node:fs'
++import { join } from 'node:path'
++
++// #imports モック（Breadcrumb.vue 等が明示 import するため）
++const mockUseRoute = vi.fn(() => ({
++  path: '/article/it-term/html',
++  params: { type: 'article', category: 'it-term', slug: 'html' },
++  query: {} as Record<string, unknown>,
++}))
++const mockUseRouter = vi.fn(() => ({
++  push: vi.fn(),
++  replace: vi.fn(() => Promise.resolve()),
++  back: vi.fn(),
++  forward: vi.fn(),
++}))
++const mockUseHead = vi.fn()
++const mockUseRuntimeConfig = vi.fn(() => ({
++  public: {
++    siteName: 'めされよ！',
++    isDev: false,
++  },
++}))
++
++vi.mock('#imports', () => ({
++  useRoute: () => mockUseRoute(),
++  useRouter: () => mockUseRouter(),
++  useHead: (input: unknown) => mockUseHead(input),
++  useRuntimeConfig: () => mockUseRuntimeConfig(),
++}))
++
++// 検索ページの 300ms デバウンスを即時実行化（cancel メソッド互換維持）
++vi.mock('~/utils/debounce', () => ({
++  debounce: <T extends (...args: any[]) => any>(fn: T) =>
++    Object.assign((...args: Parameters<T>) => fn(...args), { cancel: vi.fn() }),
++}))
++
++// サーバーサイトマップ用の @nuxt/content/server モック
++const mockServerQueryCollection = vi.fn()
++vi.mock('@nuxt/content/server', () => ({
++  queryCollection: (...args: unknown[]) => mockServerQueryCollection(...args),
++}))
++
++import { serializeJsonLd } from '~/utils/jsonLd'
++import Breadcrumb from '~/components/Breadcrumb.vue'
++import DefaultLayout from '~/layouts/default.vue'
++import AboutPage from '~/pages/about.vue'
++import SearchIndexPage from '~/pages/search/index.vue'
++
++const NuxtLinkStub = {
++  template: '<a :href="typeof to === \'string\' ? to : \'\'"><slot /></a>',
++  props: ['to'],
++}
++
++const ArticleListStub = {
++  name: 'ArticleList',
++  props: ['contentQuery', 'enableFilters'],
++  template: `
++    <ul data-testid="article-list">
++      <li v-for="item in contentQuery" :key="item.path" :data-path="item.path">{{ item.title }}</li>
++    </ul>
++  `,
++}
++
++function collectVueFiles(dir: string): string[] {
++  const results: string[] = []
++  for (const entry of readdirSync(dir)) {
++    const fullPath = join(dir, entry)
++    if (statSync(fullPath).isDirectory()) {
++      results.push(...collectVueFiles(fullPath))
++    } else if (entry.endsWith('.vue')) {
++      results.push(fullPath)
++    }
++  }
++  return results
++}
++
++function extractHeadResult(callArg: unknown): Record<string, any> {
++  return typeof callArg === 'function' ? (callArg as () => Record<string, any>)() : (callArg as Record<string, any>)
++}
++
++describe('高優先度バグ修正の回帰テスト', () => {
++  const g = globalThis as Record<string, any>
++
++  beforeEach(() => {
++    vi.clearAllMocks()
++
++    mockUseRoute.mockReturnValue({
++      path: '/article/it-term/html',
++      params: { type: 'article', category: 'it-term', slug: 'html' },
++      query: {},
++    })
++    mockUseRuntimeConfig.mockReturnValue({
++      public: {
++        siteName: 'めされよ！',
++        isDev: false,
++      },
++    })
++
++    // グローバル auto-import 側も同じモックへ同期
++    g.useRoute = mockUseRoute
++    g.useRouter = mockUseRouter
++    g.useHead = mockUseHead
++    g.useRuntimeConfig = mockUseRuntimeConfig
++    g.useProgress = vi.fn(() => ({
++      isRead: vi.fn().mockReturnValue(false),
++      getCategoryProgress: vi.fn().mockReturnValue({ read: 0, total: 10 }),
++      getProgressPercentage: vi.fn().mockReturnValue(0),
++      initializeCategoryProgress: vi.fn(),
++      isHydrated: { value: true },
++      loadProgressFromStorage: vi.fn(),
++    }))
++  })
++
++  afterEach(() => {
++    delete g.queryCollectionSearchSections
++    delete g.defineEventHandler
++    delete g.setHeader
++  })
++
++  describe('1. JSON-LD エスケープ（serializeJsonLd）と logo.webp 正規化', () => {
++    it('</script> や HTML 特殊文字・行区切り文字を安全に Unicode エスケープし JSON として復元できる', () => {
++      const payload = {
++        '@context': 'https://schema.org',
++        '@type': 'Article',
++        headline: 'HTMLの<script src="app.js"></script>と&記号の解説\u2028\u2029',
++      }
++
++      const serialized = serializeJsonLd(payload)
++
++      expect(serialized).not.toContain('</script>')
++      expect(serialized).not.toContain('<script')
++      expect(serialized).toContain('\\u003c/script\\u003e')
++      expect(serialized).toContain('\\u0026')
++      expect(serialized).toContain('\\u2028')
++      expect(serialized).toContain('\\u2029')
++      expect(JSON.parse(serialized)).toEqual(payload)
++    })
++
++    it('Breadcrumb.vue が getter 形式の useHead で </script> をエスケープした JSON-LD を出力する', () => {
++      mount(Breadcrumb, {
++        props: {
++          current: 'JavaScriptの<script src="app.js"></script>読込',
++        },
++        global: {
++          stubs: { NuxtLink: NuxtLinkStub },
++        },
++      })
++
++      expect(mockUseHead).toHaveBeenCalled()
++      const headArg = mockUseHead.mock.calls[0]?.[0]
++      expect(typeof headArg).toBe('function')
++
++      const headObj = extractHeadResult(headArg)
++      const jsonLdHtml: string = headObj.script?.[0]?.innerHTML ?? ''
++
++      expect(jsonLdHtml).not.toContain('</script>')
++      expect(jsonLdHtml).toContain('\\u003c/script\\u003e')
++      const parsed = JSON.parse(jsonLdHtml)
++      expect(parsed['@type']).toBe('BreadcrumbList')
++      expect(parsed.itemListElement.at(-1)?.name).toBe('JavaScriptの<script src="app.js"></script>読込')
++    })
++
++    it('layouts/default.vue の Organization JSON-LD が実在する /logo.webp を参照する', () => {
++      mount(DefaultLayout, {
++        global: {
++          stubs: {
++            TheHeader: true,
++            TheFooter: true,
++            ScrollTopButton: true,
++            MobileFixedMenu: true,
++            NuxtLink: NuxtLinkStub,
++          },
++        },
++      })
++
++      expect(mockUseHead).toHaveBeenCalled()
++      const headObj = extractHeadResult(mockUseHead.mock.calls[0]?.[0])
++      const jsonLdHtml: string = headObj.script?.[0]?.innerHTML ?? ''
++      const parsed = JSON.parse(jsonLdHtml)
++
++      expect(parsed['@type']).toBe('Organization')
++      expect(parsed.logo).toBe('https://mesa.ink/logo.webp')
++      expect(jsonLdHtml).not.toContain('logo.png')
++    })
++
++    it('JSON-LD 出力箇所に生 JSON.stringify や存在しない /logo.png が残っていない', () => {
++      const targets = [
++        'app/components/Breadcrumb.vue',
++        'app/layouts/default.vue',
++        'app/pages/[type]/[category]/[slug].vue',
++      ]
++
++      for (const file of targets) {
++        const source = readFileSync(file, 'utf-8')
++        expect(source, `${file} should use serializeJsonLd`).toContain('serializeJsonLd(')
++        expect(source, `${file} should not use raw JSON.stringify in innerHTML`).not.toMatch(
++          /innerHTML:\s*JSON\.stringify\(/
++        )
++        expect(source, `${file} should not reference missing /logo.png`).not.toContain('/logo.png')
++      }
++    })
++  })
++
++  describe('2. 全文検索（app/pages/search/index.vue）での isArchived 記事除外', () => {
++    function setupSearchCollectionMock(options: { isDev: boolean }) {
++      mockUseRuntimeConfig.mockReturnValue({
++        public: {
++          siteName: 'めされよ！',
++          isDev: options.isDev,
++        },
++      })
++      mockUseRoute.mockReturnValue({
++        path: '/search',
++        params: {},
++        query: { q: 'シークレット用語' },
++      })
++
++      // 本文セクション検索では公開記事とアーカイブ記事の両方がヒットする状況を再現
++      g.queryCollectionSearchSections = vi.fn().mockResolvedValue([
++        {
++          id: '/article/it-term/public-entry#heading-1',
++          title: '公開セクション',
++          content: '本文にシークレット用語を含む公開中の記事です。',
++        },
++        {
++          id: '/article/it-term/archived-draft#heading-1',
++          title: '下書きセクション',
++          content: '本文にシークレット用語を含む非公開アーカイブ記事です。',
++        },
++      ])
++
++      const recordedSectionWhereCalls: Array<[string, string, unknown]> = []
++      const allArticles = [
++        {
++          path: '/article/it-term/public-entry',
++          title: '公開記事タイトル',
++          description: '公開中',
++          created_at: '2026-11-01',
++          blog_tags: ['IT'],
++          isArchived: false,
++        },
++        {
++          path: '/article/it-term/archived-draft',
++          title: '非公開アーカイブ下書き',
++          description: '未公開',
++          created_at: '2026-11-02',
++          blog_tags: ['IT'],
++          isArchived: true,
++        },
++      ]
++
++      let callIndex = 0
++      g.queryCollection = vi.fn(() => {
++        callIndex += 1
++        const isMetaQuery = callIndex === 1
++        const whereFilters: Array<[string, string, unknown]> = []
++
++        const builder: Record<string, any> = {
++          select: vi.fn().mockReturnThis(),
++          order: vi.fn().mockReturnThis(),
++          limit: vi.fn().mockReturnThis(),
++          andWhere: vi.fn().mockReturnThis(),
++          where: vi.fn((field: string, op: string, value: unknown) => {
++            whereFilters.push([field, op, value])
++            if (!isMetaQuery) {
++              recordedSectionWhereCalls.push([field, op, value])
++            }
++            return builder
++          }),
++          all: vi.fn(async () => {
++            // メタデータ検索側は0件にして、本文セクション一致（sectionHitArticles）経由のみを検証
++            if (isMetaQuery) return []
++            const excludeArchived = whereFilters.some(
++              ([field, op, val]) => field === 'isArchived' && op === '=' && val === false
++            )
++            return excludeArchived ? allArticles.filter((a) => !a.isArchived) : allArticles
++          }),
++        }
++        return builder
++      })
++
++      return { recordedSectionWhereCalls }
++    }
++
++    it('本番モード（isDev: false）では本文セクション一致クエリにも isArchived = false を適用し非公開記事を除外する', async () => {
++      const { recordedSectionWhereCalls } = setupSearchCollectionMock({ isDev: false })
++
++      const wrapper = mount(SearchIndexPage, {
++        global: {
++          stubs: {
++            Breadcrumb: true,
++            AboutSectionHeading: true,
++            ArticleList: ArticleListStub,
++          },
++        },
++      })
++      await flushPromises()
++
++      expect(recordedSectionWhereCalls).toContainEqual(['isArchived', '=', false])
++
++      const renderedItems = wrapper.findAll('[data-testid="article-list"] li')
++      expect(renderedItems).toHaveLength(1)
++      expect(renderedItems[0]?.attributes('data-path')).toBe('/article/it-term/public-entry')
++      expect(wrapper.text()).not.toContain('非公開アーカイブ下書き')
++    })
++
++    it('開発モード（isDev: true）では執筆確認のためアーカイブ記事も本文検索結果に含める', async () => {
++      const { recordedSectionWhereCalls } = setupSearchCollectionMock({ isDev: true })
++
++      const wrapper = mount(SearchIndexPage, {
++        global: {
++          stubs: {
++            Breadcrumb: true,
++            AboutSectionHeading: true,
++            ArticleList: ArticleListStub,
++          },
++        },
++      })
++      await flushPromises()
++
++      expect(recordedSectionWhereCalls).not.toContainEqual(['isArchived', '=', false])
++      expect(wrapper.findAll('[data-testid="article-list"] li')).toHaveLength(2)
++    })
++  })
++
++  describe('3. sitemap.xml / sitemap-images.xml（minimark AST 画像抽出・isArchived 除外）', () => {
++    function createServerQueryMock(docsByCollection: Record<string, any[]>) {
++      const whereCallsByCollection: Record<string, Array<[string, string, unknown]>> = {}
++
++      mockServerQueryCollection.mockImplementation((_event: unknown, collection: string) => {
++        whereCallsByCollection[collection] = []
++        const chain: Record<string, any> = {
++          select: vi.fn(() => chain),
++          where: vi.fn((field: string, op: string, val: unknown) => {
++            whereCallsByCollection[collection]!.push([field, op, val])
++            return chain
++          }),
++          all: vi.fn(async () => docsByCollection[collection] ?? []),
++        }
++        return chain
++      })
++
++      return whereCallsByCollection
++    }
++
++    beforeEach(() => {
++      g.defineEventHandler = (handler: any) => handler
++      g.setHeader = vi.fn()
++    })
++
++    it('sitemap-images.xml が minimark AST・MDCオブジェクトから本文画像を抽出し、重複と data: URL を除外する', async () => {
++      const whereCalls = createServerQueryMock({
++        article: [
++          {
++            path: '/article/it-term/cookie',
++            title: 'Cookieとは',
++            description: 'Cookieの仕組み',
++            eyecatch: '/article/it-term/eyecatch/cookie.png',
++            chara: '/article/it-term/chara/cookie.png',
++            body: {
++              type: 'minimark',
++              value: [
++                ['p', {}, '導入テキスト'],
++                [
++                  'figure',
++                  {},
++                  ['img', { src: '/article/it-term/diagram-cookie.webp', alt: 'Cookie送受信の図解' }],
++                ],
++                // eyecatch と同じ画像が本文内にもある場合（重複排除されるべき）
++                ['p', {}, ['img', { src: '/article/it-term/eyecatch/cookie.png', alt: '重複画像' }]],
++                // data URI はサイトマップ対象外
++                ['p', {}, ['img', { src: 'data:image/png;base64,iVBORw0KGgo=', alt: 'インライン画像' }]],
++                // NuxtImg タグ（外部絶対URL）
++                ['div', {}, ['nuxt-img', { src: 'https://image.mesa.ink/it/extra.png', alt: '補足図' }]],
++              ],
++            },
++          },
++        ],
++        roBlog: [
++          {
++            path: '/ro/blog/2026-06-08',
++            title: 'ROエンチャント記事',
++            description: '攻略記事',
++            eyecatch: '',
++            chara: '',
++            body: {
++              type: 'root',
++              children: [
++                {
++                  tag: 'img',
++                  props: { src: 'https://image.mesa.ink/ro/eyecatch/welcome.png', alt: 'RO画面' },
++                  children: [],
++                },
++              ],
++            },
++          },
++        ],
++      })
++
++      vi.resetModules()
++      const mod = await import('~~/server/routes/sitemap-images.xml')
++      const xmlBuffer = await mod.default({} as any)
++      const xml = Buffer.isBuffer(xmlBuffer) ? xmlBuffer.toString('utf-8') : String(xmlBuffer)
++
++      // 両コレクションとも isArchived = false で絞り込まれていること
++      expect(whereCalls.article).toContainEqual(['isArchived', '=', false])
++      expect(whereCalls.roBlog).toContainEqual(['isArchived', '=', false])
++
++      // minimark AST と HAST children 双方の本文画像が抽出されていること
++      expect(xml).toContain('<image:loc>https://mesa.ink/article/it-term/diagram-cookie.webp</image:loc>')
++      expect(xml).toContain('<image:loc>https://image.mesa.ink/it/extra.png</image:loc>')
++      expect(xml).toContain('<image:loc>https://image.mesa.ink/ro/eyecatch/welcome.png</image:loc>')
++
++      // data: URI が除外され、eyecatch の重複が1回のみ出力されていること
++      expect(xml).not.toContain('data:image/png')
++      const eyecatchMatches = xml.match(/https:\/\/mesa\.ink\/article\/it-term\/eyecatch\/cookie\.png/g) ?? []
++      expect(eyecatchMatches).toHaveLength(1)
++
++      // robots.txt に sitemap-images.xml が登録されていること
++      const robots = readFileSync('public/robots.txt', 'utf-8')
++      expect(robots).toContain('Sitemap: https://mesa.ink/sitemap-images.xml')
++    })
++
++    it('sitemap.xml が article の isArchived を除外し、/about・/privacy・連載一覧と適切な記事 priority を出力する', async () => {
++      const whereCalls = createServerQueryMock({
++        article: [
++          {
++            path: '/article/it-term/api',
++            created_at: '2026-10-01',
++            updated_at: '2026-11-01',
++          },
++        ],
++        roBlog: [],
++      })
++
++      vi.resetModules()
++      const mod = await import('~~/server/routes/sitemap.xml')
++      const xmlBuffer = await mod.default({} as any)
++      const xml = Buffer.isBuffer(xmlBuffer) ? xmlBuffer.toString('utf-8') : String(xmlBuffer)
++
++      expect(whereCalls.article).toContainEqual(['isArchived', '=', false])
++      expect(xml).toContain('<loc>https://mesa.ink/about</loc>')
++      expect(xml).toContain('<loc>https://mesa.ink/privacy</loc>')
++      expect(xml).toContain('<loc>https://mesa.ink/article</loc>')
++      expect(xml).toContain('<loc>https://mesa.ink/article/it-term/</loc>')
++      expect(xml).toContain('<loc>https://mesa.ink/article/name-origin/</loc>')
++      expect(xml).toContain('<loc>https://mesa.ink/article/security-incident/</loc>')
++      expect(xml).toMatch(/<loc>https:\/\/mesa\.ink\/article\/it-term\/api<\/loc>[\s\S]*?<priority>0\.8<\/priority>/)
++    })
++  })
++
++  describe('4. <main> ランドマーク要素の非ネスト検証', () => {
++    it('DefaultLayout 内に AboutPage を描画した際、DOM 上の <main> 要素が #main-content の1つだけになる', () => {
++      const ComposedPage = {
++        components: { DefaultLayout, AboutPage },
++        template: '<DefaultLayout><AboutPage /></DefaultLayout>',
++      }
++
++      const wrapper = mount(ComposedPage, {
++        global: {
++          stubs: {
++            TheHeader: true,
++            TheFooter: true,
++            ScrollTopButton: true,
++            MobileFixedMenu: true,
++            NuxtLink: NuxtLinkStub,
++          },
++        },
++      })
++
++      const mains = wrapper.findAll('main')
++      expect(mains).toHaveLength(1)
++      expect(mains[0]?.attributes('id')).toBe('main-content')
++      expect(wrapper.find('main main').exists()).toBe(false)
++    })
++
++    it('app/pages/ 配下のすべてのページコンポーネントが <main> タグを直書きしていない', () => {
++      const pageFiles = collectVueFiles('app/pages')
++      expect(pageFiles.length).toBeGreaterThan(0)
++
++      for (const file of pageFiles) {
++        const content = readFileSync(file, 'utf-8')
++        const templateMatch = content.match(/<template>([\s\S]*)<\/template>/)
++        const template = templateMatch?.[1] ?? ''
++        expect(template, `${file} must not nest <main> inside layout <main>`).not.toMatch(/<main[\s>]/)
++      }
++    })
++
++    it('[slug].vue の非 scoped CSS に生の main 要素セレクタが残っていない', () => {
++      const slugSource = readFileSync('app/pages/[type]/[category]/[slug].vue', 'utf-8')
++      const styleMatch = slugSource.match(/<style[^>]*>([\s\S]*)<\/style>/)
++      const styleBlock = styleMatch?.[1] ?? ''
++
++      expect(slugSource).toContain('class="article-main"')
++      expect(styleBlock).toContain('.article-main {')
++      expect(styleBlock).not.toMatch(/(?:^|\n)\s*main\s*\{/)
++    })
++  })
++})

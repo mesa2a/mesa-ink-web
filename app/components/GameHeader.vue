@@ -13,13 +13,14 @@
         <nuxt-link to="/ro/tool" class="header-nav-link"><Wrench :size="16" /> ツール</nuxt-link>
         <nuxt-link to="/ro#article-index" class="header-nav-link"><Newspaper :size="16" /> 記事一覧</nuxt-link>
         <nuxt-link to="/tech" class="header-nav-link"><BookOpen :size="16" /> ITブログ</nuxt-link>
+        <nuxt-link to="/" class="header-nav-link"><Compass :size="16" /> 総合入口</nuxt-link>
       </nav>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { BookOpen, Newspaper, Wrench } from 'lucide-vue-next'
+import { BookOpen, Compass, Newspaper, Wrench } from 'lucide-vue-next'
 </script>
 
 <style lang="scss" scoped>
