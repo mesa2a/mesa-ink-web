@@ -9,7 +9,7 @@ const key = 'ro-mesa-article-draft'
 async function openWriter() {
   const wrapper = mount(() => h(Suspense, null, { default: () => h(ArticleWriter) }), {
     global: {
-      stubs: { GameBreadcrumb: true },
+      stubs: { GameBreadcrumb: true, ExistingArticlePaper: { template: '<aside>既存記事の設定</aside>' } },
       components: {
         RoPaperPicker: {
           props: ['modelValue'],
@@ -40,6 +40,20 @@ describe('記事作成アシスタントのルーズリーフ', () => {
     vi.unstubAllGlobals()
     vi.clearAllTimers()
     vi.useRealTimers()
+  })
+
+  it('既存記事へ切り替えても新規記事の下書きと紙を保持する', async () => {
+    const writer = await openWriter()
+    await writer.get('textarea').setValue('書きかけの冒険の記録')
+    await writer.get('.picker').trigger('click')
+    const modes = writer.findAll('.writer-modes button')
+    await modes[1]!.trigger('click')
+    expect(writer.text()).toContain('既存記事の設定')
+    expect(writer.find('textarea').exists()).toBe(false)
+    await modes[0]!.trigger('click')
+    expect(writer.get('textarea').element.value).toBe('書きかけの冒険の記録')
+    expect(writer.get('output').text()).toBe('tears')
+    writer.unmount()
   })
 
   it('紙の選択はプレビューに反映され、保存・再読込後にも残り、最初からで元に戻る', async () => {
