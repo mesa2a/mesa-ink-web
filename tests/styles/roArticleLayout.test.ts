@@ -7,6 +7,17 @@ const article = postcss.parse(compile('app/assets/css/ro-article.scss', { logger
 const polish = postcss.parse(readFileSync('app/assets/css/game-polish.css', 'utf8'))
 
 describe('RO記事の写真・付箋・関連記事', () => {
+  it('PCの目次はカードの上端をまたぐテープを切り取らない', () => {
+    const toc = postcss.parse(compile('app/assets/css/sidetoc.scss', { logger: Logger.silent }).css)
+    const card = new Map<string, string>()
+    toc.walkRules(rule => {
+      if (rule.selector !== '.sidetoc' || rule.parent?.type !== 'root') return
+      rule.walkDecls(decl => { card.set(decl.prop, decl.value) })
+    })
+    expect(card.get('overflow')).toBe('visible')
+    expect(card.get('contain') ?? '').not.toMatch(/paint|strict|content/)
+  })
+
   it('本文写真の枠とスマホ用の中央寄せを会話アイコンに適用しない', () => {
     const main = document.createElement('main')
     main.innerHTML = `
