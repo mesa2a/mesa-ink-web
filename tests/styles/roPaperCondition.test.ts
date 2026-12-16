@@ -7,8 +7,19 @@ const page = readFileSync('app/pages/ro/blog/[slug].vue', 'utf8')
 const styles = postcss.parse(compile('app/assets/css/ro-article.scss', { logger: Logger.silent }).css)
 
 describe('ルーズリーフ選択の適用範囲', () => {
-  it('記事の写真と本文だけを選択式の紙に載せる', () => {
-    expect(page).toMatch(/<RoArticleNotebook>[\s\S]*?id="eyecatch"[\s\S]*?<ContentRenderer[\s\S]*?<\/RoArticleNotebook>[\s\S]*?<RoAuthorCard/)
+  it('公開ページは記事ごとの用紙を固定し、読者側の選択や保存を使わない', () => {
+    expect(page).toMatch(/class="article-notebook"\s+:data-paper="[^"]*articleData\.paper_condition[^"]*"/)
+    expect(page).not.toMatch(/RoArticleNotebook|RoPaperPicker|ro-paper-condition/)
+    const writer = readFileSync('app/pages/ro/tool/article-writer/index.vue', 'utf8')
+    expect(writer).toContain('<RoPaperPicker v-model="draft.paperCondition"')
+    expect(writer).toContain(':paper-condition="draft.paperCondition"')
+  })
+
+  it('プレビューでも公開記事と同じよれ・涙の跡・かすれを描く', () => {
+    const preview = compile('app/assets/css/article-writer.scss', { logger: Logger.silent }).css
+    for (const asset of ['ro-tear-stains.svg', 'ro-paper-wrinkles.svg', 'ro-dry-ink.svg']) {
+      expect(preview.includes(asset)).toBe(true)
+    }
   })
 
   it('新品はよれと文字のかすれを省き、涙の跡は操作を妨げない', () => {
