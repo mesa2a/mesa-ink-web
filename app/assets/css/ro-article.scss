@@ -1,6 +1,9 @@
 // 記事ページ共通スタイル
 // このファイルはメインサイトとゲームセクションで共有されます
 
+// 写真の枠・余白・中央寄せは会話アイコンに適用しない。
+$article-image: 'img:not(.balloon img, .ro-balloon img)';
+
 .main-container {
   display: block;
   max-width: 1280px;
@@ -527,8 +530,7 @@ main {
     }
   }
 
-  /* キャラクターダイアログの画像を除外 */
-  img:not(.balloon img) {
+  #{$article-image} {
     width: 100%;
     height: auto;
     border: var(--color-accent) 1px solid;
@@ -577,7 +579,7 @@ main {
 
     th {
       background-color: #f4a7a9;
-      color: #ffffff;
+      color: var(--color-text);
       font-weight: 600;
       text-align: left;
       border-bottom: 2px solid #d65654;
@@ -1112,7 +1114,7 @@ code {
   }
 
   .content_doc {
-    img:not(.balloon img) {
+    #{$article-image} {
       height: auto;
       border: var(--color-accent) 1px solid;
       position: relative;
@@ -1131,7 +1133,7 @@ code {
         margin-top: 15px;
       }
 
-      img:not(.balloon img) {
+      #{$article-image} {
         margin-left: calc(50% - 10px);
       }
     }
@@ -1730,7 +1732,7 @@ main .article .article-paper h2 {
     0 0.35rem 0.7rem rgba(116, 95, 104, 0.06);
 }
 
-main .article .article-paper img:not(.balloon img):not(.ogpcard img) {
+main .article .article-paper #{$article-image}:not(.ogpcard img) {
   border-color: rgba(122, 102, 112, 0.18);
   box-shadow: 0 0.45rem 1rem rgba(116, 95, 104, 0.1);
 }
@@ -2341,8 +2343,7 @@ pre.shiki span {
 }
 
 /* --- 本文画像: ポラロイド風フレーム --- */
-/* OGPカードのサムネイル(.ogpcard img)やキャラ会話(.balloon img)は対象外 */
-main .article .article-paper img:not(.balloon img):not(.ogpcard img) {
+main .article .article-paper #{$article-image}:not(.ogpcard img) {
   display: block;
   width: auto;
   max-width: min(100%, 30rem);
@@ -2359,20 +2360,20 @@ main .article .article-paper img:not(.balloon img):not(.ogpcard img) {
 }
 
 /* リスト内の画像は回転を控えめに（はみ出し防止） */
-main .article .article-paper li img:not(.balloon img):not(.ogpcard img) {
+main .article .article-paper li #{$article-image}:not(.ogpcard img) {
   margin: 1.4rem auto 1.9rem;
   transform: rotate(0.4deg);
 }
 
 @media (max-width: 520px) {
-  main .article .article-paper img:not(.balloon img):not(.ogpcard img) {
+  main .article .article-paper #{$article-image}:not(.ogpcard img) {
     max-width: 100%;
     margin: 1.4rem auto 1.9rem;
     padding: 0.45rem 0.45rem 1.15rem;
     transform: none;
   }
 
-  main .article .article-paper li img:not(.balloon img):not(.ogpcard img) {
+  main .article .article-paper li #{$article-image}:not(.ogpcard img) {
     transform: none;
   }
 }
@@ -2469,6 +2470,10 @@ main .article .article-paper li img:not(.balloon img):not(.ogpcard img) {
   .game-wrapper .main-container {
     padding-right: 1rem;
     padding-left: 1rem;
+  }
+
+  .game-wrapper main .article .polaroid-tag-note {
+    right: -2.75rem;
   }
 }
 

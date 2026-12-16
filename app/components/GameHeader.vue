@@ -76,7 +76,8 @@ import { BookOpen, Newspaper, Wrench } from 'lucide-vue-next'
     background-color: rgba(224, 109, 138, 0.12);
   }
 
-  &.router-link-exact-active {
+  // 共通ヘッダーの選択色より、ROの背景に合わせた白文字を優先する。
+  .header-nav &.router-link-exact-active {
     color: #fff;
     background-color: var(--color-primary);
   }

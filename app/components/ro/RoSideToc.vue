@@ -100,7 +100,7 @@
   import { ref, computed, watch, nextTick, onMounted, onUnmounted, type PropType } from 'vue'
   import { useRoEnhancedToc } from '~/composables/useRoEnhancedToc'
   import type { TocItem } from '~/utils/toc'
-  import { calculateCenteredScrollTop } from '~/utils/tocScroll'
+  import { calculateCenteredScrollTop, isItemOutOfView } from '~/utils/tocScroll'
 
   const props = defineProps({
     tocId: {
@@ -158,44 +158,28 @@
     }
   };
 
-  // アクティブTOCアイテムを画面内に自動スクロール
+  // 子リストごとに offsetTop の基準が変わるため、リンクと表示枠を同じ座標系で比較する。
   const scrollToActiveTocItem = () => {
-    if (!tocContent.value) return
-    
-    // アクティブな要素を見つける（クラス名で検索）
-    const activeElements = tocContent.value.querySelectorAll<HTMLElement>('.sidetoc-item.active')
-    if (activeElements.length === 0) return
-    
-    // 最初のアクティブ要素を使用
-    const activeElement = activeElements[0]
     const container = tocContent.value
-    if (!activeElement || !container) return
-    
-    const itemTop = activeElement.offsetTop
-    const itemBottom = itemTop + activeElement.offsetHeight
-    const visibleTop = container.scrollTop
-    const visibleBottom = visibleTop + container.clientHeight
+    const link = container?.querySelector('a[aria-current="location"]')
+    if (!container || !link || !tocVisible.value) return
 
-    // アイテムがコンテナの表示範囲外にある場合のみ即座に位置を合わせる。
-    if (itemTop < visibleTop || itemBottom > visibleBottom) {
-      // アイテムをコンテナの中央付近に配置するスクロール位置を計算
-      const targetScrollTop = calculateCenteredScrollTop({
-        itemOffsetTop: activeElement.offsetTop,
+    const bounds = container.getBoundingClientRect()
+    const item = link.getBoundingClientRect()
+    if (!isItemOutOfView(item, bounds)) return
+
+    container.scrollTo({
+      top: calculateCenteredScrollTop({
+        itemOffsetTop: container.scrollTop + item.top - bounds.top,
         containerHeight: container.clientHeight,
-        itemHeight: activeElement.clientHeight,
-      })
-
-      // スムーススクロール
-      container.scrollTo({
-        top: targetScrollTop,
-        behavior: 'auto',
-      })
-    }
+        itemHeight: item.height,
+      }),
+      behavior: 'auto',
+    })
   }
 
-
-  // activeHeadingの変更を監視してTOCアイテムを自動スクロール
-  watch(activeHeading, async () => {
+  // 見出しが変わったときと、折りたたんだ目次を再表示したときに追従する。
+  watch([activeHeading, tocVisible], async () => {
     await nextTick()
     if (activeItemFrame) cancelAnimationFrame(activeItemFrame)
     activeItemFrame = requestAnimationFrame(() => {

@@ -215,6 +215,9 @@
   padding: 0;
   background: transparent;
 }
+.game-wrapper main .article .related-card .card-title {
+  height: auto;
+}
 .game-wrapper main .article .pagination-title,
 .game-wrapper main .article .related-card .card-title {
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;

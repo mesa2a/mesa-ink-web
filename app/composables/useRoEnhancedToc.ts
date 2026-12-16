@@ -7,7 +7,6 @@ const activeHeading = ref('')
 const scrollProgress = ref(0)
 const tocVisible = ref(true)
 
-let intersectionObserver: IntersectionObserver | null = null
 let resizeObserver: ResizeObserver | null = null
 let scrollHandler: (() => void) | null = null
 let keydownHandler: ((event: KeyboardEvent) => boolean) | null = null
@@ -17,6 +16,7 @@ let initCount = 0
 // レイアウト値のキャッシュ（ResizeObserverで更新）
 let cachedRelatedSectionHeight = 0
 let cachedMainContentEnd = 0
+let headingPositions: { id: string; scrollTop: number }[] = []
 let layoutDirty = true
 
 const getArticleHeadings = () => document.querySelectorAll<HTMLElement>(
@@ -45,39 +45,6 @@ export const useRoEnhancedToc = (options: EnhancedTocOptions = {}) => {
     window.history.replaceState(null, '', `#${headingId}`)
   }
 
-  // Intersection Observerの設定
-  const setupIntersectionObserver = () => {
-    if (import.meta.server) return
-
-    if (intersectionObserver) {
-      intersectionObserver.disconnect()
-      intersectionObserver = null
-    }
-
-    const headings = getArticleHeadings()
-    if (headings.length === 0) return
-
-    intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            activeHeading.value = entry.target.id
-          }
-        })
-      },
-      {
-        rootMargin: '-20% 0px -70% 0px',
-        threshold: 0
-      }
-    )
-
-    headings.forEach((heading) => {
-      if (heading.id) {
-        intersectionObserver?.observe(heading)
-      }
-    })
-  }
-
   // レイアウト値の再計算
   const recalculateLayout = () => {
     const contentDoc = document.querySelector('#content_doc')
@@ -92,14 +59,28 @@ export const useRoEnhancedToc = (options: EnhancedTocOptions = {}) => {
       cachedMainContentEnd = document.documentElement.scrollHeight
     }
 
+    // クリック時と同じ固定ヘッダー下の位置を基準にし、スクロール中は計測しない。
+    const offset = getArticleScrollOffset()
+    headingPositions = Array.from(getArticleHeadings())
+      .filter(heading => heading.id)
+      .map(heading => ({
+        id: heading.id,
+        scrollTop: window.scrollY + heading.getBoundingClientRect().top - offset,
+      }))
+
     layoutDirty = false
   }
 
   const updateScrollProgress = () => {
     if (layoutDirty) recalculateLayout()
 
+    // 拡大率による端数を許容し、上下どちらから到着しても同じ見出しを選ぶ。
+    const scrollTop = window.scrollY
+    const current = headingPositions.findLast(heading => heading.scrollTop <= scrollTop + 1)
+    activeHeading.value = current?.id ?? ''
+
     const nextProgress = calcScrollProgress({
-      scrollTop: window.scrollY,
+      scrollTop,
       windowHeight: window.innerHeight,
       mainContentEnd: cachedMainContentEnd,
       relatedSectionHeight: cachedRelatedSectionHeight,
@@ -201,8 +182,9 @@ export const useRoEnhancedToc = (options: EnhancedTocOptions = {}) => {
     return false
   }
 
-  // 本文の画像読み込みなどで高さが変わった時だけ進捗範囲を再計算する。
+  // 本文やアイキャッチの高さが変わったら、見出し位置と進捗範囲を再計算する。
   const setupResizeObserver = () => {
+    resizeObserver?.disconnect()
     const contentDoc = document.querySelector('#content_doc')
     if (contentDoc && 'ResizeObserver' in window) {
       resizeObserver = new ResizeObserver(() => {
@@ -210,7 +192,8 @@ export const useRoEnhancedToc = (options: EnhancedTocOptions = {}) => {
         handleScroll()
       })
       resizeObserver.observe(contentDoc)
-
+      const article = contentDoc.closest('article')
+      if (article && article !== contentDoc) resizeObserver.observe(article)
     }
   }
 
@@ -225,26 +208,16 @@ export const useRoEnhancedToc = (options: EnhancedTocOptions = {}) => {
     // 待機中に対応する cleanup が済んでいた（カウントが 0 に戻った）場合は何もしない
     if (initCount === 0) return
 
-    if (scrollHandler) {
-      // 既にリスナー登録済みなのでObserverだけ再セットアップ。
-      // 前ページのレイアウト値が残らないよう dirty 化して即再計算する（進捗バーの誤値防止）。
-      setupIntersectionObserver()
-      layoutDirty = true
-      updateScrollProgress()
-      return
-    }
-
-    setupIntersectionObserver()
     setupResizeObserver()
+    layoutDirty = true
+    updateScrollProgress()
+    if (scrollHandler) return
 
     scrollHandler = handleScroll
     window.addEventListener('scroll', scrollHandler, { passive: true })
 
     keydownHandler = handleKeyboardShortcut
     document.addEventListener('keydown', keydownHandler)
-
-    layoutDirty = true
-    updateScrollProgress()
   }
 
   // クリーンアップ（参照カウント方式で最後のコンシューマーのみ破棄）
@@ -252,10 +225,8 @@ export const useRoEnhancedToc = (options: EnhancedTocOptions = {}) => {
     initCount = Math.max(0, initCount - 1)
     if (initCount > 0) return
 
-    if (intersectionObserver) {
-      intersectionObserver.disconnect()
-      intersectionObserver = null
-    }
+    headingPositions = []
+    activeHeading.value = ''
 
     if (resizeObserver) {
       resizeObserver.disconnect()
