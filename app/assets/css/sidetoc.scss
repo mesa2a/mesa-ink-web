@@ -12,7 +12,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  contain: layout paint;
+  // カードの上端をまたぐマスキングテープを切り取らない。
+  contain: layout;
 
   &.hidden {
     .sidetoc-content {

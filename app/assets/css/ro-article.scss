@@ -1140,25 +1140,36 @@ code {
   }
 }
 
+.game-wrapper .main-container {
+  --paper-grain: url('./ro-paper-grain.svg');
+}
+
 /* 記事を載せる紙。穴のマスクは紙面だけにかけ、写真や付箋は切り抜かない。 */
 main .article .article-notebook {
-  --paper-grain: url('./ro-paper-grain.svg');
-  --rule-spacing: 2.05rem;
+  --paper-heading: url('./ro-paper-heading.svg');
+  --reading-size: clamp(.98rem, .35vw + .9rem, 1.05rem);
+  --reading-line-height: 1.95;
+  --rule-spacing: calc(var(--reading-size) * var(--reading-line-height));
+  --rule-top: 2.4rem;
   --margin-line: clamp(2.85rem, 4.35vw, 3.35rem);
+  --rule-left: var(--margin-line);
+  --rule-right: clamp(1rem, 2.4vw, 1.65rem);
   --punch-x: clamp(1.4rem, 2vw, 1.7rem);
   --punch-y: 50%;
-  --punch-radius: 0.52rem;
-  --punch-step: 3rem;
+  --punch-radius: 0.6rem;
+  --punch-step: 2.55rem;
   position: relative;
   isolation: isolate;
-  padding: clamp(1.95rem, 4.2vw, 3.15rem) clamp(1rem, 3vw, 2.2rem)
+  padding: clamp(2.65rem, 4.2vw, 3.15rem) clamp(1rem, 3vw, 2.2rem)
     clamp(1.8rem, 4vw, 3rem) clamp(3.75rem, 5.8vw, 4.75rem);
-  border: 1px solid rgba(112, 95, 72, 0.24);
-  border-radius: 2px 3px 2px 1px;
+  border: 1px solid rgba(116, 97, 73, 0.18);
+  border-radius: 1px 2px 5px 1px;
   box-shadow:
-    0 1px 0 #e2dace,
-    1px 3px 3px rgba(87, 62, 43, 0.12),
-    4px 10px 16px -7px rgba(79, 54, 39, 0.21);
+    1px 1px 0 #c2b8a7,
+    1px 2px 0 #fffdf5,
+    2px 3px 1px rgba(99, 77, 55, 0.27),
+    3px 5px 5px -2px rgba(83, 66, 46, 0.19),
+    7px 12px 22px -6px rgba(80, 57, 36, 0.24);
 }
 
 main .article .article-notebook::before,
@@ -1174,14 +1185,24 @@ main .article .article-notebook::after {
 
 main .article .article-notebook::before {
   border-radius: inherit;
+  // 余白を空けて、見出し欄と目盛り、横罫、紙の順に重ねる。
   background:
     var(--paper-grain),
-    linear-gradient(90deg, transparent calc(var(--margin-line) - 1px),
-      rgba(207, 108, 112, 0.4) var(--margin-line), transparent calc(var(--margin-line) + 1px)),
+    var(--paper-heading) right var(--rule-right) top calc(var(--rule-top) - 1.35rem) / 11rem 1rem no-repeat,
+    linear-gradient(90deg, rgba(209, 120, 120, .52), rgba(215, 128, 128, .35))
+      var(--rule-left) var(--rule-top) / 1px calc(100% - var(--rule-top) - 1rem) no-repeat,
+    repeating-linear-gradient(90deg, #95b6c1 0 1px, transparent 1px 1.25rem)
+      var(--rule-left) calc(var(--rule-top) - 2px) / calc(100% - var(--rule-left) - var(--rule-right)) 3px no-repeat,
+    linear-gradient(#9ebdca, #9ebdca)
+      var(--rule-left) var(--rule-top) / calc(100% - var(--rule-left) - var(--rule-right)) 1px no-repeat,
     repeating-linear-gradient(180deg, transparent 0 calc(var(--rule-spacing) - 1px),
-      rgba(105, 156, 182, 0.17) calc(var(--rule-spacing) - 1px) var(--rule-spacing)),
-    linear-gradient(90deg, #f5f1e8, #fffef9 1.2%, #faf7f0 3%, #fffef9 8%, #fffdf7 94%, #f9f6ee);
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(128, 94, 55, 0.08);
+      rgba(81, 137, 162, .17) calc(var(--rule-spacing) - 1px) var(--rule-spacing))
+      var(--rule-left) var(--rule-top) / calc(100% - var(--rule-left) - var(--rule-right)) calc(100% - var(--rule-top) - 1rem) no-repeat,
+    radial-gradient(ellipse 16rem 6rem at 98% 100%, rgba(152, 122, 85, .14), transparent),
+    radial-gradient(ellipse 22rem 20rem at 0 0, #fff, transparent),
+    linear-gradient(90deg, #e9e4d9, #fffefa 1.6%, #f6f4ed 3.6%, #fffefa 9%,
+      #fffefa 57%, #fcfaf3 84%, #f3f0e7 97%, #fffdf6);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(128, 94, 55, 0.12);
   mask-image: radial-gradient(circle at var(--punch-x) var(--punch-y),
     transparent calc(var(--punch-radius) - 0.5px), #000 calc(var(--punch-radius) + 0.5px));
 }
@@ -1190,15 +1211,15 @@ main .article .article-notebook::before {
 main .article .article-notebook::after {
   width: var(--margin-line);
   background-image:
-    radial-gradient(circle at calc(var(--punch-x) + 1px) calc(var(--punch-y) + 2px),
-      transparent calc(var(--punch-radius) - 3px), rgba(86, 61, 44, 0.16) calc(var(--punch-radius) - 1px),
-      rgba(70, 46, 30, 0.42) var(--punch-radius)),
+    radial-gradient(circle at calc(var(--punch-x) + 1px) calc(var(--punch-y) + 1.5px),
+      rgba(120, 92, 58, .12) calc(var(--punch-radius) - 4px), rgba(92, 67, 43, .28) calc(var(--punch-radius) - 1px),
+      rgba(73, 55, 39, .60) var(--punch-radius)),
     radial-gradient(circle at var(--punch-x) var(--punch-y),
-      transparent calc(var(--punch-radius) - 1px), #fff var(--punch-radius));
+      transparent calc(var(--punch-radius) - .6px), #fff var(--punch-radius));
   background-size: 100% var(--punch-step);
   background-repeat: no-repeat round;
   mask-image: radial-gradient(circle at var(--punch-x) var(--punch-y),
-    #000 var(--punch-radius), transparent calc(var(--punch-radius) + 0.8px));
+    #000 calc(var(--punch-radius) - .45px), transparent calc(var(--punch-radius) + .5px));
 }
 
 main .article .article-notebook > * {
@@ -1208,31 +1229,11 @@ main .article .article-notebook > * {
 
 main .article #eyecatch.article-desk-hero {
   position: relative;
-  isolation: isolate;
-  margin: 0;
-  padding: 0 0 clamp(0.75rem, 2vw, 1.2rem);
+  margin: clamp(0.35rem, 1vw, 0.8rem) 0 clamp(0.95rem, 2.6vw, 1.6rem);
+  padding: 0;
   overflow: visible;
   background: transparent;
   border-bottom: 0;
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  &::before {
-    inset: auto 12% 0.3rem 12%;
-    height: 3.5rem;
-    background: radial-gradient(ellipse at center, rgba(126, 88, 100, 0.14), transparent 68%);
-    filter: blur(10px);
-  }
-
-  &::after {
-    display: none;
-  }
 }
 
 main .article .article-desk-reading {
@@ -1247,44 +1248,84 @@ main .article .article-desk-reading::before {
 }
 
 main .article .polaroid-stage {
+  --photo-angle: -.8deg;
   position: relative;
   display: grid;
-  place-items: center;
-  width: min(100%, 920px);
+  place-items: start center;
+  padding: clamp(.25rem, 1.2vw, .8rem) 0 clamp(.1rem, .8vw, .4rem);
   margin: 0 auto;
+}
+
+/* 上辺をテープで留めた写真の影は下の両隅で広がる。 */
+main .article .polaroid-stage::before {
+  content: "";
+  position: absolute;
+  bottom: -.8rem;
+  left: 50%;
+  width: min(100%, var(--article-reading-width));
+  height: 3.25rem;
+  background:
+    radial-gradient(ellipse 36% 46% at 24% 47%, rgba(62, 41, 22, .40), transparent),
+    radial-gradient(ellipse 32% 50% at 77% 48%, rgba(62, 41, 22, .44), transparent);
+  transform: translateX(-50%) rotate(var(--photo-angle));
+  filter: blur(4px);
+  pointer-events: none;
 }
 
 main .article .detail-polaroid {
   position: relative;
-  width: min(100%, 820px);
   margin: 0;
-  padding: clamp(0.75rem, 2vw, 1.125rem) clamp(0.75rem, 2vw, 1.125rem) clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(.78rem, 1.8vw, 1.05rem) clamp(.78rem, 1.8vw, 1.05rem) clamp(1.25rem, 3vw, 2rem);
   background:
-    linear-gradient(180deg, #ffffff 0%, #fffdf9 62%, #fff7ec 100%);
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  border-radius: 4px;
+    linear-gradient(rgba(255, 255, 255, .68), rgba(255, 255, 255, .58)),
+    var(--paper-grain) 0 0 / 100px 100px,
+    linear-gradient(108deg, #f6f5f1, #fff 7%, #fff 32%, #f8f7f3 72%, #fff 96%, #efede8);
+  border: 1px solid rgba(141, 124, 96, .17);
+  border-radius: 1.5px;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 12px 24px rgba(132, 92, 106, 0.14),
-    0 3px 8px rgba(132, 92, 106, 0.08);
-  transform: rotate(-0.55deg);
-}
-
-main .article .detail-polaroid::before {
-  display: none;
+    inset 1px 1px 0 #fff,
+    1px 1px 0 #c7c3b8,
+    1px 2px 2px rgba(74, 54, 33, .18),
+    0.2rem 0.28rem 0.46rem rgba(92, 76, 83, 0.055),
+    3px 5px 9px rgba(89, 68, 43, .1);
+  transform: rotate(var(--photo-angle));
 }
 
 main .article .polaroid-tape {
-  display: none;
   position: absolute;
-  width: clamp(7.5rem, 18vw, 10.5rem);
-  height: clamp(1.55rem, 3vw, 2rem);
-  background: rgba(246, 168, 192, 0.42);
-  border-left: 1px dashed rgba(255, 255, 255, 0.58);
-  border-right: 1px dashed rgba(255, 255, 255, 0.58);
-  box-shadow: 0 2px 4px rgba(132, 92, 106, 0.12);
   pointer-events: none;
   z-index: 2;
+}
+
+main .article .polaroid-tape-top,
+main .sidebar .sidetoc::before {
+  --tape-angle: -4deg;
+  --tape-height: clamp(1.6rem, 3.8vw, 2.3rem);
+  top: calc(var(--tape-height) / -2);
+  left: 50%;
+  width: clamp(7.4rem, 21vw, 11.75rem);
+  height: var(--tape-height);
+  transform: translateX(-50%) rotate(var(--tape-angle));
+  border: 0;
+  background:
+    var(--paper-grain) 40% 50% / 120px 120px,
+    linear-gradient(102deg, rgba(255, 244, 240, .26), transparent 18% 78%, rgba(255, 239, 223, .24)),
+    linear-gradient(70deg, transparent 70%, rgba(173, 69, 73, .14) 71%, rgba(255, 252, 240, .38) 72%, transparent 74%),
+    rgba(247, 146, 170, .6);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .6), inset 0 -1px rgba(147, 64, 54, .24);
+  clip-path: polygon(2% 0, 99% 0, 98.5% 9%, 100% 17%, 98.7% 25%, 99.2% 35%,
+    98% 42%, 99% 49%, 98.4% 57%, 99.8% 66%, 99% 73%, 100% 81%, 99% 88%, 99.6% 100%,
+    0 100%, 1% 87%, 0 78%, 1.1% 71%, .5% 65%, 1.8% 54%, .6% 42%, 1.3% 36%, .3% 30%, 1.6% 23%, .8% 13%);
+}
+
+/* 斜めに貼っても折れ目だけは写真の縁と平行にする。 */
+main .article .polaroid-tape-top::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 4px) -2% auto;
+  height: 6px;
+  transform: rotate(calc(-1 * var(--tape-angle)));
+  background: linear-gradient(transparent, rgba(140, 66, 37, .16) 42%, rgba(255, 253, 244, .44) 63%, transparent);
 }
 
 main .article .polaroid-photo-frame {
@@ -1299,31 +1340,32 @@ main .article .polaroid-tag-note {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.72rem;
+  gap: .92rem;
   pointer-events: none;
 }
 
 main .article .polaroid-tag-label {
   --index-paper: #f4c5d0;
-  --index-ink: #644349;
+  --index-ink: #563a40;
+  --curl: .32rem;
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: clamp(7.2rem, 14vw, 8.25rem);
-  min-height: 2.12rem;
-  padding: 0.42rem 0.85rem;
+  min-width: clamp(7.65rem, 14vw, 8.65rem);
+  min-height: 2.26rem;
+  padding: .44rem .9rem .46rem 1.25rem;
   color: var(--index-ink);
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: .9rem;
+  font-weight: 400;
   line-height: 1.3;
   text-align: center;
   white-space: nowrap;
   transform-origin: left center;
-  transform: rotate(-1.1deg);
+  transform: rotate(-1.55deg);
 }
 
 /* 糊の付いた左端は透けて少し濃く、右端は紙が反って光を受ける。 */
@@ -1331,44 +1373,50 @@ main .article .polaroid-tag-label::before {
   content: "";
   position: absolute;
   display: block;
-  inset: 0;
+  inset: calc(-1 * var(--curl)) 0 0;
   z-index: -1;
   pointer-events: none;
   background:
-    var(--paper-grain),
-    linear-gradient(90deg, rgba(113, 72, 25, 0.1), rgba(122, 80, 34, 0.055) 19%,
-      rgba(120, 70, 30, 0.09) 20%, transparent 22%),
-    linear-gradient(100deg, transparent 40%, rgba(255, 255, 250, 0.24) 78%,
-      rgba(255, 255, 250, 0.36) 91%, rgba(149, 90, 38, 0.06)),
-    var(--index-paper);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(97, 65, 30, 0.13);
-  clip-path: polygon(0 0, 55% 1%, 81% 0, 100% 2%, 99% 94%, 88% 97%, 67% 100%, 0 100%);
+    var(--paper-grain) 20% 50% / 152px 152px,
+    linear-gradient(180deg, transparent var(--curl), rgba(255, 255, 255, .6) var(--curl), transparent calc(var(--curl) + 1px)),
+    linear-gradient(90deg, rgba(107, 59, 23, .2), rgba(148, 92, 36, .09) 4% 18%,
+      rgba(111, 64, 30, .16) 19%, rgba(255, 255, 245, .17) 20%, transparent 24%),
+    linear-gradient(98deg, transparent 34%, rgba(129, 79, 18, .075) 59%,
+      rgba(255, 255, 253, .16) 79%, rgba(255, 253, 235, .43) 91%, rgba(145, 87, 35, .08)),
+    color-mix(in srgb, var(--index-paper) 96%, transparent);
+  filter: saturate(1.38);
+  box-shadow: inset 0 -1px 0 rgba(97, 65, 30, .25);
+  clip-path: polygon(0 var(--curl), 55% var(--curl), 74% calc(.9 * var(--curl)),
+    88% calc(.6 * var(--curl)), 100% 0, 98.5% calc(100% - var(--curl)),
+    89% calc(100% - .48 * var(--curl)), 76% calc(100% - .12 * var(--curl)), 62% 100%, 0 100%);
 }
 
 main .article .polaroid-tag-label::after {
   content: "";
   position: absolute;
   display: block;
-  inset: 12% 3% 0 1px;
+  inset: 16% 0 1px 2%;
   z-index: -2;
   pointer-events: none;
   transform-origin: left bottom;
-  transform: rotate(2.3deg);
-  background: linear-gradient(90deg, rgba(65, 40, 18, 0.15), rgba(69, 42, 20, 0.29));
-  filter: blur(2px);
-  border-radius: 0 0 12% 0;
+  transform: translateY(calc(.42 * var(--curl))) rotate(2.8deg);
+  background: linear-gradient(90deg, rgba(67, 40, 24, .12) 16%, rgba(65, 43, 27, .46) 73%, rgba(66, 40, 20, .33));
+  filter: blur(2.6px);
+  border-radius: 0 0 14% 0;
 }
 
 main .article .polaroid-tag-label:nth-child(2) {
   --index-paper: #f5e392;
-  --index-ink: #625629;
-  transform: translateX(-0.28rem) rotate(1.45deg);
+  --index-ink: #594720;
+  --curl: .17rem;
+  transform: translateX(-.46rem) rotate(2.15deg);
 }
 
 main .article .polaroid-tag-label:nth-child(3) {
   --index-paper: #cfe4d5;
-  --index-ink: #486256;
-  transform: rotate(-0.35deg);
+  --index-ink: #374f46;
+  --curl: .24rem;
+  transform: rotate(-.6deg);
 }
 
 main .article #eyecatch.article-desk-hero .vt-hero {
@@ -1599,19 +1647,12 @@ main .sidebar .sidetoc {
 }
 
 main .sidebar .sidetoc::before {
+  --tape-angle: -2.4deg;
+  --tape-height: 1.15rem;
   content: "";
   position: absolute;
-  top: -0.68rem;
-  left: 50%;
   width: 5.8rem;
-  height: 1.15rem;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent 24% 76%, rgba(255, 255, 255, 0.16)),
-    rgba(246, 168, 192, 0.38);
-  border-left: 1px dashed rgba(255, 255, 255, 0.54);
-  border-right: 1px dashed rgba(255, 255, 255, 0.54);
-  box-shadow: 0 2px 4px rgba(116, 95, 104, 0.08);
-  transform: translateX(-50%) rotate(-2.4deg);
+  opacity: .8;
   pointer-events: none;
 }
 
@@ -1635,56 +1676,6 @@ main .sidebar .sidetoc::before {
     border-right: 0;
     border-radius: 0;
   }
-}
-
-main .article #eyecatch.article-desk-hero {
-  margin: 0 0 clamp(0.95rem, 2.6vw, 1.6rem);
-  padding: 0;
-}
-
-main .article .polaroid-stage {
-  align-items: start;
-  padding: clamp(0.1rem, 0.8vw, 0.4rem) 0;
-}
-
-main .article .detail-polaroid {
-  width: min(100%, 820px);
-  padding:
-    clamp(0.78rem, 1.8vw, 1.05rem)
-    clamp(0.78rem, 1.8vw, 1.05rem)
-    clamp(1.25rem, 3vw, 2rem);
-  background: linear-gradient(180deg, #ffffff 0%, #fffdf8 62%, #fff4e7 100%);
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  border-radius: 3px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.86) inset,
-    0 1.15rem 2rem rgba(116, 95, 104, 0.18),
-    0 0.22rem 0.45rem rgba(116, 95, 104, 0.1);
-  transform: rotate(-0.8deg);
-}
-
-main .article .polaroid-tape {
-  display: block;
-}
-
-main .article .polaroid-tape-top {
-  top: -0.92rem;
-  left: 50%;
-  width: clamp(7rem, 18vw, 10.25rem);
-  height: clamp(1.35rem, 3vw, 1.9rem);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.24), transparent 22% 78%, rgba(255, 255, 255, 0.2)),
-    rgba(246, 168, 192, 0.42);
-  border-left: 1px dashed rgba(255, 255, 255, 0.65);
-  border-right: 1px dashed rgba(255, 255, 255, 0.65);
-  transform: translateX(-50%) rotate(-3.2deg);
-}
-
-main .article #eyecatch.article-desk-hero .vt-hero {
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: 2px;
-  box-shadow: none;
 }
 
 main .article .polaroid-caption {
@@ -1748,28 +1739,6 @@ main .sidebar .sidetoc {
 
 }
 
-main .article #eyecatch.article-desk-hero {
-  margin-top: clamp(0.35rem, 1vw, 0.8rem);
-}
-
-main .article #eyecatch.article-desk-hero::before {
-  opacity: 0.45;
-  filter: blur(14px);
-}
-
-main .article .polaroid-stage {
-  padding-top: clamp(0.25rem, 1.2vw, 0.8rem);
-}
-
-main .article .detail-polaroid {
-  background: #fff;
-  border-color: rgba(207, 191, 176, 0.36);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.72) inset,
-    0.07rem 0.09rem 0.16rem rgba(92, 76, 83, 0.1),
-    0.2rem 0.28rem 0.46rem rgba(92, 76, 83, 0.055);
-}
-
 main .article .article-paper {
   background: transparent;
   border: 0;
@@ -1780,11 +1749,15 @@ main .article .article-paper {
   /* 狭い画面は上綴じにして、本文の左右の余白をそのまま保つ。 */
   main .article .article-notebook {
     --punch-x: 50%;
-    --punch-y: 0.79rem;
-    --punch-radius: 0.3rem;
-    --punch-step: 2.2rem;
-    --margin-line: 0.68rem;
-    --rule-spacing: 1.9rem;
+    --punch-y: .86rem;
+    --punch-radius: .375rem;
+    --punch-step: 1.65rem;
+    --paper-heading: none;
+    --rule-top: 1.65rem;
+    --rule-left: .62rem;
+    --rule-right: .62rem;
+    --reading-size: .96rem;
+    --reading-line-height: 1.9;
   }
 
   main .article .article-notebook::before,
@@ -1815,6 +1788,7 @@ main .article .article-paper {
   }
 
   main .article .polaroid-stage {
+    --photo-angle: 0deg;
     width: 100%;
     justify-items: start;
     align-items: start;
@@ -1835,18 +1809,22 @@ main .article .article-paper {
     justify-content: flex-start;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 0.68rem;
+    margin-top: .96rem;
     padding-right: 0;
   }
 
   main .article .polaroid-tag-label {
-    min-width: auto;
+    min-width: min(6rem, 100%);
     min-height: 1.7rem;
     margin-right: 0;
-    padding: 0.32rem 0.68rem 0.32rem 0.9rem;
-    font-size: 0.7rem;
+    padding: .3rem .72rem .3rem 1.06rem;
+    font-size: .78rem;
     line-height: 1.25;
-    transform: none !important;
+    transform: rotate(-2deg);
+  }
+
+  main .article .polaroid-tag-label:nth-child(2) {
+    transform: rotate(1.6deg);
   }
 
   main .article #eyecatch.article-desk-hero .article-title {
@@ -1881,8 +1859,8 @@ main .article .article-paper > div {
   --article-line-snap-offset: 1.64rem;
   max-width: 43.5rem;
   color: #51444a;
-  font-size: clamp(0.98rem, 0.35vw + 0.9rem, 1.05rem);
-  line-height: 1.9;
+  font-size: var(--reading-size);
+  line-height: var(--reading-line-height);
   overflow-wrap: anywhere;
 }
 
@@ -2083,8 +2061,6 @@ main .article .article-paper summary {
 
   main .article .article-paper > div {
     padding-left: 0;
-    font-size: 0.96rem;
-    line-height: 1.85;
   }
 
   main .article .article-paper h2 {
@@ -2274,7 +2250,7 @@ main .article .article-paper li #{$article-image}:not(.ogpcard img) {
     width: calc(100% - 0.5rem);
     max-width: calc(100% - 0.5rem);
     margin-bottom: 2rem;
-    padding: 1.5rem 0.65rem 1.75rem;
+    padding: 2.15rem 0.65rem 1.75rem;
   }
 
   .game-wrapper main .article .detail-polaroid,

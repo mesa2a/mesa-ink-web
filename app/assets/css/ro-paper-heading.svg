@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="16" viewBox="0 0 176 16">
+  <g fill="#6c91a3" font-family="Arial, sans-serif" font-size="10" opacity=".8">
+    <text x="0" y="11">No.</text>
+    <text x="69" y="11">Date</text>
+    <path d="M20 12.5h38m36 0h82m-51-2 4-8m20 8 4-8" fill="none" stroke="#6c91a3" stroke-width=".7"/>
+  </g>
+</svg>

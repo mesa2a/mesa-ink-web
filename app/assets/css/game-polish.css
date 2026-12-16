@@ -9,9 +9,11 @@
 
 /* A shared reading rhythm, scoped away from cards and character dialogue. */
 .game-wrapper main .article .article-paper > div {
-  --reading-line-height: 1.95;
   --reading-paragraph-gap: 1.4rem;
-  line-height: var(--reading-line-height);
+}
+/* インクのすぐ周囲だけ罫線を薄くし、文字の細い払いが埋もれないようにする。 */
+.game-wrapper main .article .article-paper > div > :is(p, ul, ol) {
+  text-shadow: 0 0 2px #fffef9, 0 0 3px #fffef9;
 }
 .game-wrapper main .article .article-paper > div > p {
   line-height: var(--reading-line-height);
@@ -42,7 +44,6 @@
 }
 @media (max-width: 768px) {
   .game-wrapper main .article .article-paper > div {
-    --reading-line-height: 1.9;
     --reading-paragraph-gap: 1.25rem;
   }
   .game-wrapper main .article .article-paper > div > h2 {
@@ -80,7 +81,6 @@
 }
 
 /* Light falls from the upper left across the paper, photos and small notes. */
-.game-wrapper main .article .detail-polaroid,
 .game-wrapper main .article .pagination-card,
 .game-wrapper main .article .related-card {
   box-shadow: var(--desk-photo-shadow);
