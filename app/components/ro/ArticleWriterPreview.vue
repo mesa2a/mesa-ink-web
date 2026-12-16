@@ -16,8 +16,10 @@
       </div>
       <h1>{{ title || '記事タイトル' }}</h1>
       <p v-if="description" class="preview-description">{{ description }}</p>
-      <div v-if="body.trim()" class="draft-preview-content content_doc">
-        <MDC :value="body" />
+      <div v-if="body.trim()" class="draft-preview-content">
+        <MDC v-slot="{ body: parsed, data }" :value="body">
+          <MDCRenderer v-if="parsed" :body="parsed" :data="data" :components="previewComponents" />
+        </MDC>
       </div>
       <div v-else class="preview-empty">
         <FileText :size="32" />
@@ -28,8 +30,17 @@
 </template>
 
 <script setup lang="ts">
+import { defineAsyncComponent, type AsyncComponentLoader, type Component, type DefineComponent } from 'vue'
 import { Eye, FileText } from 'lucide-vue-next'
 import { DEFAULT_RO_PAPER_CONDITION, type RoPaperCondition } from '~/utils/roPaper'
+
+// MDCは記事中の属性から各部品に必要なpropsを渡す。
+const previewBlock = (load: AsyncComponentLoader<Component>) => defineAsyncComponent(load) as DefineComponent
+const previewComponents = {
+  'character-dialog': previewBlock(() => import('~/components/content/CharacterDialog.vue')),
+  'cardinal-survey-dashboard': previewBlock(() => import('~/components/content/CardinalSurveyDashboard.vue')),
+  table: previewBlock(() => import('~/components/content/ProseTable.vue')),
+}
 
 withDefaults(defineProps<{
   paperCondition?: RoPaperCondition

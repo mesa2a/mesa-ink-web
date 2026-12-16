@@ -8,15 +8,26 @@
       <div class="hero-copy">
         <span class="hero-kicker"><Sparkles :size="15" /> WRITING DESK</span>
         <h1>記事作成アシスタント</h1>
-        <p>書くことだけに集中して、ブログで使えるMarkdownをすぐに完成させられます。</p>
+        <p v-if="existing">記事を選んで、ルーズリーフの状態だけを変更できます。</p>
+        <p v-else>書くことだけに集中して、ブログで使えるMarkdownをすぐに完成させられます。</p>
       </div>
-      <div class="save-state" aria-live="polite">
+      <div v-if="!existing" class="save-state" aria-live="polite">
         <CloudCheck :size="17" /> 下書きは自動保存されます
       </div>
     </header>
 
     <main class="writer-shell">
-      <section class="meta-panel" aria-labelledby="article-settings-title">
+      <div class="writer-modes" role="group" aria-label="作業の切り替え">
+        <button type="button" :aria-pressed="!existing" @click="existing = false">
+          <PencilLine :size="16" /> 新規記事・下書き
+        </button>
+        <button type="button" :aria-pressed="existing" @click="existing = true">
+          <NotebookPen :size="16" /> 既存記事の用紙
+        </button>
+      </div>
+
+      <ExistingArticlePaper v-if="existing" />
+      <section v-if="!existing" class="meta-panel" aria-labelledby="article-settings-title">
         <div class="panel-heading">
           <div>
             <span class="step-label">STEP 1</span>
@@ -64,7 +75,7 @@
         </div>
       </section>
 
-      <section class="compose-panel" aria-labelledby="compose-title">
+      <section v-if="!existing" class="compose-panel" aria-labelledby="compose-title">
         <div class="panel-heading compose-heading">
           <div>
             <span class="step-label">STEP 2</span>
@@ -120,7 +131,7 @@
         </div>
       </section>
 
-      <section class="export-panel" aria-labelledby="export-title">
+      <section v-if="!existing" class="export-panel" aria-labelledby="export-title">
         <div class="export-copy">
           <span class="step-label">STEP 3</span>
           <h2 id="export-title">できあがった記事を保存</h2>
@@ -154,6 +165,7 @@ import {
   Link2,
   List,
   MessageCircle,
+  NotebookPen,
   PencilLine,
   RotateCcw,
   Sparkles,
@@ -229,6 +241,7 @@ const { data: draft, clear: clearStoredDraft, loadFromStorage } = useLocalStorag
   { debounce: 450, sanitize: sanitizeDraft, version: 1 }
 )
 
+const existing = ref(false)
 const bodyEditor = ref<HTMLTextAreaElement | null>(null)
 const mobileView = ref<'edit' | 'preview'>('edit')
 const copyState = ref<'idle' | 'copied'>('idle')
