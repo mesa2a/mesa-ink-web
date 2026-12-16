@@ -80,9 +80,6 @@
 }
 
 /* Light falls from the upper left across the paper, photos and small notes. */
-.game-wrapper main .article .article-notebook {
-  box-shadow: var(--desk-sheet-shadow);
-}
 .game-wrapper main .article .detail-polaroid,
 .game-wrapper main .article .pagination-card,
 .game-wrapper main .article .related-card {
@@ -98,9 +95,6 @@
 }
 .game-wrapper main .sidebar .sidetoc {
   box-shadow: var(--desk-sheet-shadow);
-}
-.game-wrapper main .article .polaroid-tag-label::after {
-  box-shadow: 1px 3px 4px rgba(92, 76, 83, .18);
 }
 
 /* Thin highlighter strokes leave the handwritten headings easy to read. */
