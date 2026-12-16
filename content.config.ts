@@ -1,4 +1,5 @@
 import { defineContentConfig, defineCollection, z } from '@nuxt/content'
+import { DEFAULT_RO_PAPER_CONDITION, RO_PAPER_CONDITIONS } from './app/utils/roPaper'
 
 const dateLike = z.union([z.string(), z.date()])
 
@@ -40,6 +41,7 @@ export default defineContentConfig({
         chara: z.string().optional().default(''),
         ogp_image: z.string().optional().default(''),
         article_number: z.number(),
+        paper_condition: z.enum(RO_PAPER_CONDITIONS).default(DEFAULT_RO_PAPER_CONDITION),
         isArchived: z.boolean().optional().default(false),
       }),
     }),

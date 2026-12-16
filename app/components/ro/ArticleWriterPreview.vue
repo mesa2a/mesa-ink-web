@@ -5,7 +5,7 @@
       <span><Eye :size="15" /> プレビュー</span>
       <span class="preview-note">実際の表示に近い見た目です</span>
     </div>
-    <article class="preview-paper">
+    <article class="preview-paper article-notebook" :data-paper="paperCondition">
       <div v-if="eyecatch" class="preview-eyecatch">
         <img :src="eyecatch" alt="" @error="emit('image-error')" />
         <span v-if="imageLoadFailed">画像を読み込めませんでした</span>
@@ -29,8 +29,10 @@
 
 <script setup lang="ts">
 import { Eye, FileText } from 'lucide-vue-next'
+import { DEFAULT_RO_PAPER_CONDITION, type RoPaperCondition } from '~/utils/roPaper'
 
-defineProps<{
+withDefaults(defineProps<{
+  paperCondition?: RoPaperCondition
   mobileHidden: boolean
   eyecatch: string
   imageLoadFailed: boolean
@@ -39,7 +41,7 @@ defineProps<{
   title: string
   description: string
   body: string
-}>()
+}>(), { paperCondition: DEFAULT_RO_PAPER_CONDITION })
 
 const emit = defineEmits<{
   'image-error': []

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="156" height="110" viewBox="0 0 156 110">
+  <defs>
+    <!-- 乾くと中心の色が抜け、水際にだけ顔料が残る。 -->
+    <radialGradient id="wash">
+      <stop stop-color="#f9fbff" stop-opacity=".12"/>
+      <stop offset=".55" stop-color="#bdd3e4" stop-opacity=".19"/>
+      <stop offset=".86" stop-color="#7d9ab7" stop-opacity=".25"/>
+      <stop offset=".93" stop-color="#849aad" stop-opacity=".44"/>
+      <stop offset=".96" stop-color="#aab4b5" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#7088a5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bleed">
+      <stop stop-color="#576e98" stop-opacity=".34"/>
+      <stop offset=".52" stop-color="#669bc4" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#84b7d3" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="wick" x="-15%" y="-20%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".085 .11" numOctaves="4" seed="5" result="fibres"/>
+      <feDisplacementMap in="SourceGraphic" in2="fibres" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".4"/>
+    </filter>
+    <g id="pool">
+      <ellipse rx="30" ry="32" fill="url(#wash)"/>
+      <path d="M-26 -9C-21 -33 8 -39 23 -18M27 5Q22 30 -2 30Q-22 28 -26 11"
+            stroke="#607b92" stroke-opacity=".31" stroke-width="1.2" fill="none"/>
+      <path d="M-25 2Q-24 19 -11 23M8 27Q23 21 24 7" fill="none"
+            stroke="#fff" stroke-opacity=".84" stroke-width="1.5"/>
+      <ellipse cx="17" cy="17" rx="17" ry="12" fill="url(#bleed)"/>
+    </g>
+  </defs>
+  <g filter="url(#wick)">
+    <use xlink:href="#pool" transform="translate(48 42) rotate(22)"/>
+    <use xlink:href="#pool" transform="translate(66 61) scale(.65 .78) rotate(50)" opacity=".63"/>
+    <use xlink:href="#pool" transform="translate(123 82) scale(.52 .58) rotate(112)"/>
+    <use xlink:href="#pool" transform="translate(96 19) scale(.21)"/>
+    <ellipse cx="126" cy="55" rx="4" ry="5" fill="url(#wash)"/>
+    <ellipse cx="21" cy="74" rx="5" ry="6" fill="url(#wash)"/>
+  </g>
+</svg>

@@ -11,7 +11,7 @@
         <div class="article-main">
           <article class="article">
             <template v-if="articleData">
-              <div class="article-notebook">
+              <div class="article-notebook" :data-paper="normalizeRoPaperCondition(articleData.paper_condition)">
                 <div id="eyecatch" class="article-desk-hero">
                 <section class="polaroid-stage" aria-labelledby="article-title">
                   <figure class="detail-polaroid">
@@ -110,6 +110,7 @@
 import ProseTable from '~/components/content/ProseTable.vue'
 import { formatToJapaneseDate } from '~/utils/dateFormat'
 import { serializeJsonLd } from '~/utils/jsonLd'
+import { normalizeRoPaperCondition } from '~/utils/roPaper'
 
 defineOptions({ inheritAttrs: false })
 

@@ -1,3 +1,5 @@
+import { normalizeRoPaperCondition, type RoPaperCondition } from './roPaper'
+
 export interface ArticleDraft {
   title: string
   description: string
@@ -5,6 +7,7 @@ export interface ArticleDraft {
   updatedAt: string
   tags: string
   eyecatch: string
+  paperCondition?: RoPaperCondition
   articleNumber: number
   body: string
 }
@@ -41,6 +44,7 @@ export const createArticleMarkdown = (draft: ArticleDraft): string => {
   if (draft.eyecatch.trim()) lines.push(`eyecatch: ${yamlString(draft.eyecatch)}`)
 
   lines.push(
+    `paper_condition: ${normalizeRoPaperCondition(draft.paperCondition)}`,
     `article_number: ${Math.max(1, Math.trunc(Number(draft.articleNumber) || 1))}`,
     'isArchived: false',
     '---',

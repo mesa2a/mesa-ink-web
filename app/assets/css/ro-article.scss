@@ -1,3 +1,5 @@
+@use './ro-paper';
+
 // 記事ページ共通スタイル
 // このファイルはメインサイトとゲームセクションで共有されます
 
@@ -1140,107 +1142,6 @@ code {
   }
 }
 
-.game-wrapper .main-container {
-  --paper-grain: url('./ro-paper-grain.svg');
-}
-
-/* 記事を載せる紙。穴のマスクは紙面だけにかけ、写真や付箋は切り抜かない。 */
-main .article .article-notebook {
-  --paper-heading: url('./ro-paper-heading.svg');
-  --crease-height: clamp(34rem, 75vw, 54rem);
-  --reading-size: clamp(.98rem, .35vw + .9rem, 1.05rem);
-  --reading-line-height: 1.95;
-  --rule-spacing: calc(var(--reading-size) * var(--reading-line-height));
-  --rule-top: 2.4rem;
-  --margin-line: clamp(2.85rem, 4.35vw, 3.35rem);
-  --rule-left: var(--margin-line);
-  --rule-right: clamp(1rem, 2.4vw, 1.65rem);
-  --punch-x: clamp(1.4rem, 2vw, 1.7rem);
-  --punch-y: 50%;
-  --punch-radius: 0.6rem;
-  --punch-step: 2.55rem;
-  position: relative;
-  isolation: isolate;
-  padding: clamp(2.65rem, 4.2vw, 3.15rem) clamp(1rem, 3vw, 2.2rem)
-    clamp(1.8rem, 4vw, 3rem) clamp(3.75rem, 5.8vw, 4.75rem);
-  border: 1px solid rgba(116, 97, 73, 0.18);
-  border-radius: 1px 2px 5px 1px;
-  box-shadow:
-    1px 1px 0 #c2b8a7,
-    1px 2px 0 #fffdf5,
-    2px 3px 1px rgba(99, 77, 55, 0.27),
-    3px 5px 5px -2px rgba(83, 66, 46, 0.19),
-    7px 12px 22px -6px rgba(80, 57, 36, 0.24);
-}
-
-main .article .article-notebook::after,
-main .article .article-notebook::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  display: block;
-  pointer-events: none;
-  mask-size: 100% var(--punch-step);
-  mask-repeat: no-repeat round;
-}
-
-main .article .article-notebook::before {
-  border-radius: inherit;
-  // 紙の浮きは縁の数pxだけ。穴の位置や本文のレイアウトは動かさない。
-  clip-path: polygon(0 3px, 4% 1px, 11% 3px, 27% 0, 64% 1px, 81% 0, 95% 2px, 99% 0,
-    100% 5px, calc(100% - 2px) 4rem, 100% 10rem, 100% calc(100% - 7rem),
-    calc(100% - 3px) calc(100% - 2rem), 100% calc(100% - 9px), 96% calc(100% - 3px),
-    83% 100%, 40% calc(100% - 2px), 8% 100%, 0 calc(100% - 3px),
-    2px calc(100% - 8rem), 0 42%, 0 11rem, 2px 5rem);
-  // 余白を空けて、見出し欄と目盛り、横罫、紙の順に重ねる。
-  background:
-    var(--paper-grain),
-    url('./ro-paper-wrinkles.svg') left top / 100% var(--crease-height) repeat-y,
-    linear-gradient(127deg, transparent 12%, rgba(82, 64, 41, .14) 21%, #fff 23%, transparent 26%)
-      left top / 9rem 6rem no-repeat,
-    linear-gradient(44deg, transparent 53%, rgba(96, 77, 51, .14) 72%, #fff 74%, transparent 88%)
-      right top / 7rem 5rem no-repeat,
-    linear-gradient(147deg, transparent 60%, rgba(92, 71, 47, .18) 76%, #fff 78%, transparent 85%)
-      right bottom / 9rem 6rem no-repeat,
-    var(--paper-heading) right var(--rule-right) top calc(var(--rule-top) - 1.35rem) / 11rem 1rem no-repeat,
-    linear-gradient(90deg, rgba(209, 120, 120, .52), rgba(215, 128, 128, .35))
-      var(--rule-left) var(--rule-top) / 1px calc(100% - var(--rule-top) - 1rem) no-repeat,
-    repeating-linear-gradient(90deg, #95b6c1 0 1px, transparent 1px 1.25rem)
-      var(--rule-left) calc(var(--rule-top) - 2px) / calc(100% - var(--rule-left) - var(--rule-right)) 3px no-repeat,
-    linear-gradient(#9ebdca, #9ebdca)
-      var(--rule-left) var(--rule-top) / calc(100% - var(--rule-left) - var(--rule-right)) 1px no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 calc(var(--rule-spacing) - 1px),
-      rgba(81, 137, 162, .17) calc(var(--rule-spacing) - 1px) var(--rule-spacing))
-      var(--rule-left) var(--rule-top) / calc(100% - var(--rule-left) - var(--rule-right)) calc(100% - var(--rule-top) - 1rem) no-repeat,
-    radial-gradient(ellipse 16rem 6rem at 98% 100%, rgba(152, 122, 85, .14), transparent),
-    radial-gradient(ellipse 22rem 20rem at 0 0, #fff, transparent),
-    linear-gradient(90deg, #e9e4d9, #fffefa 1.6%, #f6f4ed 3.6%, #fffefa 9%,
-      #fffefa 57%, #fcfaf3 84%, #f3f0e7 97%, #fffdf6);
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(128, 94, 55, 0.12);
-  mask-image: radial-gradient(circle at var(--punch-x) var(--punch-y),
-    transparent calc(var(--punch-radius) - 0.5px), #000 calc(var(--punch-radius) + 0.5px));
-}
-
-/* 穴の内側だけに落ちる影。紙と同じ間隔で繰り返し、端に半端な穴を残さない。 */
-main .article .article-notebook::after {
-  width: var(--margin-line);
-  background-image:
-    radial-gradient(circle at calc(var(--punch-x) + 1px) calc(var(--punch-y) + 1.5px),
-      rgba(120, 92, 58, .12) calc(var(--punch-radius) - 4px), rgba(92, 67, 43, .28) calc(var(--punch-radius) - 1px),
-      rgba(73, 55, 39, .60) var(--punch-radius)),
-    radial-gradient(circle at var(--punch-x) var(--punch-y),
-      transparent calc(var(--punch-radius) - .6px), #fff var(--punch-radius));
-  background-size: 100% var(--punch-step);
-  background-repeat: no-repeat round;
-  mask-image: radial-gradient(circle at var(--punch-x) var(--punch-y),
-    #000 calc(var(--punch-radius) - .45px), transparent calc(var(--punch-radius) + .5px));
-}
-
-main .article .article-notebook > * {
-  position: relative;
-  z-index: 2;
-}
-
 main .article #eyecatch.article-desk-hero {
   position: relative;
   margin: clamp(0.35rem, 1vw, 0.8rem) 0 clamp(0.95rem, 2.6vw, 1.6rem);
@@ -1433,25 +1334,8 @@ main .article .polaroid-tag-label:nth-child(3) {
   transform: rotate(-.6deg);
 }
 
-/* かすれの下に濃さを保証する層を残す。印刷とコントラスト指定時は通常の文字。 */
-@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  main .article .article-notebook .article-title,
-  main .article .article-notebook .polaroid-tag-ink,
-  main .article .article-paper > div > :is(h2, h3):not(:focus-within),
-  main .article .article-paper > div > p:not(:has(*)) {
-    --ink-floor: .28;
-    --ink-base: rgba(0, 0, 0, var(--ink-floor));
-    mask-image: url('./ro-dry-ink.svg'), linear-gradient(var(--ink-base), var(--ink-base));
-  }
-
-  main .article .article-notebook .polaroid-tag-ink {
-    --ink-floor: .54;
-    min-width: 0;
-  }
-
-  main .article .article-paper > div > p:not(:has(*)) {
-    --ink-floor: .78;
-  }
+main .article .polaroid-tag-ink {
+  min-width: 0;
 }
 
 main .article #eyecatch.article-desk-hero .vt-hero {
@@ -1612,6 +1496,10 @@ main .article .polaroid-date-updated .polaroid-date-label {
 }
 
 main .article #eyecatch.article-desk-hero .article-title {
+  // IT記事の登場演出を待たず、写真のキャプションとして表示する。
+  opacity: 1;
+  min-height: 0;
+  box-shadow: none;
   position: static !important;
   display: block !important;
   grid-column: 1 / -1;
@@ -1781,33 +1669,6 @@ main .article .article-paper {
 }
 
 @media (max-width: 768px) {
-  /* 狭い画面は上綴じにして、本文の左右の余白をそのまま保つ。 */
-  main .article .article-notebook {
-    --punch-x: 50%;
-    --punch-y: .86rem;
-    --punch-radius: .375rem;
-    --punch-step: 1.65rem;
-    --paper-heading: none;
-    --rule-top: 1.65rem;
-    --rule-left: .62rem;
-    --rule-right: .62rem;
-    --reading-size: .96rem;
-    --reading-line-height: 1.9;
-  }
-
-  main .article .article-notebook::before,
-  main .article .article-notebook::after {
-    mask-size: var(--punch-step) 100%;
-    mask-repeat: round no-repeat;
-  }
-
-  main .article .article-notebook::after {
-    width: auto;
-    height: 1.55rem;
-    background-size: var(--punch-step) 100%;
-    background-repeat: round no-repeat;
-  }
-
   main .article .polaroid-stage,
   main .article .detail-polaroid,
   main .article .article-paper {
@@ -2171,6 +2032,7 @@ main .article .article-paper li #{$article-image}:not(.ogpcard img) {
 
 .game-wrapper main .article {
   min-width: 0;
+  overflow-x: visible;
 }
 
 .game-wrapper .main-content > .breadcrumb-nav {

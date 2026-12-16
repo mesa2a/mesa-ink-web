@@ -59,6 +59,8 @@
             <span>アイキャッチ画像</span>
             <input v-model="draft.eyecatch" type="text" placeholder="/eyecatch/example.jpg または https://..." />
           </label>
+
+          <RoPaperPicker v-model="draft.paperCondition" />
         </div>
       </section>
 
@@ -104,6 +106,7 @@
           </div>
 
           <ArticleWriterPreview
+            :paper-condition="draft.paperCondition"
             :mobile-hidden="mobileView !== 'preview'"
             :eyecatch="draft.eyecatch"
             :image-load-failed="imageLoadFailed"
@@ -162,6 +165,7 @@ import {
   parseArticleTags,
   type ArticleDraft,
 } from '~/utils/articleDraft'
+import { DEFAULT_RO_PAPER_CONDITION, normalizeRoPaperCondition } from '~/utils/roPaper'
 
 definePageMeta({
   layout: 'game',
@@ -197,6 +201,7 @@ const defaultDraft = (): ArticleDraft => ({
   updatedAt: '',
   tags: '',
   eyecatch: '',
+  paperCondition: DEFAULT_RO_PAPER_CONDITION,
   articleNumber: (latestArticle.value?.article_number ?? 0) + 1,
   body: '',
 })
@@ -212,6 +217,7 @@ const sanitizeDraft = (value: unknown): ArticleDraft => {
     updatedAt: typeof stored.updatedAt === 'string' ? stored.updatedAt : fallback.updatedAt,
     tags: typeof stored.tags === 'string' ? stored.tags : fallback.tags,
     eyecatch: typeof stored.eyecatch === 'string' ? stored.eyecatch : fallback.eyecatch,
+    paperCondition: normalizeRoPaperCondition(stored.paperCondition),
     articleNumber: Number.isFinite(Number(stored.articleNumber)) ? Number(stored.articleNumber) : fallback.articleNumber,
     body: typeof stored.body === 'string' ? stored.body : fallback.body,
   }
