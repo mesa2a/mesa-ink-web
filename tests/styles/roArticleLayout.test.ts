@@ -7,6 +7,24 @@ const article = postcss.parse(compile('app/assets/css/ro-article.scss', { logger
 const polish = postcss.parse(readFileSync('app/assets/css/game-polish.css', 'utf8'))
 
 describe('RO記事の写真・付箋・関連記事', () => {
+  it('IT記事の登場演出用スタイルが残ってもタイトルと付箋の端を隠さない', () => {
+    const title = new Map<string, string>()
+    const frame = new Map<string, string>()
+    article.walkRules(rule => {
+      if (rule.parent?.type !== 'root') return
+      if (rule.selector === 'main .article #eyecatch.article-desk-hero .article-title') {
+        rule.walkDecls(decl => { title.set(decl.prop, decl.value) })
+      }
+      if (rule.selector === '.game-wrapper main .article') {
+        rule.walkDecls(decl => { frame.set(decl.prop, decl.value) })
+      }
+    })
+    expect(title.get('opacity')).toBe('1')
+    expect(title.get('min-height')).toBe('0')
+    expect(title.get('box-shadow')).toBe('none')
+    expect(frame.get('overflow-x')).toBe('visible')
+  })
+
   it('PCの目次はカードの上端をまたぐテープを切り取らない', () => {
     const toc = postcss.parse(compile('app/assets/css/sidetoc.scss', { logger: Logger.silent }).css)
     const card = new Map<string, string>()
