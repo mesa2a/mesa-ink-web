@@ -1147,6 +1147,7 @@ code {
 /* 記事を載せる紙。穴のマスクは紙面だけにかけ、写真や付箋は切り抜かない。 */
 main .article .article-notebook {
   --paper-heading: url('./ro-paper-heading.svg');
+  --crease-height: clamp(34rem, 75vw, 54rem);
   --reading-size: clamp(.98rem, .35vw + .9rem, 1.05rem);
   --reading-line-height: 1.95;
   --rule-spacing: calc(var(--reading-size) * var(--reading-line-height));
@@ -1172,8 +1173,8 @@ main .article .article-notebook {
     7px 12px 22px -6px rgba(80, 57, 36, 0.24);
 }
 
-main .article .article-notebook::before,
-main .article .article-notebook::after {
+main .article .article-notebook::after,
+main .article .article-notebook::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1185,9 +1186,22 @@ main .article .article-notebook::after {
 
 main .article .article-notebook::before {
   border-radius: inherit;
+  // 紙の浮きは縁の数pxだけ。穴の位置や本文のレイアウトは動かさない。
+  clip-path: polygon(0 3px, 4% 1px, 11% 3px, 27% 0, 64% 1px, 81% 0, 95% 2px, 99% 0,
+    100% 5px, calc(100% - 2px) 4rem, 100% 10rem, 100% calc(100% - 7rem),
+    calc(100% - 3px) calc(100% - 2rem), 100% calc(100% - 9px), 96% calc(100% - 3px),
+    83% 100%, 40% calc(100% - 2px), 8% 100%, 0 calc(100% - 3px),
+    2px calc(100% - 8rem), 0 42%, 0 11rem, 2px 5rem);
   // 余白を空けて、見出し欄と目盛り、横罫、紙の順に重ねる。
   background:
     var(--paper-grain),
+    url('./ro-paper-wrinkles.svg') left top / 100% var(--crease-height) repeat-y,
+    linear-gradient(127deg, transparent 12%, rgba(82, 64, 41, .14) 21%, #fff 23%, transparent 26%)
+      left top / 9rem 6rem no-repeat,
+    linear-gradient(44deg, transparent 53%, rgba(96, 77, 51, .14) 72%, #fff 74%, transparent 88%)
+      right top / 7rem 5rem no-repeat,
+    linear-gradient(147deg, transparent 60%, rgba(92, 71, 47, .18) 76%, #fff 78%, transparent 85%)
+      right bottom / 9rem 6rem no-repeat,
     var(--paper-heading) right var(--rule-right) top calc(var(--rule-top) - 1.35rem) / 11rem 1rem no-repeat,
     linear-gradient(90deg, rgba(209, 120, 120, .52), rgba(215, 128, 128, .35))
       var(--rule-left) var(--rule-top) / 1px calc(100% - var(--rule-top) - 1rem) no-repeat,
@@ -1417,6 +1431,27 @@ main .article .polaroid-tag-label:nth-child(3) {
   --index-ink: #374f46;
   --curl: .24rem;
   transform: rotate(-.6deg);
+}
+
+/* かすれの下に濃さを保証する層を残す。印刷とコントラスト指定時は通常の文字。 */
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  main .article .article-notebook .article-title,
+  main .article .article-notebook .polaroid-tag-ink,
+  main .article .article-paper > div > :is(h2, h3):not(:focus-within),
+  main .article .article-paper > div > p:not(:has(*)) {
+    --ink-floor: .28;
+    --ink-base: rgba(0, 0, 0, var(--ink-floor));
+    mask-image: url('./ro-dry-ink.svg'), linear-gradient(var(--ink-base), var(--ink-base));
+  }
+
+  main .article .article-notebook .polaroid-tag-ink {
+    --ink-floor: .54;
+    min-width: 0;
+  }
+
+  main .article .article-paper > div > p:not(:has(*)) {
+    --ink-floor: .78;
+  }
 }
 
 main .article #eyecatch.article-desk-hero .vt-hero {

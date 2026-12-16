@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="760" height="860" viewBox="0 0 760 860" preserveAspectRatio="none">
+  <defs>
+    <!-- 光が当たる山と、そのすぐ下の細い谷。紙の内側に向けて浅くする。 -->
+    <linearGradient id="slope" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#70583d" stop-opacity="0"/>
+      <stop offset=".29" stop-color="#886f50" stop-opacity=".09"/>
+      <stop offset=".41" stop-color="#655239" stop-opacity=".23"/>
+      <stop offset=".47" stop-color="#fff" stop-opacity=".88"/>
+      <stop offset=".67" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="taper">
+      <rect width="170" height="48" y="-22" fill="url(#fade)"/>
+    </mask>
+    <path id="crease" mask="url(#taper)" fill="url(#slope)"
+          d="M0 -18 Q65 -14 170 0 Q85 7 0 23Z"/>
+    <filter id="rumple" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".022 .031" numOctaves="3" seed="14" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".65"/>
+    </filter>
+  </defs>
+  <g filter="url(#rumple)">
+    <use xlink:href="#crease" transform="translate(-9 96) rotate(-28) scale(1.1 .82)"/>
+    <use xlink:href="#crease" transform="translate(-5 91) rotate(9) scale(.52 .54)" opacity=".6"/>
+    <use xlink:href="#crease" transform="translate(-12 201) rotate(23) scale(.8 1.3)" opacity=".54"/>
+    <use xlink:href="#crease" transform="translate(765 131) rotate(147) scale(.84 -.62)"/>
+    <use xlink:href="#crease" transform="translate(775 336) rotate(199) scale(1.12 -1.8)" opacity=".72"/>
+    <use xlink:href="#crease" transform="translate(-7 478) rotate(-12) scale(.83 .85)" opacity=".73"/>
+    <use xlink:href="#crease" transform="translate(767 585) rotate(160) scale(.68 -.85)" opacity=".84"/>
+    <use xlink:href="#crease" transform="translate(767 586) rotate(218) scale(.51 -.34)" opacity=".6"/>
+    <use xlink:href="#crease" transform="translate(-10 730) rotate(16) scale(1.66 .88)" opacity=".7"/>
+    <use xlink:href="#crease" transform="translate(-4 735) rotate(-38) scale(.68 .4)" opacity=".64"/>
+    <use xlink:href="#crease" transform="translate(780 791) rotate(200) scale(2.2 -.88)" opacity=".43"/>
+  </g>
+</svg>

@@ -31,7 +31,7 @@
                           :key="`${tag}-${index}`"
                           class="polaroid-tag-label"
                         >
-                          {{ tag }}
+                          <span class="polaroid-tag-ink">{{ tag }}</span>
                         </span>
                       </div>
                     </div>
