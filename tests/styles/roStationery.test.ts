@@ -52,4 +52,43 @@ describe('RO記事のルーズリーフと付箋', () => {
     expect(paper.get('background')).toContain('var(--paper-grain)')
     expect(shadow.get('transform')).toContain('rotate')
   })
+
+  it('横罫線の印刷範囲は綴じ穴の列を避け、用紙の端に余白を残す', () => {
+    const sheet = decoration('.article-notebook::before')
+    const ruling = sheet.get('background')?.split('repeating-linear-gradient').pop()
+    expect(ruling).toContain('var(--rule-left)')
+    expect(ruling).toMatch(/calc\(100% - var\(--rule-left\) - var\(--rule-right\)\)/)
+    expect(decoration('.article-notebook').get('--rule-left')).toContain('var(--margin-line)')
+    expect(decoration('.article-notebook', true).get('--rule-left')).not.toContain('var(--margin-line)')
+  })
+
+  it.each([false, true])('付箋の反りを先端と影に反映し、2枚を異なる角度で貼る（スマホ %s）', mobile => {
+    const first = decoration('.polaroid-tag-label', mobile)
+    const second = decoration('.polaroid-tag-label:nth-child(2)', mobile)
+    expect(first.get('transform')).toContain('rotate')
+    expect(second.get('transform')).not.toBe(first.get('transform'))
+    expect(first.get('--curl')).toBeDefined()
+    expect(second.get('--curl')).toBeDefined()
+    expect(second.get('--curl')).not.toBe(first.get('--curl'))
+    expect(decoration('.polaroid-tag-label::before', mobile).get('clip-path')).toContain('var(--curl)')
+    expect(decoration('.polaroid-tag-label::after', mobile).get('transform')).toContain('var(--curl)')
+  })
+
+  it('写真を留めるテープは紙の繊維と不揃いな切り口を持ち、写真の上端に沿って折れる', () => {
+    const tape = decoration('.polaroid-tape-top')
+    expect(tape.get('background')).toContain('var(--paper-grain)')
+    expect(tape.get('clip-path')).toContain('polygon')
+    expect(decoration('.polaroid-tape').get('border-left') ?? '').not.toMatch(/dashed/)
+    const fold = decoration('.polaroid-tape-top::before')
+    expect(fold.get('background')).toContain('gradient')
+    expect(fold.get('transform')).toContain('rotate')
+  })
+
+  it('写真下端の浮き影は画像や付箋を含むフレームの背後に収める', () => {
+    const shadow = decoration('.polaroid-stage::before')
+    expect(shadow.get('pointer-events')).toBe('none')
+    expect(shadow.get('background')).toContain('radial-gradient')
+    expect(shadow.get('width')).toContain('var(--article-reading-width)')
+    expect(decoration('.detail-polaroid').get('background')).toContain('var(--paper-grain)')
+  })
 })
