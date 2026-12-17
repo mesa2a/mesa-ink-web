@@ -1,10 +1,22 @@
 /* Keep the original scrapbook language; improve controls and reduce movement. */
 .game-wrapper {
   --desk-interaction-duration: 160ms;
-  --desk-focus-color: #9f4560;
-  --desk-sheet-shadow: 1px 2px 2px rgba(92, 76, 83, .05), 3px 6px 10px -5px rgba(92, 76, 83, .16);
-  --desk-photo-shadow: 1px 2px 3px rgba(92, 76, 83, .07), 3px 6px 12px rgba(92, 76, 83, .10);
-  --desk-lifted-shadow: 2px 4px 5px rgba(92, 76, 83, .07), 4px 9px 16px rgba(92, 76, 83, .12);
+  --desk-focus-color: #8f3550;
+  --desk-sheet-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.8),
+    1px 1px 0 #c7c3b8,
+    1px 2px 3px rgba(74, 54, 33, 0.12),
+    4px 7px 14px -5px rgba(80, 57, 36, 0.18);
+  --desk-photo-shadow:
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    1px 2px 3px rgba(74, 54, 33, 0.16),
+    4px 8px 16px -4px rgba(80, 57, 36, 0.16);
+  --desk-lifted-shadow:
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    2px 5px 8px rgba(74, 54, 33, 0.18),
+    8px 16px 26px -6px rgba(74, 54, 33, 0.22);
 }
 
 /* A shared reading rhythm, scoped away from cards and character dialogue. */
@@ -13,7 +25,9 @@
 }
 /* インクのすぐ周囲だけ罫線を薄くし、文字の細い払いが埋もれないようにする。 */
 .game-wrapper main .article .article-paper > div > :is(p, ul, ol) {
-  text-shadow: 0 0 2px #fffef9, 0 0 3px #fffef9;
+  text-shadow:
+    0 0 3px rgba(255, 254, 249, 0.94),
+    0 0 6px rgba(255, 254, 249, 0.68);
 }
 .game-wrapper main .article .article-paper > div > p {
   line-height: var(--reading-line-height);
@@ -51,18 +65,103 @@
   }
 }
 .game-wrapper .article-list-container #article-search {
-  background: #fffefd;
-  border-color: #dac4cc;
+  background: #ffffff;
+  border: 1.5px solid rgba(110, 86, 68, 0.44);
+  border-radius: 4px;
   min-height: 46px;
-  color: #5a4750;
+  padding-left: 2.65rem;
+  padding-right: 2.65rem;
+  color: #362a26;
+  box-shadow:
+    inset 0 2px 4px rgba(74, 54, 33, 0.12),
+    inset 0 1px 1px rgba(74, 54, 33, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    border-color var(--desk-interaction-duration) ease,
+    box-shadow var(--desk-interaction-duration) ease,
+    background-color var(--desk-interaction-duration) ease;
 }
-.game-wrapper .article-list-container #article-search::placeholder { color: #826c77; }
+.game-wrapper .article-list-container #article-search:hover {
+  border-color: rgba(110, 86, 68, 0.65);
+}
+.game-wrapper .article-list-container #article-search:focus {
+  background: #ffffff;
+  border-color: var(--color-primary, #9e3b57) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(74, 54, 33, 0.06),
+    0 0 0 3px rgba(158, 59, 87, 0.18) !important;
+}
+.game-wrapper .article-list-container #article-search::placeholder { color: #7e6d64; }
 .game-wrapper .article-list-container [data-testid="filter-tag"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid #e8d3da;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid rgba(110, 86, 68, 0.38);
+  border-bottom-width: 2px;
+  border-bottom-color: rgba(102, 78, 58, 0.48);
+  border-radius: 3px;
+  background-image: var(--paper-grain);
+  background-size: 120px 120px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 3px rgba(74, 54, 33, 0.1);
+  transition:
+    border-color var(--desk-interaction-duration) ease,
+    box-shadow var(--desk-interaction-duration) ease,
+    background-color var(--desk-interaction-duration) ease,
+    color var(--desk-interaction-duration) ease;
 }
-.game-wrapper .postlistmode .article-title { line-height: 1.7; }
+.game-wrapper .article-list-container [data-testid="filter-tag"]::before {
+  content: "";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border: 1px solid rgba(110, 86, 68, 0.62);
+  border-radius: 2px;
+  background: #ffffff;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 800;
+  color: #ffffff;
+}
+.game-wrapper .article-list-container [data-testid="filter-tag"]:hover {
+  border-color: rgba(143, 53, 80, 0.62);
+  border-bottom-color: rgba(125, 42, 66, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 3px 6px rgba(74, 54, 33, 0.14);
+}
+.game-wrapper .article-list-container [data-testid="filter-tag"]:hover::before {
+  border-color: var(--color-primary, #9e3b57);
+}
+.game-wrapper .article-list-container [data-testid="filter-tag"][aria-pressed="true"] {
+  border-color: rgba(94, 29, 48, 0.8);
+  border-bottom-width: 1px;
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px rgba(48, 14, 24, 0.28),
+    0 1px 1px rgba(255, 255, 255, 0.6);
+}
+.game-wrapper .article-list-container [data-testid="filter-tag"][aria-pressed="true"]::before {
+  content: "✓";
+  border-color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.game-wrapper .postlistmode .article-title {
+  line-height: 1.7;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
 .game-wrapper .postlistmode:focus-visible {
   outline: 3px solid #9f4560;
   outline-offset: 5px;
@@ -105,7 +204,7 @@
 }
 
 .game-wrapper main .article .article-paper h2 {
-  color: #833d53;
+  color: #72273e;
   background: linear-gradient(180deg, transparent 0 65%, rgba(248, 222, 128, .42) 65% 86%, transparent 86%) !important;
   border: 0 !important;
   box-shadow: none;
@@ -113,7 +212,7 @@
   line-height: 1.65;
 }
 .game-wrapper main .article .article-paper h3 {
-  color: #705462;
+  color: #563a48;
   background: transparent;
   border: 0 !important;
   padding-bottom: .4rem;

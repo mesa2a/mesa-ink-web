@@ -4,10 +4,10 @@
     <!-- 光が当たる山と、そのすぐ下の細い谷。紙の内側に向けて浅くする。 -->
     <linearGradient id="slope" x1="0" x2="0" y1="0" y2="1">
       <stop stop-color="#70583d" stop-opacity="0"/>
-      <stop offset=".29" stop-color="#886f50" stop-opacity=".09"/>
-      <stop offset=".41" stop-color="#655239" stop-opacity=".23"/>
-      <stop offset=".47" stop-color="#fff" stop-opacity=".88"/>
-      <stop offset=".67" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset=".29" stop-color="#886f50" stop-opacity=".04"/>
+      <stop offset=".41" stop-color="#655239" stop-opacity=".09"/>
+      <stop offset=".47" stop-color="#fff" stop-opacity=".52"/>
+      <stop offset=".67" stop-color="#fff" stop-opacity=".14"/>
       <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="fade">

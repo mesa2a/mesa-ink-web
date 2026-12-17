@@ -1511,10 +1511,11 @@ main .article #eyecatch.article-desk-hero .article-title {
   border: 0 !important;
   border-radius: 0 !important;
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
-  font-size: clamp(1.45rem, 2.6vw, 2.25rem) !important;
-  font-weight: 700 !important;
-  line-height: 1.35 !important;
-  letter-spacing: 0 !important;
+  font-size: clamp(1.45rem, 2.5vw, 2.15rem) !important;
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  line-height: 1.45 !important;
+  letter-spacing: 0.03em !important;
   overflow-wrap: break-word !important;
   word-break: normal !important;
   word-break: auto-phrase !important;
@@ -1556,17 +1557,16 @@ main .article .article-paper > div {
 main .sidebar .sidetoc {
   position: relative;
   background:
-    radial-gradient(circle at 22% 18%, rgba(188, 180, 188, 0.035) 0 0.055rem, transparent 0.065rem),
-    radial-gradient(circle at 74% 34%, rgba(188, 180, 188, 0.03) 0 0.045rem, transparent 0.055rem),
-    radial-gradient(circle at 88% 8%, rgba(221, 235, 232, 0.32), transparent 12rem),
-    linear-gradient(180deg, #fffefe 0%, #fbfbf8 100%) !important;
-  background-size: 2.6rem 2.6rem, 3.2rem 3.2rem, auto, auto;
+    var(--paper-grain) 0 0 / 150px 150px,
+    linear-gradient(115deg, #f8f5ed 0%, #fffefb 24%, #fcf8ef 76%, #f2ebe0 100%) !important;
   background-position: 0 0;
-  background-repeat: repeat, repeat, no-repeat, repeat;
-  border: 1px solid rgba(224, 109, 138, 0.18);
-  border-radius: 4px;
-  box-shadow: 0 12px 24px rgba(132, 92, 106, 0.12);
-  transform: rotate(0.2deg);
+  border: 1px solid rgba(126, 102, 78, 0.26);
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    3px 8px 18px -4px rgba(80, 57, 36, 0.16);
+  transform: none;
 }
 
 main .sidebar .sidetoc::before {
@@ -1753,10 +1753,13 @@ main .article .article-paper {
 
 main .article .article-paper > div {
   --article-line-snap-offset: 1.64rem;
-  max-width: 43.5rem;
-  color: #51444a;
+  max-width: 40rem;
+  color: #2f2629;
   font-size: var(--reading-size);
   line-height: var(--reading-line-height);
+  letter-spacing: 0.025em;
+  text-wrap: pretty;
+  line-break: strict;
   overflow-wrap: anywhere;
 }
 
@@ -1765,13 +1768,20 @@ main .article .article-paper > div > * {
 }
 
 main .article .article-paper > div > p {
-  margin: 0 0 1.15rem;
-  letter-spacing: 0;
-  line-height: 2.05rem;
+  margin: 0 0 1.25rem;
+  letter-spacing: 0.025em;
+  line-height: var(--reading-line-height);
 }
 
 main .article .article-paper > div > p + p {
   margin-top: 0;
+}
+
+main .article .article-paper strong {
+  color: #20191c;
+  font-weight: 700;
+  background: linear-gradient(180deg, transparent 68%, rgba(244, 214, 118, 0.34) 68% 94%, transparent 94%);
+  padding-inline: 0.08em;
 }
 
 main .article .article-paper h2 {
@@ -1780,18 +1790,21 @@ main .article .article-paper h2 {
   width: fit-content;
   max-width: 100%;
   min-height: auto;
-  margin: clamp(2.7rem, 5vw, 3.6rem) 0 1.3rem;
+  margin: clamp(2.85rem, 5vw, 3.6rem) 0 1.2rem;
   padding: 0.08rem 0.45rem 0.24rem;
-  color: #9f3655;
+  color: #6b2238;
   border-left: 0 !important;
   border-radius: 0.22rem 0.35rem 0.18rem 0.32rem;
   background:
-    linear-gradient(180deg, transparent 0 56%, rgba(255, 221, 117, 0.5) 56% 86%, transparent 86%) !important;
+    linear-gradient(180deg, transparent 0 64%, rgba(255, 221, 117, 0.44) 64% 90%, transparent 90%) !important;
   box-shadow: none;
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
-  font-weight: 500;
-  line-height: 1.5;
-  transform: rotate(-0.35deg);
+  font-size: clamp(1.22rem, 1.3vw + 0.92rem, 1.42rem);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: 0.035em;
+  line-height: 1.55;
+  transform: none;
 }
 
 main .article .article-paper h2::before {
@@ -1809,15 +1822,18 @@ main .article .article-paper h3 {
   max-width: 100%;
   margin: 2.25rem 0 0.9rem;
   padding: 0.08rem 0.35rem 0.26rem 0.25rem;
-  color: #765064;
+  color: #4d3240;
   border-left: 0;
   border-radius: 0.16rem 0.28rem 0.16rem 0.24rem;
   background:
-    linear-gradient(180deg, transparent 0 62%, rgba(246, 168, 192, 0.32) 62% 84%, transparent 84%);
+    linear-gradient(180deg, transparent 0 68%, rgba(246, 168, 192, 0.26) 68% 88%, transparent 88%);
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
-  font-weight: 500;
+  font-size: clamp(1.06rem, 0.8vw + 0.88rem, 1.18rem);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: 0.03em;
   line-height: 1.55;
-  transform: rotate(0.22deg);
+  transform: none;
 }
 
 main .article .article-paper h3::before {
@@ -2028,6 +2044,7 @@ main .article .article-paper li #{$article-image}:not(.ogpcard img) {
   --article-reading-width: 50rem;
   --article-support-width: 56.25rem;
   --article-sidebar-width: 17.5rem;
+  background: transparent;
 }
 
 .game-wrapper main .article {
@@ -2067,7 +2084,7 @@ main .article .article-paper li #{$article-image}:not(.ogpcard img) {
 
 .game-wrapper main .article .article-paper > div {
   width: 100%;
-  max-width: 43.5rem;
+  max-width: 40rem;
   margin-right: auto;
   margin-left: auto;
   padding-left: 0;

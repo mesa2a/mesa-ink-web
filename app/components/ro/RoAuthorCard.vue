@@ -2,7 +2,7 @@
 <template>
   <div class="author-card">
     <div class="author-header">
-      <span class="author-label">この記事を書いた人</span>
+      <span class="author-label">このノートの書き手</span>
     </div>
     <div class="author-content">
       <div class="author-avatar">
@@ -77,31 +77,40 @@ withDefaults(defineProps<Props>(), {
   margin: 2.5rem auto 2rem;
   max-width: none;
   box-sizing: border-box;
-  padding: 1.55rem 1.65rem 1.4rem;
+  padding: 1.65rem 1.75rem 1.5rem;
   background:
-    linear-gradient(180deg, rgba(255, 254, 254, 0.98), rgba(251, 251, 248, 0.98));
-  border: 1px solid rgba(196, 182, 168, 0.34);
-  border-radius: 3px;
+    var(--paper-grain) 0 0 / 160px 160px,
+    linear-gradient(115deg, #f8f5ed 0%, #fffefb 24%, #fcf8ef 76%, #f2ebe0 100%);
+  border: 1px solid rgba(126, 102, 78, 0.28);
+  border-radius: 2px;
   position: relative;
   box-shadow:
-    0 12px 24px rgba(116, 95, 104, 0.12),
-    0 1px 0 rgba(255, 255, 255, 0.86) inset;
-  transform: rotate(-0.25deg);
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    1px 2px 3px rgba(74, 54, 33, 0.14),
+    5px 10px 20px -6px rgba(80, 57, 36, 0.18);
+  transform: none;
 
   &::before {
     content: "";
     position: absolute;
-    top: -0.68rem;
+    top: -0.72rem;
     left: 50%;
-    width: 5.8rem;
-    height: 1.15rem;
+    width: 6.4rem;
+    height: 1.32rem;
     background:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent 24% 76%, rgba(255, 255, 255, 0.16)),
-      rgba(246, 168, 192, 0.38);
-    border-left: 1px dashed rgba(255, 255, 255, 0.54);
-    border-right: 1px dashed rgba(255, 255, 255, 0.54);
-    box-shadow: 0 2px 4px rgba(116, 95, 104, 0.08);
-    transform: translateX(-50%) rotate(-2.4deg);
+      var(--paper-grain) 40% 50% / 120px 120px,
+      linear-gradient(102deg, rgba(255, 248, 240, 0.28), transparent 20% 78%, rgba(255, 242, 224, 0.24)),
+      rgba(226, 206, 146, 0.64);
+    border: 0;
+    box-shadow:
+      inset 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 -1px rgba(120, 88, 42, 0.22);
+    clip-path: polygon(
+      2% 0, 99% 0, 98.4% 14%, 100% 28%, 98.6% 45%, 99.6% 64%, 98.5% 80%, 99.4% 100%,
+      0 100%, 1.3% 80%, 0.2% 62%, 1.5% 44%, 0.4% 26%, 1.4% 12%
+    );
+    transform: translateX(-50%) rotate(-2.1deg);
     z-index: 2;
     pointer-events: none;
   }
@@ -118,13 +127,16 @@ withDefaults(defineProps<Props>(), {
 }
 
 .author-label {
+  display: inline-block;
   font-size: 0.875rem;
-  font-weight: 600;
-  color: #8b4258;
-  padding: 0.25rem 0.65rem;
-  background: rgba(255, 228, 230, 0.7);
-  border: 1px solid rgba(224, 109, 138, 0.14);
-  border-radius: 3px;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: 0.03em;
+  color: #6b2f3d;
+  padding: 0.12rem 0.45rem 0.22rem;
+  background: linear-gradient(180deg, transparent 0 62%, rgba(244, 214, 118, 0.46) 62% 88%, transparent 88%);
+  border: 0;
+  border-radius: 2px;
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
 }
 
@@ -141,13 +153,18 @@ withDefaults(defineProps<Props>(), {
 }
 
 .avatar-image {
-  width: 80px;
-  height: 80px;
-  border-radius: 12px;
+  width: 82px;
+  height: 82px;
+  padding: 4px 4px 10px;
+  border-radius: 2px;
   object-fit: cover;
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  background: #ffffff;
-  box-shadow: 0 8px 16px rgba(116, 95, 104, 0.14);
+  border: 1px solid rgba(141, 124, 96, 0.28);
+  background: #fffdf9;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    2px 5px 10px rgba(74, 54, 33, 0.16);
+  transform: rotate(-1.8deg);
 }
 
 .author-info {
@@ -156,18 +173,20 @@ withDefaults(defineProps<Props>(), {
 }
 
 .author-name {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: #6a2b3a;
-  margin: 0 0 0.5rem 0;
-  font-family: "M PLUS Rounded 1c", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: 0.03em;
+  color: #5c2530;
+  margin: 0 0 0.45rem 0;
+  font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
 }
 
 .author-bio {
   font-size: 0.875rem;
-  color: #6f5963;
-  line-height: 1.6;
-  margin: 0 0 0.75rem 0;
+  color: #554640;
+  line-height: 1.7;
+  margin: 0 0 0.8rem 0;
   white-space: pre-line;
 }
 
@@ -181,20 +200,28 @@ withDefaults(defineProps<Props>(), {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
+  padding: 0.38rem 0.78rem;
   font-size: 0.8125rem;
-  font-weight: 500;
-  color: #8b4258;
-  background: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(224, 109, 138, 0.18);
-  border-radius: 4px;
+  font-weight: 600;
+  color: #6b3341;
+  background:
+    var(--paper-grain) 0 0 / 120px 120px,
+    linear-gradient(180deg, #fffdf8 0%, #f3eadc 100%);
+  border: 1px solid rgba(126, 102, 78, 0.34);
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.8),
+    1px 1px 0 #c7c3b8,
+    1px 2px 4px rgba(74, 54, 33, 0.1);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    background: rgba(255, 228, 230, 0.74);
-    border-color: rgba(224, 109, 138, 0.32);
-    color: #6a2b3a;
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      linear-gradient(180deg, #ffffff 0%, #ede0cc 100%);
+    border-color: rgba(126, 102, 78, 0.56);
+    color: #5c2530;
   }
 }
 
@@ -204,7 +231,7 @@ withDefaults(defineProps<Props>(), {
 }
 
 .twitter-link:hover {
-  background: rgba(255, 228, 230, 0.74);
+  color: #5c2530;
 }
 
 /* レスポンシブ */

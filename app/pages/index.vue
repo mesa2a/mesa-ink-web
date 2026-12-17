@@ -59,7 +59,9 @@ const latestRoArticles = computed(() => roData.value ?? [])
 
 const BASE_URL = 'https://mesa.ink'
 const siteTitle = 'めされよ！｜IT用語解説＆ラグナロクオンライン攻略ポータル'
-const siteDescription = '初心者向けのやさしいIT用語解説ブログと、ラグナロクオンライン（RO）の攻略メモ・自作ツール置き場を選べる総合トップページです。'
+const siteDescription = publicTools.length > 0
+  ? '初心者向けのやさしいIT用語解説ブログと、ラグナロクオンライン（RO）の攻略メモ・自作ツール置き場を選べる総合トップページです。'
+  : '初心者向けのやさしいIT用語解説ブログと、ラグナロクオンライン（RO）の攻略メモ・プレイ日記を選べる総合トップページです。'
 const ogImageUrl = `${BASE_URL}/ogp.webp`
 
 useHead({

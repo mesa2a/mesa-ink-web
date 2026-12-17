@@ -5,19 +5,20 @@
     <nav aria-label="モバイルメニュー">
       <ul class='tip ctrl game-menu'>
         <li class='slice slice-top'>
-          <button type="button" @click="scrollToTop"><span><ArrowUp :size="20" />上へ</span></button>
+          <button type="button" @click="scrollToTop"><span><ArrowUp :size="18" :stroke-width="2" aria-hidden="true" />上へ</span></button>
         </li>
         <li class='slice slice-tools'>
-          <NuxtLink to="/ro/tool"><span><Wrench :size="20" />ツール</span></NuxtLink>
+          <NuxtLink v-if="hasPublicTools" to="/ro/tool"><span><Wrench :size="18" :stroke-width="2" aria-hidden="true" />ツール</span></NuxtLink>
+          <NuxtLink v-else to="/tech"><span><BookOpen :size="18" :stroke-width="2" aria-hidden="true" />IT</span></NuxtLink>
         </li>
         <li class='slice slice-latest'>
-          <NuxtLink :to="latestArticlePath" prefetch-on="visibility"><span><Sparkles :size="20" />新着</span></NuxtLink>
+          <NuxtLink :to="latestArticlePath" prefetch-on="visibility"><span><Sparkles :size="18" :stroke-width="2" aria-hidden="true" />新着</span></NuxtLink>
         </li>
         <li class='slice slice-home'>
-          <NuxtLink to="/ro"><span><Home :size="20" />ホーム</span></NuxtLink>
+          <NuxtLink to="/ro"><span><Home :size="18" :stroke-width="2" aria-hidden="true" />ホーム</span></NuxtLink>
         </li>
         <li class='slice slice-articles'>
-          <NuxtLink to="/ro#article-index"><span><Newspaper :size="20" />記事</span></NuxtLink>
+          <NuxtLink to="/ro#article-index"><span><Newspaper :size="18" :stroke-width="2" aria-hidden="true" />記事</span></NuxtLink>
         </li>
       </ul>
     </nav>
@@ -27,7 +28,11 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowUp, Home, Newspaper, Sparkles, Wrench } from 'lucide-vue-next'
+import { ArrowUp, BookOpen, Home, Newspaper, Sparkles, Wrench } from 'lucide-vue-next'
+import toolCatalog from '~/data/tool-catalog.json'
+import { hasPublicToolsInCatalog } from '~/utils/toolVisibility'
+
+const hasPublicTools = hasPublicToolsInCatalog(toolCatalog)
 
 const props = defineProps({
   gameMode: {
@@ -98,17 +103,20 @@ const scrollToTop = () => {
 
 .ctrl a,
 .ctrl button {
-  display: block;
+  appearance: none;
+  -webkit-appearance: none;
   pointer-events: auto;
-  opacity: 0.8;
-  background: #c9c9c9;
-  color: #7a8092;
+  opacity: 0.97;
+  background: transparent;
+  color: #6b2629;
   text-align: center;
   text-decoration: none;
   border: none;
   cursor: pointer;
   font: inherit;
+  margin: 0;
   padding: 0;
+  box-sizing: border-box;
 }
 
 .tip {
@@ -117,7 +125,7 @@ const scrollToTop = () => {
   height: 450px;
   list-style: none;
   overflow: hidden;
-  filter: drop-shadow(0 -2px 5px rgba(146, 83, 99, 0.16));
+  filter: drop-shadow(0 -3px 10px rgba(74, 54, 33, 0.22)) drop-shadow(0 -1px 2px rgba(122, 92, 72, 0.18));
 }
 
 .tip:before,
@@ -126,25 +134,23 @@ const scrollToTop = () => {
   top: 79.25%;
   width: .56em;
   height: 11%;
-  opacity: .76;
-  background: #c9c9c9;
+  opacity: .98;
   content: '';
-  background-color: rgba(255, 255, 255, 0.94);
-
+  background-color: rgba(250, 244, 234, 0.98);
 }
 
 .tip:before {
   left: 21.2%;
   border-radius: .5em 0 0 .5em;
   transform: rotate(37.5deg);
-  border-right: 1px rgba(40, 40, 40, 0.35) solid;
-
+  border-right: 1px solid rgba(122, 92, 72, 0.28);
 }
 
 .tip:after {
   right: 20.9%;
   border-radius: 0 .5em .5em 0;
   transform: rotate(322.6deg);
+  border-left: 1px solid rgba(122, 92, 72, 0.28);
 }
 
 .slice {
@@ -188,19 +194,26 @@ const scrollToTop = () => {
 
 .slice a,
 .slice button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   width: 200%;
   height: 200%;
+  padding-top: 4px;
   border-radius: 50%;
+  border: 1px solid rgba(122, 92, 72, 0.28);
   transform: skewY(-75deg) rotate(-7.5deg);
   background:
-    linear-gradient(75deg, transparent 50%, transparent 54%) no-repeat 36.5% 0,
-    linear-gradient(-75deg, transparent 50%, transparent 54%) no-repeat 63.5% 0,
+    linear-gradient(75deg, transparent 50%, rgba(122, 92, 72, 0.16) 51.5%, transparent 53%) no-repeat 36.5% 0,
+    linear-gradient(-75deg, transparent 50%, rgba(122, 92, 72, 0.16) 51.5%, transparent 53%) no-repeat 63.5% 0,
     radial-gradient(
-      transparent 55%,
-      rgba(255, 255, 255, 0.94) 55.2%
+      transparent 54.4%,
+      rgba(122, 92, 72, 0.32) 54.6% 55.1%,
+      rgba(250, 244, 234, 0.98) 55.3%
     );
   background-size: 15% 15%, 15% 15%, cover;
-  line-height: 1.4;
+  line-height: 1.25;
 }
 
 span {
@@ -208,14 +221,23 @@ span {
   justify-content: center;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
   transform: rotate(180deg);
-  font-size: 0.7rem;
-  color: black;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #6b2629;
 
   img{
     width: 28px;
     height: 28px;
   }
+}
+
+.slice a:active span,
+.slice button:active span,
+.slice a.router-link-exact-active span {
+  color: var(--color-primary, #b94466);
 }
 
 /* 無効状態のスタイル */

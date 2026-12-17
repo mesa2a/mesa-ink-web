@@ -8,8 +8,8 @@
 .article-notebook {
   --paper-heading: url('./ro-paper-heading.svg');
   --crease-height: clamp(34rem, 75vw, 54rem);
-  --reading-size: clamp(.98rem, .35vw + .9rem, 1.05rem);
-  --reading-line-height: 1.95;
+  --reading-size: clamp(1rem, .35vw + .92rem, 1.0625rem);
+  --reading-line-height: 1.98;
   --rule-spacing: calc(var(--reading-size) * var(--reading-line-height));
   --rule-top: 2.4rem;
   --margin-line: clamp(2.85rem, 4.35vw, 3.35rem);
@@ -54,7 +54,7 @@
     2px calc(100% - 8rem), 0 42%, 0 11rem, 2px 5rem);
   // 余白を空けて、見出し欄と目盛り、横罫、紙の順に重ねる。
   background:
-    var(--paper-grain),
+    var(--paper-grain-layer, var(--paper-grain)),
     var(--paper-stains, none),
     var(--paper-wear,
       url('./ro-paper-wrinkles.svg') left top / 100% var(--crease-height) repeat-y,
@@ -72,20 +72,37 @@
     linear-gradient(#9ebdca, #9ebdca)
       var(--rule-left) var(--rule-top) / calc(100% - var(--rule-left) - var(--rule-right)) 1px no-repeat,
     repeating-linear-gradient(180deg, transparent 0 calc(var(--rule-spacing) - 1px),
-      rgba(81, 137, 162, .17) calc(var(--rule-spacing) - 1px) var(--rule-spacing))
+      var(--paper-rule-color, rgba(81, 137, 162, .085)) calc(var(--rule-spacing) - 1px) var(--rule-spacing))
       var(--rule-left) var(--rule-top) / calc(100% - var(--rule-left) - var(--rule-right)) calc(100% - var(--rule-top) - 1rem) no-repeat,
-    radial-gradient(ellipse 16rem 6rem at 98% 100%, rgba(152, 122, 85, .14), transparent),
+    var(--paper-aging,
+      radial-gradient(ellipse 16rem 6rem at 98% 100%, rgba(152, 122, 85, .14), transparent)),
     radial-gradient(ellipse 22rem 20rem at 0 0, #fff, transparent),
-    linear-gradient(90deg, #e9e4d9, #fffefa 1.6%, #f6f4ed 3.6%, #fffefa 9%,
-      #fffefa 57%, #fcfaf3 84%, #f3f0e7 97%, #fffdf6);
+    var(--paper-stock,
+      linear-gradient(90deg, #e9e4d9, #fffefa 1.6%, #f6f4ed 3.6%, #fffefa 9%,
+        #fffefa 57%, #fcfaf3 84%, #f3f0e7 97%, #fffdf6));
   box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(128, 94, 55, 0.12);
   mask-image: radial-gradient(circle at var(--punch-x) var(--punch-y),
     transparent calc(var(--punch-radius) - 0.5px), #000 calc(var(--punch-radius) + 0.5px));
 }
 
+.article-notebook[data-paper="fresh"] {
+  border-color: rgba(156, 168, 182, 0.28);
+  border-radius: 1px;
+  box-shadow:
+    1px 1px 0 #dfe4ea,
+    1px 2px 0 #ffffff,
+    2px 3px 4px rgba(68, 80, 96, 0.11),
+    5px 10px 18px -6px rgba(68, 80, 96, 0.15);
+}
+
 .article-notebook[data-paper="fresh"]::before {
   --paper-wear: none;
+  --paper-aging: none;
+  --paper-grain-layer: none;
+  --paper-rule-color: rgba(74, 138, 168, .13);
+  --paper-stock: linear-gradient(90deg, #f3f5f8, #ffffff 1.2%, #ffffff 98.5%, #f6f8fa);
   clip-path: none;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 rgba(164, 176, 190, 0.14);
 }
 
 /* 穴の内側だけに落ちる影。紙と同じ間隔で繰り返し、端に半端な穴を残さない。 */
@@ -108,6 +125,58 @@
   z-index: 2;
 }
 
+/* ルーズリーフ右上：印刷された No. / Date 枠へキャラの手書き文字を重ねる */
+.article-notebook .notebook-header-writing {
+  position: absolute;
+  top: calc(var(--rule-top) - 1.35rem);
+  right: var(--rule-right);
+  width: 11rem;
+  height: 1rem;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: rgba(62, 48, 52, 0.86);
+}
+
+.article-notebook .notebook-header-writing .notebook-writing-date {
+  position: absolute;
+  inset: 0;
+}
+
+.article-notebook .notebook-header-writing span {
+  position: absolute;
+  bottom: 0.24rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.article-notebook .notebook-writing-no {
+  left: 11.4%;
+  width: 21.6%;
+  transform: rotate(-1.6deg);
+}
+
+.article-notebook .notebook-writing-year {
+  left: 53.4%;
+  width: 17.6%;
+  transform: rotate(-0.9deg);
+}
+
+.article-notebook .notebook-writing-month {
+  left: 72.7%;
+  width: 12%;
+  transform: rotate(0.8deg);
+}
+
+.article-notebook .notebook-writing-day {
+  left: 86.4%;
+  width: 13.6%;
+  transform: rotate(-1.2deg);
+}
+
 /* かすれの下に濃さを保証する層を残す。印刷とコントラスト指定時は通常の文字。 */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   .article-notebook:not([data-paper="fresh"]) {
@@ -118,18 +187,18 @@
     .article-paper > div > :is(h2, h3):not(:focus-within),
     .draft-preview-content > div > p:not(:has(*)),
     .article-paper > div > p:not(:has(*)) {
-      --ink-floor: .28;
+      --ink-floor: .92;
       --ink-base: rgba(0, 0, 0, var(--ink-floor));
       mask-image: url('./ro-dry-ink.svg'), linear-gradient(var(--ink-base), var(--ink-base));
     }
 
     .polaroid-tag-ink {
-      --ink-floor: .54;
+      --ink-floor: .82;
     }
 
     .draft-preview-content > div > p:not(:has(*)),
     .article-paper > div > p:not(:has(*)) {
-      --ink-floor: .78;
+      --ink-floor: .95;
     }
   }
 
@@ -138,10 +207,10 @@
     --tear: url('./ro-tear-stains.svg');
     --ring: url('./ro-tear-ring.svg');
     --paper-stains:
-      var(--ring) 28% .45rem / 2.85rem auto no-repeat,
-      var(--ring) 24% 1.75rem / 1rem auto no-repeat,
-      var(--tear) -.34rem 15.6rem / 5rem auto no-repeat,
-      var(--ring) 98% 63% / 3.2rem auto no-repeat;
+      var(--ring) 26% .35rem / 4.2rem auto no-repeat,
+      var(--ring) 22% 2.1rem / 1.65rem auto no-repeat,
+      var(--tear) -.45rem 15.2rem / 6.8rem auto no-repeat,
+      var(--ring) 97% 62% / 4.4rem auto no-repeat;
 
     .polaroid-caption {
       position: relative;
@@ -157,30 +226,32 @@
     }
 
     .polaroid-caption::after {
-      background: var(--tear) 13% .65rem / clamp(5.2rem, 15vw, 8.5rem) auto no-repeat;
+      background: var(--tear) 14% .4rem / clamp(6.4rem, 16vw, 9.6rem) auto no-repeat;
     }
 
     &.preview-paper > h1::after {
       content: "";
       position: absolute;
-      inset: -.55rem 0 auto;
-      height: 4.75rem;
-      background: var(--tear) 20% 0 / 6.7rem auto no-repeat;
+      inset: -.65rem 0 auto;
+      height: 5.8rem;
+      background: var(--tear) 22% 0 / 8.2rem auto no-repeat;
       pointer-events: none;
     }
 
     &.preview-paper > h1,
     .article-title {
-      text-shadow: 0 1px 1.5px rgba(124, 51, 60, .32);
+      text-shadow:
+        0 .5px 1.2px rgba(107, 34, 56, .24),
+        0 0 3px rgba(107, 34, 56, .11);
     }
 
     .article-desk-reading::before {
       background:
-        var(--ring) 77% .46rem / 3.5rem auto no-repeat,
-        var(--ring) 82% .1rem / 1.45rem auto no-repeat,
-        var(--tear) 2% 28% / 5.8rem auto no-repeat,
-        var(--ring) 73% 77% / 2rem auto no-repeat,
-        var(--tear) 16% bottom / 7.5rem auto no-repeat;
+        var(--ring) 78% .35rem / 4.6rem auto no-repeat,
+        var(--ring) 84% 2.2rem / 1.85rem auto no-repeat,
+        var(--tear) 1% 28% / 7.4rem auto no-repeat,
+        var(--ring) 74% 76% / 2.85rem auto no-repeat,
+        var(--tear) 14% bottom / 9.2rem auto no-repeat;
     }
   }
 }
@@ -196,8 +267,8 @@
     --rule-top: 1.65rem;
     --rule-left: .62rem;
     --rule-right: .62rem;
-    --reading-size: .96rem;
-    --reading-line-height: 1.9;
+    --reading-size: .98rem;
+    --reading-line-height: 1.92;
   }
 
   .article-notebook::before,
@@ -211,5 +282,54 @@
     height: 1.55rem;
     background-size: var(--punch-step) 100%;
     background-repeat: round no-repeat;
+  }
+
+  .article-notebook .notebook-header-writing {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    width: auto;
+    height: auto;
+    margin: 0 0.25rem 0.35rem;
+    font-size: 0.75rem;
+    color: rgba(62, 48, 52, 0.84);
+  }
+
+  .article-notebook .notebook-header-writing .notebook-writing-date {
+    position: static;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.14rem;
+  }
+
+  .article-notebook .notebook-header-writing span {
+    position: static;
+    width: auto;
+    transform: none;
+  }
+
+  .article-notebook .notebook-writing-no::before {
+    content: "No.";
+    margin-right: 0.2rem;
+    color: rgba(108, 145, 163, 0.85);
+    font-family: Arial, sans-serif;
+    font-size: 0.66rem;
+  }
+
+  .article-notebook .notebook-writing-year::before {
+    content: "Date ";
+    margin-right: 0.2rem;
+    color: rgba(108, 145, 163, 0.85);
+    font-family: Arial, sans-serif;
+    font-size: 0.66rem;
+  }
+
+  .article-notebook .notebook-writing-month::before,
+  .article-notebook .notebook-writing-day::before {
+    content: "/";
+    margin-right: 0.14rem;
+    color: rgba(108, 145, 163, 0.72);
   }
 }

@@ -56,7 +56,11 @@
         <span class="portal-actor__name">{{ meta.name }}</span>
         <span class="portal-actor__hint">{{ hintLabel }}</span>
       </div>
-      <p :key="`line-${character}-${line}`" class="portal-actor__line">{{ line }}</p>
+      <p
+        :key="`line-${character}-${line}`"
+        class="portal-actor__line"
+        :class="{ 'is-reply': reply && !reducedMotion }"
+      >{{ line }}</p>
     </div>
   </div>
 </template>
@@ -80,6 +84,7 @@ const props = withDefaults(
     variant?: 'dialogue' | 'stage'
     align?: 'left' | 'right'
     emphasized?: boolean
+    reply?: boolean
     reducedMotion?: boolean
     pulse?: number
   }>(),
@@ -89,6 +94,7 @@ const props = withDefaults(
     variant: 'dialogue',
     align: 'left',
     emphasized: false,
+    reply: false,
     reducedMotion: false,
     pulse: 0,
   }
@@ -102,7 +108,7 @@ const meta = computed(() => PORTAL_CHARACTER_META[props.character])
 const assetSrc = computed(() => resolvePortalCharacterAsset(props.character, props.emotion))
 
 const emoteGlyph = computed(() => {
-  if (props.emotion === 'panic' || props.emotion === 'surprised') return '！'
+  if (props.emotion === 'panic' || props.emotion === 'surprised' || props.emotion === 'angry') return '！'
   if (props.emotion === 'excited') return '✦'
   if (props.emotion === 'happy' && (props.motion === 'hop' || props.motion === 'bounce')) return '♪'
   return ''
@@ -111,6 +117,7 @@ const emoteGlyph = computed(() => {
 const hintLabel = computed(() => {
   if (props.emotion === 'panic') return 'あわあわ'
   if (props.emotion === 'surprised') return 'びっくり'
+  if (props.emotion === 'angry') return 'むむっ'
   if (props.emotion === 'excited') return 'わくわく'
   return 'クリックで反応'
 })
@@ -131,7 +138,8 @@ const hintLabel = computed(() => {
 
   &--stage {
     align-items: flex-end;
-    max-width: min(290px, 36vw);
+    width: min(290px, 38vw);
+    max-width: 100%;
     pointer-events: auto;
 
     &.is-emphasized {
@@ -264,8 +272,10 @@ const hintLabel = computed(() => {
 
 .portal-actor__bubble {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
+  min-inline-size: 0;
+  container: actor-bubble / inline-size;
   padding: 0.62rem 0.85rem;
   border-radius: 14px;
   border: 1px solid rgba(225, 29, 72, 0.18);
@@ -294,9 +304,11 @@ const hintLabel = computed(() => {
 
 .portal-actor__bubble-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
+  min-inline-size: 0;
   margin-bottom: 0.2rem;
 }
 
@@ -327,12 +339,77 @@ const hintLabel = computed(() => {
   font-size: 0.8rem;
   line-height: 1.5;
   font-weight: 500;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
   animation: actorLineFade 0.24s ease both;
+
+  &.is-reply {
+    animation-delay: 0.13s;
+  }
 }
 
 .portal-actor--stage .portal-actor__line {
   font-size: 0.74rem;
   line-height: 1.45;
+}
+
+@container actor-bubble (inline-size < 190px) {
+  .portal-actor__hint {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .portal-actor--stage {
+    width: 100%;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.55rem;
+
+    .portal-actor__avatar-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+
+    .portal-actor__chip {
+      display: none;
+    }
+
+    .portal-actor__bubble {
+      padding: 0.46rem 0.7rem;
+    }
+
+    .portal-actor__line {
+      font-size: 0.72rem;
+      line-height: 1.42;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .portal-actor--dialogue {
+    gap: 0.52rem;
+
+    .portal-actor__avatar-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+    }
+
+    .portal-actor__bubble {
+      padding: 0.45rem 0.65rem;
+    }
+
+    .portal-actor__bubble-head {
+      margin-bottom: 0.14rem;
+    }
+
+    .portal-actor__line {
+      font-size: 0.72rem;
+      line-height: 1.42;
+    }
+  }
 }
 
 /* Live motion keyframes (disabled when reducedMotion is true) */

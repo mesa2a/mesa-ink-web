@@ -20,7 +20,7 @@ const sampleRoArticles = [
   { path: '/ro/blog/2026-06-08', title: 'エンチャント支援ツールを作りました', created_at: '2026-06-08' },
 ]
 
-describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedural audio)', () => {
+describe('PortalHeroStage (minimal high-interaction dual-world banter portal)', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'matchMedia',
@@ -38,12 +38,12 @@ describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedu
     vi.unstubAllGlobals()
   })
 
-  it('renders 3D closed grimoire in portal, full-motion default, sound/motion toggles, and color logos without imitated chrome', () => {
+  it('renders a clean minimal portal with 2 worlds, direct character speech bubbles (no duplicate icon avatars), 1-click CTAs, and minimal corner toggles', () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
         latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
+        publicTools: [],
       },
       global: {
         stubs: {
@@ -54,128 +54,63 @@ describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedu
 
     const root = wrapper.find('[data-portal-stage]')
     expect(root.exists()).toBe(true)
-    expect(root.attributes('data-scene')).toBe('portal')
     expect(root.attributes('data-focus')).toBe('split')
-    expect(root.attributes('data-transition')).toBe('instant')
     expect(root.attributes('data-reduced-motion')).toBe('false')
-    expect(root.attributes('data-mood')).toBeUndefined()
 
-    const grimoire = wrapper.find('[data-grimoire]')
-    expect(grimoire.exists()).toBe(true)
-    expect(grimoire.attributes('data-book-mode')).toBe('closed')
+    // 重複していた旧要素（3D本・下部4タブ・小アイコンチャット・プレビューカード・交代ピル）が撤去されていること
+    expect(wrapper.find('[data-grimoire]').exists()).toBe(false)
+    expect(wrapper.find('[data-dock-slider]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-scene-nav]')).toHaveLength(0)
+    expect(wrapper.find('[data-baton-swap]').exists()).toBe(false)
+    expect(wrapper.find('[data-world-card]').exists()).toBe(false)
+    expect(wrapper.find('.portal-actor__avatar').exists()).toBe(false)
 
+    // 2世界ビジュアルとカラーロゴが揃っていること
+    const html = wrapper.html()
+    expect(html).toContain('/logo.webp')
+    expect(html).toContain('/hero.webp')
+    expect(html).toContain('/top-hero-desk.mp4')
+    expect(html).toContain('/top-hero-desk-poster.webp')
+
+    // 最小限のコントロール（音・演出トグル＋中央境界スライダー）
     expect(wrapper.find('[data-motion-toggle]').exists()).toBe(true)
     const soundToggle = wrapper.find('[data-sound-toggle]')
     expect(soundToggle.exists()).toBe(true)
     expect(soundToggle.attributes('aria-pressed')).toBe('false')
 
-    // 参考サイト由来の記号・旧ファン見本帳・白ロゴを含まないこと
-    expect(wrapper.find('[data-mood-toggle]').exists()).toBe(false)
-    expect(wrapper.find('[data-motion-cube]').exists()).toBe(false)
-    expect(wrapper.find('[data-motion-fan]').exists()).toBe(false)
-
-    const html = wrapper.html()
-    expect(html).not.toContain('▮')
-    expect(html).toContain('/logo.webp')
-    expect(html).not.toContain('/logo_touka.webp')
-    expect(html).toContain('/hero.webp')
-    expect(html).toContain('/top-hero-desk.mp4')
-    expect(html).toContain('/top-hero-desk-poster.webp')
-
-    const navTabs = wrapper.findAll('[data-scene-nav]')
-    expect(navTabs.map(t => t.text().trim())).toEqual([
-      'IT解説',
-      '玄関',
-      'らぐなろく',
-      '案内',
-    ])
-
-    expect(wrapper.find('[data-dock-slider]').exists()).toBe(true)
-    expect(wrapper.find('[data-baton-swap]').exists()).toBe(true)
-    expect(wrapper.find('[data-world-card="tech"]').exists()).toBe(true)
-    expect(wrapper.find('[data-world-card="ro"]').exists()).toBe(true)
-
     const slider = wrapper.find('[role="slider"]')
     expect(slider.exists()).toBe(true)
     expect(slider.attributes('aria-valuemin')).toBe('0')
     expect(slider.attributes('aria-valuemax')).toBe('100')
+
+    // 左右1クリック直通リンク
+    const techEnter = wrapper.find('[data-portal-enter="tech"]')
+    const roEnter = wrapper.find('[data-portal-enter="ro"]')
+    expect(techEnter.exists()).toBe(true)
+    expect(techEnter.attributes('href')).toBe('/tech')
+    expect(techEnter.text()).toContain('ITブログ')
+
+    expect(roEnter.exists()).toBe(true)
+    expect(roEnter.attributes('href')).toBe('/ro')
+    expect(roEnter.text()).toContain('ROサイト')
+    expect(roEnter.text()).not.toContain('ツール')
+    expect(roEnter.text()).toContain('攻略メモ')
+
+    // 背景本人から直接出る左右の吹き出しがあること
+    expect(wrapper.find('[data-portal-speech="mesa"]').exists()).toBe(true)
+    expect(wrapper.find('[data-portal-speech="cd"]').exists()).toBe(true)
+
+    wrapper.unmount()
   })
 
-  it('opens washi folio and astral grimoire spreads, flips via corner curl, swaps baton, and shows 2-page about spread', async () => {
-    const wrapper = mount(PortalHeroStage, {
-      props: {
-        latestTechArticles: sampleTechArticles,
-        latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
-      },
-      global: {
-        stubs: {
-          NuxtLink: NuxtLinkStub,
-        },
-      },
-    })
-
-    const root = wrapper.find('[data-portal-stage]')
-    const grimoire = wrapper.find('[data-grimoire]')
-
-    // 朱の頁をひらく → 和綴じ和紙書見台（tech）
-    await wrapper.find('[data-world-card="tech"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-focus')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
-    expect(grimoire.attributes('data-book-mode')).toBe('tech')
-    expect(wrapper.html()).toContain('/character-icons/mesa_')
-
-    const motionPreview = wrapper.find('[data-motion-preview]')
-    expect(motionPreview.exists()).toBe(true)
-    expect(motionPreview.attributes('href')).toBe('/motion/')
-
-    const techLinks = wrapper.findAll('a').map(a => a.attributes('href'))
-    expect(techLinks).toContain('/tech')
-    expect(techLinks).toContain('/article/it-term/dns')
-
-    // 和綴じ本右下のページめくり角をクリック → 星屑の魔導書（ro）へバトン交代
-    const pageFlip = wrapper.find('[data-page-flip]')
-    expect(pageFlip.exists()).toBe(true)
-    await pageFlip.trigger('click')
-    expect(root.attributes('data-scene')).toBe('ro')
-    expect(root.attributes('data-focus')).toBe('ro')
-    expect(root.attributes('data-transition')).toBe('from-left')
-    expect(grimoire.attributes('data-book-mode')).toBe('ro')
-    expect(wrapper.html()).toContain('/chara-icon/sticker-bust-display/cd_')
-    expect(wrapper.html()).toContain('/logo2.webp')
-    expect(wrapper.text()).toContain('装備とエンチャント検索')
-
-    const roLinks = wrapper.findAll('a').map(a => a.attributes('href'))
-    expect(roLinks).toContain('/ro')
-    expect(roLinks).toContain('/ro/tool/enchant')
-    expect(roLinks).toContain('/ro/blog/2026-06-08')
-
-    // バトン交代ボタンで和綴じ本（tech）へ戻る
-    const glyph = wrapper.find('[data-baton-glyph]')
-    expect(glyph.exists()).toBe(true)
-    await wrapper.find('[data-baton-swap]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
-    expect(grimoire.attributes('data-book-mode')).toBe('tech')
-    expect(glyph.attributes('style')).toContain('rotate(180deg)')
-
-    // 案内 → 中央2ページ見開き奥付
-    await wrapper.find('[data-scene-nav="about"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('about')
-    expect(root.attributes('data-transition')).toBe('bloom')
-    expect(grimoire.attributes('data-book-mode')).toBe('about')
-    expect(wrapper.findAll('a').map(a => a.attributes('href'))).toContain('/about')
-  })
-
-  it('syncs 3D grimoire spread and scene transitions on slider keys, pointer drag, and wheel scroll', async () => {
+  it('triggers live two-character banter on CTA hover, direct character pokes, boundary drag tug-of-war, and idle guidance', async () => {
     vi.useFakeTimers()
 
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
         latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
+        publicTools: [],
       },
       global: {
         stubs: {
@@ -185,29 +120,33 @@ describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedu
     })
 
     const root = wrapper.find('[data-portal-stage]')
-    const grimoire = wrapper.find('[data-grimoire]')
-    const slider = wrapper.find('[role="slider"]')
+    const mesaSpeech = () => wrapper.find('[data-portal-speech="mesa"]')
+    const cdSpeech = () => wrapper.find('[data-portal-speech="cd"]')
 
-    await slider.trigger('keydown', { key: 'ArrowRight' })
-    await slider.trigger('keydown', { key: 'ArrowRight' })
-    expect(root.attributes('data-focus')).toBe('ro')
-    expect(root.attributes('data-scene')).toBe('ro')
-    expect(root.attributes('data-transition')).toBe('from-left')
-    expect(grimoire.attributes('data-book-mode')).toBe('ro')
+    // 左（IT）CTAにホバー → メサニアが前のめり、カーディナルが引き止め
+    await wrapper.find('[data-portal-enter="tech"]').trigger('pointerenter')
+    expect(mesaSpeech().attributes('data-emotion')).toBe('excited')
+    expect(cdSpeech().attributes('data-emotion')).toBe('panic')
+    expect(cdSpeech().text()).not.toContain('ツール')
 
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    expect(root.attributes('data-scene')).toBe('portal')
-    expect(root.attributes('data-transition')).toBe('bloom')
-    expect(grimoire.attributes('data-book-mode')).toBe('closed')
+    // 右（RO）CTAにホバー → カーディナルが案内、メサニアが驚く
+    await wrapper.find('[data-portal-enter="ro"]').trigger('pointerenter')
+    expect(cdSpeech().attributes('data-emotion')).toBe('happy')
+    expect(mesaSpeech().attributes('data-emotion')).toBe('surprised')
+    expect(cdSpeech().text()).not.toContain('ツール')
 
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    await slider.trigger('keydown', { key: 'ArrowLeft' })
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
-    expect(grimoire.attributes('data-book-mode')).toBe('tech')
+    // メサニアの吹き出し／エリアを直接クリックしてつつくと、カーディナルもツッコむ
+    const cdBeforePoke = cdSpeech().text()
+    await mesaSpeech().trigger('click')
+    expect(mesaSpeech().attributes('data-emotion')).toBe('happy')
+    expect(cdSpeech().text()).not.toBe(cdBeforePoke)
 
-    // ドラッグ連動
+    // 3連打でメサニアが慌てる
+    await mesaSpeech().trigger('click')
+    await mesaSpeech().trigger('click')
+    expect(mesaSpeech().attributes('data-emotion')).toBe('panic')
+
+    // 中央境界ドラッグで陣取り合戦掛け合い
     vi.spyOn(root.element, 'getBoundingClientRect').mockReturnValue({
       left: 0,
       top: 0,
@@ -220,47 +159,27 @@ describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedu
       toJSON: () => ({}),
     })
 
+    const slider = wrapper.find('[role="slider"]')
     await slider.trigger('pointerdown', { pointerId: 1 })
-    await root.trigger('pointermove', { clientX: 150, clientY: 300 })
-    expect(root.attributes('data-scene')).toBe('ro')
-    expect(grimoire.attributes('data-book-mode')).toBe('ro')
+    await root.trigger('pointermove', { clientX: 250, clientY: 300 })
+    expect(cdSpeech().attributes('data-emotion')).toBe('happy')
+    expect(mesaSpeech().attributes('data-emotion')).toBe('angry')
 
-    await root.trigger('pointermove', { clientX: 850, clientY: 300 })
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(grimoire.attributes('data-book-mode')).toBe('tech')
-
+    vi.advanceTimersByTime(900)
+    await root.trigger('pointermove', { clientX: 780, clientY: 300 })
+    expect(mesaSpeech().attributes('data-emotion')).toBe('excited')
+    expect(cdSpeech().attributes('data-emotion')).toBe('panic')
     window.dispatchEvent(new Event('pointerup'))
 
-    // ホイールスクロール連動
-    await wrapper.find('[data-scene-nav="portal"]').trigger('click')
-    expect(root.attributes('data-scene')).toBe('portal')
+    // アイドル状態が続くと2人が自然に背中を押してくれる
+    const mesaBeforeIdle = mesaSpeech().text()
+    await vi.advanceTimersByTimeAsync(6500)
+    expect(mesaSpeech().text()).not.toBe(mesaBeforeIdle)
 
-    await root.trigger('wheel', { deltaY: 120, deltaX: 0 })
-    expect(root.attributes('data-scene')).toBe('ro')
-    expect(root.attributes('data-transition')).toBe('from-left')
-
-    vi.advanceTimersByTime(450)
-    await root.trigger('wheel', { deltaY: -120, deltaX: 0 })
-    expect(root.attributes('data-scene')).toBe('portal')
-    expect(root.attributes('data-transition')).toBe('bloom')
-
-    vi.advanceTimersByTime(450)
-    await root.trigger('wheel', { deltaY: -120, deltaX: 0 })
-    expect(root.attributes('data-scene')).toBe('tech')
-    expect(root.attributes('data-transition')).toBe('from-right')
+    wrapper.unmount()
   })
 
-  it('starts in full-motion mode even if OS prefers-reduced-motion is set, and toggles both reduced-motion and audio states', async () => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('prefers-reduced-motion'),
-        media: query,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      }))
-    )
-
+  it('toggles reduced-motion and audio states cleanly and reflects publicTools visibility in RO copy', async () => {
     const wrapper = mount(PortalHeroStage, {
       props: {
         latestTechArticles: sampleTechArticles,
@@ -278,85 +197,23 @@ describe('PortalHeroStage (3D dual-world grimoire, full motion default & procedu
     const video = wrapper.find('video')
     expect(root.attributes('data-reduced-motion')).toBe('false')
     expect(video.attributes('autoplay')).toBeDefined()
+    expect(wrapper.find('[data-portal-enter="ro"]').text()).toContain('エンチャント支援')
 
-    // 控えめ演出へ切替
     const motionToggle = wrapper.find('[data-motion-toggle]')
-    expect(motionToggle.exists()).toBe(true)
     await motionToggle.trigger('click')
     expect(root.attributes('data-reduced-motion')).toBe('true')
     expect(video.attributes('autoplay')).toBeUndefined()
 
-    // 控えめ演出中でも操作遷移は方向付きアニメーションを維持
-    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
-    expect(root.attributes('data-transition')).toBe('from-right')
-
-    // フル演出に戻す
     await motionToggle.trigger('click')
     expect(root.attributes('data-reduced-motion')).toBe('false')
     expect(video.attributes('autoplay')).toBeDefined()
 
-    // Web Audio 効果音トグル
     const soundToggle = wrapper.find('[data-sound-toggle]')
-    expect(soundToggle.attributes('aria-pressed')).toBe('false')
     await soundToggle.trigger('click')
     expect(soundToggle.attributes('aria-pressed')).toBe('true')
     await soundToggle.trigger('click')
     expect(soundToggle.attributes('aria-pressed')).toBe('false')
-  })
 
-  it('reacts live to character pokes, card hovers, stage ripples, and sound toggles', async () => {
-    const wrapper = mount(PortalHeroStage, {
-      props: {
-        latestTechArticles: sampleTechArticles,
-        latestRoArticles: sampleRoArticles,
-        publicTools: sampleTools,
-      },
-      global: {
-        stubs: {
-          NuxtLink: NuxtLinkStub,
-        },
-      },
-    })
-
-    // 玄関（portal）にメサニアとカーディナルのライブキャストが待機し、つつくと反応が段階的に変化する
-    const mesaStageActor = wrapper.find('[data-portal-actor="mesa"]')
-    const cdStageActor = wrapper.find('[data-portal-actor="cd"]')
-    expect(mesaStageActor.exists()).toBe(true)
-    expect(cdStageActor.exists()).toBe(true)
-
-    const mesaTrigger = mesaStageActor.find('[data-actor-trigger]')
-    await mesaTrigger.trigger('click')
-    expect(wrapper.find('[data-portal-actor="mesa"]').attributes('data-emotion')).toBe('happy')
-    await mesaTrigger.trigger('click')
-    await mesaTrigger.trigger('click')
-    expect(wrapper.find('[data-portal-actor="mesa"]').attributes('data-emotion')).toBe('panic')
-
-    // IT解説（tech）シーン：セキュリティ事件簿にホバーするとユイが慌てて登場し、CSSアニメ図鑑ではメサニアが盛り上がる
-    await wrapper.find('[data-scene-nav="tech"]').trigger('click')
-    expect(wrapper.find('[data-portal-actor="mesa"]').exists()).toBe(true)
-
-    const securityCard = wrapper.find('[data-reaction-card="security-incident"]')
-    expect(securityCard.exists()).toBe(true)
-    await securityCard.trigger('pointerenter')
-    expect(wrapper.find('[data-portal-actor="yui"]').exists()).toBe(true)
-    expect(wrapper.find('[data-portal-actor="yui"]').attributes('data-emotion')).toBe('panic')
-
-    const motionCard = wrapper.find('[data-reaction-card="motion"]')
-    await motionCard.trigger('pointerenter')
-    expect(wrapper.find('[data-portal-actor="mesa"]').exists()).toBe(true)
-    expect(wrapper.find('[data-portal-actor="mesa"]').attributes('data-emotion')).toBe('excited')
-
-    // らぐなろく（ro）シーン：公開ツールカードにホバーするとカーディナルがツール名に触れて反応する
-    await wrapper.find('[data-scene-nav="ro"]').trigger('click')
-    const roToolCard = wrapper.find('[data-reaction-card="ro-tool"]')
-    expect(roToolCard.exists()).toBe(true)
-    await roToolCard.trigger('pointerenter')
-    const cdActor = wrapper.find('[data-portal-actor="cd"]')
-    expect(cdActor.exists()).toBe(true)
-    expect(cdActor.text()).toContain('エンチャント支援')
-
-    // 音ONトグルでもキャラクターがリアクションする
-    await wrapper.find('[data-sound-toggle]').trigger('click')
-    expect(wrapper.find('[data-portal-actor="cd"]').attributes('data-emotion')).toBe('happy')
+    wrapper.unmount()
   })
 })

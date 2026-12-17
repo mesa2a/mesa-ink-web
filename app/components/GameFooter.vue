@@ -29,45 +29,100 @@ const currentYear = new Date().getFullYear()
 
 <style lang="scss">
 .game-footer {
-  background-color: #fff2f5;
-  border-top: 2px dotted #ffd9e2;
+  background-color: #ece3d4;
+  background-image:
+    var(--paper-grain),
+    linear-gradient(180deg, #f1e9dc 0%, #e8decd 100%);
+  background-size: 240px 240px, auto;
+  border-top: 1px solid rgba(116, 97, 73, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 -3px 10px rgba(80, 57, 36, 0.06);
   display: block;
 
   @media (max-width: 768px), (pointer: coarse) and (max-width: 1024px) and (min-height: 501px) {
     padding-bottom: var(--mobile-fixed-menu-clearance);
   }
+
+  @media (max-width: 425px) {
+    /* .wrapper が --mobile-nav-clearance(76px) を持つため重複ボトム余白を抑える */
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
 }
 
 .footer-nav {
-  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 0.45rem;
+  margin-top: 0.45rem;
 }
 
 .footer-nav-link {
-  color: #b94466;
+  color: #7d364a;
   font-size: 0.8rem;
   text-decoration: underline;
-  transition: color 0.2s ease;
+  text-decoration-color: rgba(125, 54, 74, 0.45);
+  text-underline-offset: 0.22em;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 
   &:hover {
-    color: #9c3355;
+    color: #5e2234;
+    text-decoration-color: currentColor;
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(201, 90, 120, 0.6);
+    outline: 2px solid rgba(158, 59, 87, 0.6);
     outline-offset: 2px;
   }
 }
 
+.footer-nav-sep {
+  color: rgba(116, 97, 73, 0.55);
+}
+
 .rights-notice {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(224, 109, 138, 0.18);
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(116, 97, 73, 0.2);
 
   p {
-    color: #6f5963;
+    color: #63534a;
     font-size: 0.75rem;
     line-height: 1.6;
     margin: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .game-footer .container {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .footer-nav {
+    gap: 0.1rem 0.75rem;
+    margin-top: 0.3rem;
+  }
+
+  .footer-nav-sep {
+    display: none;
+  }
+
+  .footer-nav-link {
+    font-size: 0.78rem;
+    padding-inline: 0.25rem;
+  }
+
+  .rights-notice {
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+
+    p {
+      font-size: 0.7rem;
+      line-height: 1.48;
+    }
   }
 }
 
@@ -81,12 +136,12 @@ const currentYear = new Date().getFullYear()
   }
 }
 
-/* スロウスタート風: 明るいフッター上のテキストをローズインクに */
+/* 奥付の落ち着いたインク配色 */
 .game-footer .text-white {
-  color: var(--color-primary) !important;
+  color: #5a3836 !important;
 }
 .game-footer a.text-white:hover {
-  color: #a83d5d !important;
+  color: #8f3550 !important;
 }
 
 @media (any-pointer: coarse) {

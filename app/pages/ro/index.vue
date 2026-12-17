@@ -1,7 +1,7 @@
 <!-- pages/index.vue -->
 <template>
   <div class="game-top-page">
-    <section class="desk-index" aria-labelledby="desk-index-title">
+    <section class="desk-index" :class="{ 'is-tools-hidden': featuredTools.length === 0 }" aria-labelledby="desk-index-title">
       <div class="desk-index-sheet">
         <div class="desk-hero-visual">
           <ProgressiveHero class="desk-hero-image" />
@@ -10,10 +10,17 @@
               <span>めされよ！</span>
               <span>- らぐなろく -</span>
             </h1>
-            <p class="desk-index-lead"><span>ラグナロクオンライン（RO）の</span><span>攻略メモ・考察・自作ツール置き場です。</span></p>
-            <nav class="desk-shortcuts" aria-label="トップページの案内">
-              <a href="#home-tools">ツールを使う <ArrowDown :size="14" aria-hidden="true" /></a>
-              <a href="#article-index">記事を読む <ArrowDown :size="14" aria-hidden="true" /></a>
+            <p v-if="featuredTools.length > 0" class="desk-index-lead"><span>ラグナロクオンライン（RO）の</span><span>攻略メモ・考察・自作ツール置き場です。</span></p>
+            <p v-else class="desk-index-lead"><span>ラグナロクオンライン（RO）の</span><span>攻略メモ・考察・プレイ日記置き場です。</span></p>
+            <nav class="desk-shortcuts" :class="{ 'is-articles-only': featuredTools.length === 0 }" aria-label="トップページの案内">
+              <template v-if="featuredTools.length > 0">
+                <a href="#home-tools">ツールを使う <ArrowDown :size="14" aria-hidden="true" /></a>
+                <a href="#article-index">記事を読む <ArrowDown :size="14" aria-hidden="true" /></a>
+              </template>
+              <template v-else>
+                <a href="#article-index" class="desk-shortcut-primary">記事を読む <ArrowDown :size="15" aria-hidden="true" /></a>
+                <NuxtLink to="/ro/about" class="desk-shortcut-secondary">このサイトについて <ArrowUpRight :size="14" aria-hidden="true" /></NuxtLink>
+              </template>
             </nav>
           </div>
         </div>
@@ -21,7 +28,7 @@
 
     </section>
 
-    <section id="home-tools" class="home-tools" aria-labelledby="home-tools-title">
+    <section v-if="featuredTools.length > 0" id="home-tools" class="home-tools" aria-labelledby="home-tools-title">
       <div class="home-tools-inner">
         <div class="home-tools-head">
           <h2 id="home-tools-title" class="home-tools-title">よく使う（使ってほしい）ツール</h2>
@@ -48,9 +55,15 @@
       </div>
     </section>
 
-    <div id="article-index" v-if="articles && articles.length > 0" class="article-list-wrap">
+    <div id="article-index" v-if="articles && articles.length > 0" class="article-list-wrap" :class="{ 'is-tools-hidden': featuredTools.length === 0 }">
       <section>
-        <div class="home-articles-heading"><h2>記事一覧</h2><span aria-hidden="true">攻略メモ・考察・日記</span></div>
+        <div class="home-articles-heading" :class="{ 'is-direct-after-hero': featuredTools.length === 0 }">
+          <div class="home-articles-heading-main">
+            <h2>記事一覧</h2>
+            <span class="home-articles-count">全{{ articles.length }}件</span>
+          </div>
+          <span class="home-articles-sub" aria-hidden="true">攻略メモ・考察・日記</span>
+        </div>
         <RoArticleList
           :contentQuery="articles"
           :enableFilters="true"
@@ -110,7 +123,9 @@ const { data: articles } = await useAsyncData(
 
 useGameMeta({
   title: 'めされよ！ - らぐなろく -',
-  description: 'ラグナロクオンラインのプレイ日記、考察、攻略メモ、ツールをまとめるブログサイトです。',
+  description: featuredTools.length > 0
+    ? 'ラグナロクオンラインのプレイ日記、考察、攻略メモ、ツールをまとめるブログサイトです。'
+    : 'ラグナロクオンラインのプレイ日記、考察、攻略メモをまとめるブログサイトです。',
   path: '/ro',
   image: 'https://image.mesa.ink/ro/eyecatch/welcome.png',
   isHome: true,
@@ -140,7 +155,7 @@ useHead({
 .game-top-page {
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: var(--color-background-light);
+  background-color: transparent;
   overflow-x: clip;
 }
 
@@ -158,23 +173,19 @@ useHead({
   position: relative;
   min-width: 0;
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at 18% 22%, rgba(139, 115, 96, 0.045) 0 0.05rem, transparent 0.06rem),
-    radial-gradient(circle at 78% 50%, rgba(139, 115, 96, 0.035) 0 0.045rem, transparent 0.055rem),
-    repeating-linear-gradient(0deg, rgba(123, 104, 90, 0.02) 0 1px, transparent 1px 5px),
-    linear-gradient(180deg, #fffdf8 0%, #f8f0e5 100%);
-  background-size: 2.6rem 2.6rem, 3.2rem 3.2rem, auto, auto;
-  border: 1px solid rgba(190, 171, 158, 0.36);
-  border-radius: 4px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.74) inset,
-    0.12rem 0.16rem 0 rgba(143, 127, 115, 0.1),
-    0 0.65rem 1.35rem rgba(92, 83, 88, 0.075);
-}
-
-.desk-index-sheet {
   overflow: hidden;
   padding: 0;
+  background:
+    var(--paper-grain) 0 0 / 160px 160px,
+    linear-gradient(120deg, #fffdf9 0%, #fcf7ee 52%, #f4ebdd 100%);
+  border: 1px solid rgba(141, 124, 96, 0.28);
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.85),
+    1px 1px 0 #c7c3b8,
+    1px 2px 0 #fffdf5,
+    2px 4px 8px rgba(74, 54, 33, 0.14),
+    7px 14px 26px -8px rgba(80, 57, 36, 0.2);
 }
 
 .desk-hero-visual {
@@ -182,7 +193,8 @@ useHead({
   aspect-ratio: 1600 / 686;
   min-height: 0;
   overflow: hidden;
-  background: #fff8ee;
+  border-radius: 1px;
+  background: #f9f3e8;
 }
 
 .desk-hero-image {
@@ -366,7 +378,7 @@ useHead({
 
 @media (max-width: 520px) {
   .desk-index {
-    padding: calc(var(--site-header-clearance) + 0.35rem) 0.75rem 0.45rem;
+    padding: calc(var(--site-header-clearance) + 0.6rem) 0.75rem 0.45rem;
   }
 
   /* <=520px: 画像とコピーを縦積みにし、コピーを画像下の通常フローへ出す（見切れ防止） */
@@ -455,3 +467,186 @@ useHead({
 </style>
 
 <style scoped src="~/assets/css/home-polish.css"></style>
+
+<style scoped lang="scss">
+.desk-index.is-tools-hidden {
+  padding-bottom: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.desk-shortcuts.is-articles-only {
+  align-items: center;
+  gap: 0.65rem 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.desk-shortcuts.is-articles-only a.desk-shortcut-primary {
+  min-height: 2.65rem;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid #72243a;
+  border-bottom: 2px solid #531728;
+  border-radius: 3px;
+  background:
+    var(--paper-grain) 0 0 / 120px 120px,
+    linear-gradient(180deg, #a83e5c 0%, #8e304b 100%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 8px -2px rgba(74, 54, 33, 0.28);
+  transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+
+  &:hover {
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      linear-gradient(180deg, #963550 0%, #7d263f 100%);
+    color: #ffffff;
+    border-color: #631d31;
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 5px 12px -2px rgba(74, 54, 33, 0.32);
+  }
+
+  &:active {
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+  }
+}
+
+.desk-shortcuts.is-articles-only a.desk-shortcut-secondary {
+  min-height: 2.65rem;
+  padding: 0.48rem 1.05rem;
+  background: #ffffff;
+  border: 1px solid rgba(110, 86, 68, 0.46);
+  border-bottom: 2px solid rgba(98, 74, 56, 0.56);
+  border-radius: 3px;
+  color: #522634;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 6px -1px rgba(74, 54, 33, 0.14);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+
+  &:hover {
+    background: #fffafb;
+    border-color: rgba(143, 53, 80, 0.62);
+    border-bottom-color: rgba(125, 42, 66, 0.72);
+    color: #7d263f;
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 4px 10px -2px rgba(74, 54, 33, 0.18);
+  }
+
+  &:active {
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+  }
+}
+
+.home-articles-heading-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.home-articles-heading h2 {
+  position: relative;
+  margin: 0;
+  padding: 0.1rem 0.35rem 0.22rem;
+  color: #5f2d36;
+  background: linear-gradient(180deg, transparent 0 64%, rgba(244, 214, 118, 0.44) 64% 88%, transparent 88%);
+}
+
+.home-articles-count {
+  --stamp-ink: rgba(145, 76, 94, 0.82);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.54rem;
+  border-radius: 3px 2px 3px 2px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--stamp-ink) 62%, transparent);
+  color: var(--stamp-ink);
+  font-family: 'DEVGothic', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  transform: rotate(-1.4deg);
+  mix-blend-mode: multiply;
+  box-shadow: 0.02rem 0.02rem 0 color-mix(in srgb, var(--stamp-ink) 16%, transparent);
+}
+
+.home-articles-sub {
+  color: #746158;
+  font-size: 0.78rem;
+}
+
+.home-articles-heading.is-direct-after-hero {
+  border-top: none;
+  border-bottom: 1px solid rgba(132, 108, 82, 0.26);
+  margin: 0 20px 8px;
+  padding: 0.45rem 0 0.75rem;
+}
+
+@media (max-width: 900px) and (min-width: 521px) {
+  .desk-shortcuts.is-articles-only {
+    gap: 0.45rem 0.55rem;
+    margin-top: 0.75rem;
+  }
+
+  .desk-shortcuts.is-articles-only a.desk-shortcut-primary,
+  .desk-shortcuts.is-articles-only a.desk-shortcut-secondary {
+    min-height: 2.15rem;
+    padding: 0.32rem 0.85rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .desk-index.is-tools-hidden {
+    padding-bottom: 0.3rem;
+  }
+
+  .desk-hero-copy {
+    padding: 0.75rem 0.95rem 0.85rem;
+  }
+
+  .desk-shortcuts.is-articles-only {
+    margin-top: 0.7rem;
+    gap: 0.5rem;
+  }
+
+  .desk-shortcuts.is-articles-only a.desk-shortcut-primary,
+  .desk-shortcuts.is-articles-only a.desk-shortcut-secondary {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.82rem;
+  }
+
+  .article-list-wrap.is-tools-hidden {
+    padding: 0.35rem 0.5rem 1.25rem;
+  }
+
+  .home-articles-heading.is-direct-after-hero {
+    margin: 0 8px 4px;
+    padding: 0.4rem 0 0.6rem;
+  }
+
+  .home-articles-sub {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-shortcuts.is-articles-only a.desk-shortcut-primary,
+  .desk-shortcuts.is-articles-only a.desk-shortcut-primary:hover {
+    transition: none;
+    transform: none;
+  }
+}
+</style>

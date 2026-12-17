@@ -83,43 +83,58 @@ useHead({
   outline: none !important;
 }
 
-/* ローズ（赤）系カラー変数 - tech-blogと同じカラーテーマ */
+/* ローズ（赤）系カラー変数 + 実物の机・紙マテリアル基盤 */
 .game-wrapper {
-  --color-primary: #b94466;
-  --color-secondary: #ef83a0;
-  --color-accent: #ffd9e2;
-  --color-heading-background: #ffd9e2;
-  --color-background: #fff2f5;
-  --color-background-light: #fff8f1;
-  --color-text: #5a4750;
-  --color-text-light: #7a6670;
-  --color-text-muted: #7a6670;
-  --color-border: #ffd9e2;
-  --color-border-light: #fff0f4;
-  --color-link: #b94466;
+  --paper-grain: url('~/assets/css/ro-paper-grain.svg');
+  --color-primary: #9e3b57;
+  --color-secondary: #c96b82;
+  --color-accent: #e8d5c4;
+  --color-heading-background: #f5e5dc;
+  --color-background: #f3ece1;
+  --color-background-light: #f6f0e6;
+  --color-text: #4d3e3a;
+  --color-text-light: #6e5d56;
+  --color-text-muted: #76655e;
+  --color-border: #d8c8b6;
+  --color-border-light: #ebe2d5;
+  --color-link: #8f3550;
 
-  --game-color-primary: #b94466;
-  --game-color-secondary: #d96b86;
-  --game-color-accent: #f6a8c0;
-  --game-color-heading-background: #fff2f5;
-  --game-color-background: #fff2f5;
-  --game-color-background-light: #fff6ef;
+  --game-color-primary: #9e3b57;
+  --game-color-secondary: #b95a72;
+  --game-color-accent: #e5c4cc;
+  --game-color-heading-background: #f3eae0;
+  --game-color-background: #f3ece1;
+  --game-color-background-light: #f7f1e7;
 
-  background-color: #fff8f1;
-  background-image: radial-gradient(rgba(247, 155, 180, 0.12) 2px, transparent 2px);
-  background-size: 22px 22px;
+  background-color: #f3ece1;
+  background-image:
+    var(--paper-grain),
+    radial-gradient(ellipse 75% 55% at 14% 8%, rgba(255, 252, 245, 0.72), transparent 68%),
+    radial-gradient(ellipse 68% 60% at 88% 92%, rgba(164, 134, 102, 0.14), transparent 70%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(132, 108, 82, 0.018) 0 1px,
+      transparent 1px 18px
+    ),
+    linear-gradient(165deg, #f6f0e6 0%, #f1e9dc 52%, #ebe1d2 100%);
+  background-size: 256px 256px, auto, auto, auto, auto;
   min-height: 100vh;
   min-height: 100dvh;
   font-size: 0.9375rem;
 }
 
 .game-header {
-  background-color: var(--game-color-background-light, #fff6ef);
+  background-color: transparent;
 }
 
-/* 記事エリアの背景を透明に（ページ背景と統一） */
+/* 記事コンテナ・記事エリアの背景を透明に（IT記事側の白背景漏れを防ぎ、机サーフェスを通す） */
+.game-wrapper .main-container {
+  background: transparent !important;
+}
+
 .game-wrapper main .article {
-  background-color: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 /* 記事本文エリアの背景も透明に */
@@ -127,9 +142,22 @@ useHead({
   background-color: transparent;
 }
 
-/* 記事カードのタグ */
+/* 記事カードのタグ（押せない分類表示：フラットな極小印字ラベルにして絞り込みボタンと明確に分離） */
 .game-wrapper .article-tag {
-  background-color: var(--color-primary) !important;
+  background: rgba(132, 108, 82, 0.09) !important;
+  color: #6b574e !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  padding: 0.14rem 0.45rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+.game-wrapper .article-tag::before {
+  content: "#";
+  margin-right: 0.1rem;
+  opacity: 0.65;
 }
 
 /* 読了関連UIを非表示（日記なので不要） */
@@ -140,68 +168,92 @@ useHead({
   display: none !important;
 }
 
-/* 記事カードのスタイル（ポラロイド風：写真の白フチ＋わずかな傾き） */
+/* 記事カードのスタイル（印画紙ポラロイド：紙繊維・紙厚エッジ・自然な影・ちぎりマステ） */
 .game-wrapper .masonry-grid {
-  grid-gap: 30px 26px;
+  grid-gap: 32px 26px;
 }
 
 .game-wrapper .postlistmode {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  border: 1px solid #ffffff !important;
-  border-radius: 4px !important;
-  /* ポラロイド：左右と上は細フチ、写真下〜本文側に厚い白フチ。
-     上部にテープを貼る余白を確保 */
-  padding: 18px 14px 0 !important;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.56)),
+    var(--paper-grain) 0 0 / 110px 110px,
+    linear-gradient(112deg, #f6f4ef 0%, #ffffff 10%, #ffffff 38%, #f8f6f0 76%, #fffef9 95%, #eeebe3 100%) !important;
+  border: 1px solid rgba(141, 124, 96, 0.22) !important;
+  border-radius: 2px !important;
+  /* ポラロイド：左右と上は細フチ、写真下〜本文側に厚い印画紙余白。上部にテープ余白 */
+  padding: 16px 14px 0 !important;
   box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.03),
-    0 10px 22px rgba(176, 135, 148, 0.22),
-    0 2px 6px rgba(176, 135, 148, 0.12) !important;
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    1px 2px 3px rgba(74, 54, 33, 0.16),
+    4px 8px 16px -4px rgba(80, 57, 36, 0.16) !important;
   position: relative;
   overflow: visible !important; /* テープがカード外にはみ出せるように */
 }
 
-/* マスキングテープ（カード上辺中央に半透明で貼る） */
+/* マスキングテープ（記事詳細と同じ手でちぎったギザギザ切り口＋紙繊維） */
 .game-wrapper .postlistmode::before {
+  --card-tape-tint: rgba(235, 152, 168, 0.56);
+  --card-tape-angle: -2.6deg;
   content: "";
   position: absolute;
-  top: -0.45rem;
+  top: -0.58rem;
   left: 50%;
-  width: 4.8rem;
-  height: 0.95rem;
-  transform: translateX(-50%) rotate(-2.4deg);
+  width: 5.4rem;
+  height: 1.18rem;
+  transform: translateX(-50%) rotate(var(--card-tape-angle));
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent 24% 76%, rgba(255, 255, 255, 0.16)),
-    rgba(246, 168, 192, 0.38);
-  border-left: 1px dashed rgba(255, 255, 255, 0.54);
-  border-right: 1px dashed rgba(255, 255, 255, 0.54);
-  box-shadow: 0 2px 4px rgba(116, 95, 104, 0.08);
+    var(--paper-grain) 40% 50% / 120px 120px,
+    linear-gradient(102deg, rgba(255, 248, 240, 0.28), transparent 20% 78%, rgba(255, 242, 224, 0.24)),
+    linear-gradient(72deg, transparent 68%, rgba(126, 74, 52, 0.12) 70%, rgba(255, 252, 242, 0.36) 72%, transparent 75%),
+    var(--card-tape-tint);
+  border: 0;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.58),
+    inset 0 -1px rgba(114, 70, 48, 0.22);
+  clip-path: polygon(
+    2% 0, 99% 0, 98.2% 14%, 100% 28%, 98.5% 44%, 99.6% 62%, 98.4% 78%, 99.5% 100%,
+    0 100%, 1.4% 82%, 0.2% 66%, 1.6% 48%, 0.4% 32%, 1.5% 16%
+  );
   z-index: 3;
   pointer-events: none;
 }
 
-/* 写真：白フチの中のプリント。下に厚めの余白を作りポラロイドらしく */
-.game-wrapper .postlistmode .vt-hero {
-  border-radius: 2px;
-  border: 1px solid #efe2e6;
-  /* プリントのマット感（内側のごく薄い影） */
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-              inset 0 -1px 3px rgba(120, 90, 100, 0.08);
+.game-wrapper .masonry-item:nth-child(3n+2) .postlistmode::before {
+  --card-tape-tint: rgba(226, 206, 146, 0.62);
+  --card-tape-angle: 1.9deg;
 }
 
-/* 写真の下＝ポラロイドの厚い余白。本文(.p-6)を余白の中のキャプション扱いに（左寄せ） */
+.game-wrapper .masonry-item:nth-child(3n) .postlistmode::before {
+  --card-tape-tint: rgba(176, 204, 186, 0.58);
+  --card-tape-angle: -1.4deg;
+}
+
+/* 写真：白フチの中のプリント。マット印画紙の繊細な沈み込み */
+.game-wrapper .postlistmode .vt-hero {
+  border-radius: 1px;
+  border: 1px solid rgba(141, 124, 96, 0.22);
+  box-shadow:
+    inset 0 1px 2px rgba(62, 41, 22, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 写真の下＝ポラロイドの厚い余白。本文(.p-6)は印画紙の繊維を透かす */
 .game-wrapper .postlistmode .p-6 {
-  background: #ffffff !important;
+  background: transparent !important;
   padding: 14px 8px 18px !important;
 }
 
 /* キャプションを手書き風フォントに */
 .game-wrapper .postlistmode .article-title {
   font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+  color: #4b2d2d;
   letter-spacing: 0.02em;
 }
 .game-wrapper .postlistmode .p-6 > span:first-child {
-  font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+  font-family: 'DEVGothic', ui-monospace, 'Yusei Magic', monospace;
+  color: #7c675d;
+  letter-spacing: 0.06em;
 }
 
 /* カードごとにわずかに傾ける（散らした写真の雰囲気） */
@@ -213,9 +265,10 @@ useHead({
 .game-wrapper .postlistmode:hover {
   transform: rotate(0deg) translateY(-3px);
   box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.03),
-    0 20px 38px rgba(176, 135, 148, 0.3),
-    0 4px 10px rgba(176, 135, 148, 0.16) !important;
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    2px 5px 8px rgba(74, 54, 33, 0.18),
+    8px 16px 28px -6px rgba(74, 54, 33, 0.22) !important;
   z-index: 2;
 }
 
@@ -233,13 +286,17 @@ useHead({
   color: white !important;
 }
 
-/* 未選択タグも淡ピンクに（スロウスタート風） */
+/* 未選択タグも机から浮く白ベースの押しボタン調に */
 .game-wrapper .tag.bg-gray-200 {
-  background-color: #fff2f5 !important;
-  color: #6f5963 !important;
+  background:
+    var(--paper-grain) 0 0 / 120px 120px,
+    #ffffff !important;
+  color: #4a3a34 !important;
 }
 .game-wrapper .tag.bg-gray-200:hover {
-  background-color: #ffe5ec !important;
+  background:
+    var(--paper-grain) 0 0 / 120px 120px,
+    #fffafb !important;
   color: var(--color-primary) !important;
 }
 
@@ -267,12 +324,25 @@ useHead({
   color: var(--color-primary);
 }
 
-/* スクロールトップボタン */
-.game-wrapper .scroll-top-btn {
-  background-color: var(--color-primary);
+/* スクロールトップボタン（厚紙・インク調で机面に馴染ませる） */
+.game-wrapper .scroll-top-btn,
+.game-wrapper .scroll-top-button {
+  background:
+    var(--paper-grain) 0 0 / 120px 120px,
+    linear-gradient(180deg, #a6405d 0%, #8b304a 100%) !important;
+  border: 1px solid rgba(107, 38, 52, 0.65) !important;
+  border-radius: 3px !important;
+  color: #fffdf8 !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.25),
+    1px 1px 0 rgba(92, 34, 46, 0.45),
+    2px 5px 12px -2px rgba(74, 54, 33, 0.28) !important;
 
   &:hover {
-    background-color: #a83d5d;
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      linear-gradient(180deg, #953651 0%, #7a273f 100%) !important;
+    filter: none !important;
   }
 }
 
@@ -419,8 +489,9 @@ useHead({
 
   /* 引用 */
   blockquote {
-    border-left-color: #e06d8a;
-    background-color: #fff8f1;
+    border-left-color: #a64d65;
+    background-color: #f9f4ea;
+    color: #4a3c38;
   }
 
   /* リストマーカー */
@@ -501,21 +572,21 @@ useHead({
   }
 }
 
-/* リストのマーカー */
+/* リストのマーカー（紙面上で見失わない落ち着いたインク色） */
 .game-wrapper .content_doc ul li::before {
-  color: #f6a8c0 !important;
+  color: #9e4860 !important;
 }
 
 .game-wrapper .content_doc ul ul li::before {
-  color: #d96b86 !important;
+  color: #7b5e54 !important;
 }
 
 .game-wrapper .content_doc ol li::before {
-  color: #f6a8c0 !important;
+  color: #9e4860 !important;
 }
 
 .game-wrapper .content_doc ol ol li::before {
-  color: #d96b86 !important;
+  color: #7b5e54 !important;
 }
 
 /* サイドバー目次のアクセント */

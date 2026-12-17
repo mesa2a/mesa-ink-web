@@ -36,6 +36,16 @@ export interface PortalCharacterReaction {
   line: string
 }
 
+export interface PortalBanterPair {
+  mesa: PortalCharacterReaction
+  cd: PortalCharacterReaction
+  speaker: 'mesa' | 'cd' | 'both'
+}
+
+export interface PortalBanterOptions {
+  hasPublicTools?: boolean
+}
+
 export interface PortalCharacterMeta {
   id: PortalCharacterId
   name: string
@@ -414,5 +424,268 @@ export function getStageEventReaction(event: PortalStageReactionEvent): PortalCh
         motion: 'bounce',
         line: 'よし、バトン交代じゃ！IT解説の頁はわしに任せておけ！',
       }
+  }
+}
+
+/**
+ * 玄関で左右どちらかに注目が集まったときのライブ掛け合いペアを返す。
+ */
+export function getPortalFocusBanter(
+  side: 'tech' | 'ro',
+  options?: PortalBanterOptions
+): PortalBanterPair {
+  const hasPublicTools = options?.hasPublicTools ?? false
+
+  if (side === 'tech') {
+    return {
+      speaker: 'mesa',
+      mesa: {
+        character: 'mesa',
+        emotion: 'excited',
+        motion: 'bounce',
+        line: 'おお、IT側が気になるか！用語解説も動く図鑑もわしに任せておけ！',
+      },
+      cd: {
+        character: 'cd',
+        emotion: 'panic',
+        motion: 'shake',
+        line: hasPublicTools
+          ? 'あっ、そっちに行っちゃうんですか…？ ROの攻略メモやツールも置いてあるのに…'
+          : 'あっ、そっちに行っちゃうんですか…？ ROの攻略メモやプレイ日記も置いてあるのに…',
+      },
+    }
+  }
+
+  return {
+    speaker: 'cd',
+    cd: {
+      character: 'cd',
+      emotion: 'happy',
+      motion: 'hop',
+      line: hasPublicTools
+        ? 'こちらへようこそ！ROのツールや攻略メモ、ゆっくり見ていってくださいね。'
+        : 'こちらへようこそ。ROの攻略メモやプレイ日記、ゆっくり見ていってくださいね。',
+    },
+    mesa: {
+      character: 'mesa',
+      emotion: 'surprised',
+      motion: 'shake',
+      line: 'むむっ、お主RO側へ行くのか！？ 落ち着いたらIT側にも寄るのじゃぞ！',
+    },
+  }
+}
+
+/**
+ * 中央スラッシュ境界のドラッグで陣地が傾いたときの「陣取り合戦」掛け合いペアを返す。
+ */
+export function getPortalDragBanter(side: 'tech' | 'ro'): PortalBanterPair {
+  if (side === 'tech') {
+    return {
+      speaker: 'mesa',
+      mesa: {
+        character: 'mesa',
+        emotion: 'excited',
+        motion: 'bounce',
+        line: 'おおっ、わしの和紙が広がったぞー！このままITの世界へ飛び込むか？',
+      },
+      cd: {
+        character: 'cd',
+        emotion: 'panic',
+        motion: 'shake',
+        line: 'わわっ、机が端っこに追いやられてます…！もう少し戻してください〜！',
+      },
+    }
+  }
+
+  return {
+    speaker: 'cd',
+    cd: {
+      character: 'cd',
+      emotion: 'happy',
+      motion: 'bounce',
+      line: 'ふふ、らぐなろくの空間が広くなりましたね。そのまま遊びに来ますか？',
+    },
+    mesa: {
+      character: 'mesa',
+      emotion: 'angry',
+      motion: 'shake',
+      line: 'こらっ！わしの和紙がどんどん狭くなっておるではないか！',
+    },
+  }
+}
+
+/**
+ * 玄関で片方のキャラをつついたとき、本人反応＋反対側のツッコミをペアで返す。
+ */
+export function getPortalPokeBanter(
+  character: 'mesa' | 'cd',
+  pokeCount: number,
+  options?: PortalBanterOptions
+): PortalBanterPair {
+  const count = Math.max(1, Math.floor(pokeCount))
+  const hasPublicTools = options?.hasPublicTools ?? false
+
+  if (character === 'mesa') {
+    const mesa = getPokeReaction('mesa', count)
+    const cd: PortalCharacterReaction =
+      count === 1
+        ? {
+            character: 'cd',
+            emotion: 'normal',
+            motion: 'nod',
+            line: 'メサニアさん、今日も元気に呼ばれていますね。',
+          }
+        : count === 2
+          ? {
+              character: 'cd',
+              emotion: 'happy',
+              motion: 'nod',
+              line: 'ふふ、くすぐったそう…仲良さそうでいいですね。',
+            }
+          : {
+              character: 'cd',
+              emotion: 'happy',
+              motion: 'hop',
+              line: '…メサニアさん、慌てつつもちょっと楽しそうに見えますよ？',
+            }
+
+    return { speaker: 'mesa', mesa, cd }
+  }
+
+  const rawCd = getPokeReaction('cd', count)
+  const cd: PortalCharacterReaction =
+    !hasPublicTools && rawCd.line.includes('ツールでも記事でも')
+      ? {
+          ...rawCd,
+          line: 'はい、呼びましたか？攻略メモでもプレイ日記でも、ご案内しますよ。',
+        }
+      : rawCd
+
+  const mesa: PortalCharacterReaction =
+    count === 1
+      ? {
+          character: 'mesa',
+          emotion: 'happy',
+          motion: 'nod',
+          line: 'ほう、カーディナルも人気者じゃのう！',
+        }
+      : count === 2
+        ? {
+            character: 'mesa',
+            emotion: 'excited',
+            motion: 'hop',
+            line: 'おっ、星屑が飛び散っておるぞ！わしにも見せてくれ！',
+          }
+        : {
+            character: 'mesa',
+            emotion: 'surprised',
+            motion: 'shake',
+            line: 'お主、あまりカーディナルを困らせるでないぞ！ノートが落ちるわい！',
+          }
+
+  return { speaker: 'cd', mesa, cd }
+}
+
+/**
+ * 玄関でしばらく操作がないとき、迷っている訪問者の背中を押す掛け合いペアを返す。
+ */
+export function getPortalIdleBanter(
+  step: number,
+  options?: PortalBanterOptions
+): PortalBanterPair {
+  const hasPublicTools = options?.hasPublicTools ?? false
+  const index = ((Math.floor(step) % 3) + 3) % 3
+
+  if (index === 0) {
+    return {
+      speaker: 'both',
+      mesa: {
+        character: 'mesa',
+        emotion: 'happy',
+        motion: 'nod',
+        line: 'お主、どっちから読むか迷っておるな？',
+      },
+      cd: {
+        character: 'cd',
+        emotion: 'happy',
+        motion: 'float',
+        line: 'どちらから入っても後から行き来できるので、気になった方で大丈夫ですよ。',
+      },
+    }
+  }
+
+  if (index === 1) {
+    return {
+      speaker: 'both',
+      mesa: {
+        character: 'mesa',
+        emotion: 'excited',
+        motion: 'hop',
+        line: '左のボタンからすぐITブログへ飛べるぞ！まずは気になる言葉を探してみよ！',
+      },
+      cd: {
+        character: 'cd',
+        emotion: 'happy',
+        motion: 'nod',
+        line: hasPublicTools
+          ? '右のボタンからすぐRO側へ入れます。攻略メモもツールもすぐ使えますよ。'
+          : '右のボタンからすぐRO側へ入れます。攻略メモも日記ものんびり読めますよ。',
+      },
+    }
+  }
+
+  return {
+    speaker: 'both',
+    mesa: {
+      character: 'mesa',
+      emotion: 'happy',
+      motion: 'float',
+      line: '真ん中の光の境界を引っ張って遊ぶのもアリじゃぞ？',
+    },
+    cd: {
+      character: 'cd',
+      emotion: 'panic',
+      motion: 'shake',
+      line: 'あっ、あんまり勢いよく引っ張ると机が揺れちゃいますよ…！',
+    },
+  }
+}
+
+/**
+ * 直通ボタンから各世界へ飛び込む瞬間の見送り・案内掛け合いペアを返す。
+ */
+export function getPortalEnterBanter(side: 'tech' | 'ro'): PortalBanterPair {
+  if (side === 'tech') {
+    return {
+      speaker: 'mesa',
+      mesa: {
+        character: 'mesa',
+        emotion: 'excited',
+        motion: 'bounce',
+        line: 'よし、ITの世界へ案内するぞ！ついてまいれ！',
+      },
+      cd: {
+        character: 'cd',
+        emotion: 'happy',
+        motion: 'nod',
+        line: 'いってらっしゃいませ。またRO側にも遊びに来てくださいね。',
+      },
+    }
+  }
+
+  return {
+    speaker: 'cd',
+    cd: {
+      character: 'cd',
+      emotion: 'happy',
+      motion: 'bounce',
+      line: 'こちらへどうぞ！らぐなろくの世界へご案内しますね。',
+    },
+    mesa: {
+      character: 'mesa',
+      emotion: 'happy',
+      motion: 'hop',
+      line: 'おお、楽しんできなされ！戻ってきたらIT側も待っておるぞ！',
+    },
   }
 }

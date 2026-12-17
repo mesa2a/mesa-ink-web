@@ -84,6 +84,15 @@ label:has(:focus-visible) { outline: 2px solid #8b334d; outline-offset: 2px; }
   border: 1px solid #e1d9cb;
   box-shadow: 1px 2px 3px #70533725;
 }
+.fresh {
+  background:
+    radial-gradient(circle, #d3dae2 1px, transparent 1.6px) 1px 1px / 6px 7px repeat-y,
+    linear-gradient(90deg, transparent 8px, #eeabb4 8px 9px, transparent 9px),
+    repeating-linear-gradient(transparent 0 6px, #cfe1ea 6px 7px),
+    #ffffff;
+  border-color: #d6dde6;
+  box-shadow: 1px 1px 2px rgba(68, 80, 96, 0.12);
+}
 .worn, .tears {
   --fold: linear-gradient(137deg, #deceac, #fff 17%, #b9ac9980 18%, transparent 26%),
     linear-gradient(144deg, transparent 72%, #8166414a 83%, white 86%);

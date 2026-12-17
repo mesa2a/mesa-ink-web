@@ -13,19 +13,28 @@
 </template>
 
 <script setup lang="ts">
+import toolCatalog from '~/data/tool-catalog.json'
 import { serializeJsonLd } from '~/utils/jsonLd'
+
+const hasPublicTools = toolCatalog.some(tool => tool.public)
 
 const portalStructuredData = serializeJsonLd({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'めされよ！',
   url: 'https://mesa.ink',
-  description: '初心者向けのやさしいIT用語解説ブログと、ラグナロクオンライン攻略・自作ツールの総合トップページです。',
+  description: hasPublicTools
+    ? '初心者向けのやさしいIT用語解説ブログと、ラグナロクオンライン攻略・自作ツールの総合トップページです。'
+    : '初心者向けのやさしいIT用語解説ブログと、ラグナロクオンライン攻略メモ・プレイ日記の総合トップページです。',
 })
 
 useHead({
   htmlAttrs: {
     lang: 'ja',
+    class: 'is-portal-viewport',
+  },
+  bodyAttrs: {
+    class: 'is-portal-viewport',
   },
   script: [
     {
@@ -38,7 +47,8 @@ useHead({
 
 <style scoped lang="scss">
 .portal-wrapper {
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--color-background-light, #fffaf7);
   color: var(--color-text, #2b2528);
 }
@@ -63,10 +73,20 @@ useHead({
 }
 
 .portal-main {
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
 
   &:focus {
     outline: none;
   }
+}
+</style>
+
+<style>
+html.is-portal-viewport,
+body.is-portal-viewport {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
 }
 </style>

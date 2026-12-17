@@ -41,15 +41,17 @@ export default defineEventHandler(async (event) => {
   // RO側トップ・アバウト・ツール
   sitemap.write({ url: '/ro', changefreq: 'daily', priority: 0.9 })
   sitemap.write({ url: '/ro/about', changefreq: 'monthly', priority: 0.4 })
-  sitemap.write({ url: '/ro/tool', changefreq: 'weekly', priority: 0.8 })
-  sitemap.write({ url: '/ro/tool/updates', changefreq: 'weekly', priority: 0.5 })
-  for (const tool of toolCatalog) {
-    if (!tool.public) continue
-    sitemap.write({
-      url: tool.path,
-      changefreq: 'weekly',
-      priority: tool.priority ?? 0.7
-    })
+  const publicTools = toolCatalog.filter(tool => tool.public)
+  if (publicTools.length > 0) {
+    sitemap.write({ url: '/ro/tool', changefreq: 'weekly', priority: 0.8 })
+    sitemap.write({ url: '/ro/tool/updates', changefreq: 'weekly', priority: 0.5 })
+    for (const tool of publicTools) {
+      sitemap.write({
+        url: tool.path,
+        changefreq: 'weekly',
+        priority: tool.priority ?? 0.7
+      })
+    }
   }
 
   for (const doc of articleDocs) {

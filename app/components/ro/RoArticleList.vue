@@ -1,7 +1,7 @@
 <template>
   <div class="article-list-container">
     <section class="text-gray-600 body-font" aria-label="記事一覧">
-      <div class="max-w-7xl px-2 md:px-5 pt-4 pb-8 mx-auto">
+      <div class="max-w-7xl px-2 md:px-5 pt-2 pb-6 md:pt-4 md:pb-8 mx-auto">
         <!-- 免責事項（目立つアラート） -->
         <div v-if="showDraftNotice" class="draft-notice mb-6" role="alert">
           <div class="flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg">
@@ -16,36 +16,72 @@
         </div>
 
         <!-- フィルタセクション（統合版・レスポンシブ対応） -->
-        <div v-if="enableFilters" data-testid="filter-section" class="mb-6">
+        <div v-if="enableFilters" data-testid="filter-section" class="mb-4 md:mb-6">
           <!-- 検索入力 -->
-          <div class="mb-4">
+          <div class="mb-3 md:mb-4">
             <label for="article-search" class="sr-only">記事を検索</label>
-            <input
-              id="article-search"
-              v-model="searchKeyword"
-              type="text"
-              placeholder="タイトルの絞り込み"
-              class="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
-            />
+            <div class="article-search-field">
+              <Search class="article-search-icon" :size="17" aria-hidden="true" />
+              <input
+                id="article-search"
+                v-model="searchKeyword"
+                type="text"
+                placeholder="タイトルの絞り込み"
+                class="article-search-input w-full py-2 md:py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+              />
+              <button
+                v-if="searchKeyword"
+                type="button"
+                data-testid="search-clear"
+                aria-label="検索キーワードをクリア"
+                class="article-search-clear"
+                @click="searchKeyword = ''"
+              >
+                <X :size="15" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <!-- タグフィルター（上部表示モード） -->
-          <div v-if="tagFilterPosition === 'top' && allTags.length > 0" class="mb-4" data-testid="tag-filter-top">
-            <div class="flex flex-wrap gap-2" role="group" aria-label="タグでフィルター">
-              <button
-                v-for="tag in allTags"
-                :key="tag"
-                @click="toggleTag(tag)"
-                data-testid="filter-tag"
-                :aria-pressed="selectedTags.includes(tag)"
-                class="tag px-3 py-1 rounded-lg text-sm transition-all"
-                :class="selectedTags.includes(tag) ? 'bg-rose-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'"
+          <div v-if="tagFilterPosition === 'top' && allTags.length > 0" class="tag-filter-top-wrap mb-3 md:mb-4" data-testid="tag-filter-top">
+            <div class="tag-filter-row" :class="{ 'is-expanded': isTopTagsExpanded }">
+              <div
+                id="tag-filter-top-list"
+                data-testid="tag-filter-rail"
+                class="tag-filter-rail flex flex-wrap gap-2"
+                :class="{ 'is-expanded': isTopTagsExpanded }"
+                role="group"
+                aria-label="タグでフィルター"
               >
-                {{ tag }}
+                <button
+                  v-for="tag in allTags"
+                  :key="tag"
+                  type="button"
+                  @click="toggleTag(tag)"
+                  data-testid="filter-tag"
+                  :aria-pressed="selectedTags.includes(tag)"
+                  class="tag px-3 py-1 rounded-lg text-sm transition-colors"
+                  :class="selectedTags.includes(tag) ? 'bg-rose-500 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'"
+                >
+                  {{ tag }}
+                </button>
+              </div>
+              <button
+                type="button"
+                data-testid="tag-filter-expand"
+                class="tag-filter-expand-btn"
+                :aria-expanded="isTopTagsExpanded"
+                aria-controls="tag-filter-top-list"
+                @click="toggleTopTagsExpanded"
+              >
+                <span>{{ isTopTagsExpanded ? '閉じる' : '全タグ' }}</span>
+                <ChevronDown class="tag-filter-expand-icon" :class="{ 'is-rotated': isTopTagsExpanded }" :size="14" aria-hidden="true" />
               </button>
             </div>
-            <div v-if="selectedTags.length > 0" class="mt-3">
+            <div v-if="selectedTags.length > 0" class="mt-2.5 flex items-center gap-3">
+              <span class="text-xs text-gray-500">{{ selectedTags.length }}件選択中</span>
               <button
+                type="button"
                 @click="clearAllTags"
                 class="text-sm text-rose-500 hover:text-rose-700 transition-colors"
               >
@@ -203,6 +239,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onBeforeUnmount, type PropType } from 'vue'
+import { ChevronDown, Search, X } from 'lucide-vue-next'
 import { formatToJapaneseDate } from '~/utils/dateFormat'
 import { debounce } from '~/utils/debounce'
 import { extractAllTags, filterArticles, emptyResultMessage, type FilterableArticle } from '~/utils/articleFilter'
@@ -269,6 +306,7 @@ const prepareArticleTransition = (event: MouseEvent) => {
 const selectedTags = ref<string[]>([]);
 const searchKeyword = ref('');
 const isTagsExpanded = ref(false);
+const isTopTagsExpanded = ref(false);
 
 // データソース
 const sourceArticles = computed(() => {
@@ -325,6 +363,10 @@ const toggleTag = (tag: string) => {
 
 const toggleTagsAccordion = () => {
   isTagsExpanded.value = !isTagsExpanded.value;
+};
+
+const toggleTopTagsExpanded = () => {
+  isTopTagsExpanded.value = !isTopTagsExpanded.value;
 };
 
 const clearAllTags = () => {
@@ -402,16 +444,16 @@ useInfiniteScroll(infiniteScrollTrigger, loadMoreArticles, {
   }
 }
 
-/* リモートのアイキャッチ読み込み中に真っ白にならないよう、画像コンテナにも淡い背景を敷く（読込後は img が覆う） */
+/* リモートのアイキャッチ読み込み中に真っ白にならないよう、印画紙トーンの下地を敷く（読込後は img が覆う） */
 .vt-hero {
-  background: linear-gradient(135deg, #fff6ef 0%, #ffe5ec 55%, #ffd9e4 100%);
+  background: linear-gradient(135deg, #f6efe4 0%, #ede3d3 55%, #e5d8c4 100%);
 }
 
-/* アイキャッチ未設定時のプレースホルダー（淡いピンクのグラデ＋サイトロゴ） */
+/* アイキャッチ未設定時のプレースホルダー（生成り印画紙グラデ＋サイトロゴ） */
 .eyecatch-fallback {
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #fff6ef 0%, #ffe5ec 55%, #ffd9e4 100%);
+  background: linear-gradient(135deg, #f6efe4 0%, #ede3d3 55%, #e5d8c4 100%);
 }
 
 .eyecatch-fallback-logo {
@@ -496,10 +538,136 @@ useInfiniteScroll(infiniteScrollTrigger, loadMoreArticles, {
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: calc(1.5rem * 2);
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 
   @media (max-width: 640px) {
     font-size: 1rem;
     line-height: 1.5;
+  }
+}
+
+.article-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+}
+
+.article-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  z-index: 2;
+  color: #7d3548;
+  pointer-events: none;
+}
+
+.article-search-input {
+  position: relative;
+  z-index: 1;
+  padding-left: 2.55rem;
+  padding-right: 2.55rem;
+}
+
+.article-search-clear {
+  position: absolute;
+  right: 0.45rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #8f6b78;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+
+  &:hover {
+    background: #ffe8ef;
+    color: var(--color-primary);
+  }
+}
+
+.tag-filter-expand-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .tag-filter-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .tag-filter-row.is-expanded {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .tag-filter-rail {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0.1rem 1.25rem 0.1rem 0;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.75rem), transparent 100%);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  .tag-filter-rail.is-expanded {
+    width: 100%;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-right: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .tag-filter-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 3px;
+    border: 1px solid rgba(110, 86, 68, 0.44);
+    border-bottom: 2px solid rgba(102, 78, 58, 0.52);
+    background: #ffffff;
+    color: #522634;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 2px 4px rgba(74, 54, 33, 0.12);
+  }
+
+  .tag-filter-expand-icon {
+    transition: transform 0.18s ease;
+
+    &.is-rotated {
+      transform: rotate(180deg);
+    }
   }
 }
 
@@ -517,23 +685,49 @@ useInfiniteScroll(infiniteScrollTrigger, loadMoreArticles, {
   }
 
   &.bg-gray-200 {
-    background-color: #fff2f5 !important;
-    color: #6f5963 !important;
-    border: 1px solid rgba(224, 109, 138, 0.14);
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      #ffffff !important;
+    color: #4a3a34 !important;
+    border-color: rgba(110, 86, 68, 0.38);
+  }
+
+  &.bg-gray-200:nth-child(3n + 1) {
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      #fffafb !important;
+  }
+
+  &.bg-gray-200:nth-child(3n + 2) {
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      #fffdf7 !important;
+  }
+
+  &.bg-gray-200:nth-child(3n) {
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      #f8fcf9 !important;
   }
 
   &.bg-gray-200:hover {
-    background-color: #ffe5ec !important;
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      #ffffff !important;
     color: var(--color-primary) !important;
   }
 
   &.bg-rose-500 {
-    background-color: var(--color-primary) !important;
-    color: #fff !important;
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      var(--color-primary) !important;
+    color: #fffdf8 !important;
   }
 
   &.bg-rose-500:hover {
-    background-color: #a83d5d !important;
+    background:
+      var(--paper-grain) 0 0 / 120px 120px,
+      #842d46 !important;
   }
 }
 
@@ -577,17 +771,20 @@ useInfiniteScroll(infiniteScrollTrigger, loadMoreArticles, {
 }
 
 .skeleton-card {
-  background: #fffdf8;
-  border-radius: 4px;
+  background: #fbf7ef;
+  border-radius: 2px;
   overflow: hidden;
-  border: 1px solid rgba(224, 109, 138, 0.12);
-  box-shadow: 0 0.45rem 1rem rgba(116, 95, 104, 0.06);
+  border: 1px solid rgba(132, 108, 82, 0.2);
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    1px 1px 0 #c7c3b8,
+    2px 4px 10px rgba(74, 54, 33, 0.1);
 }
 
 .skeleton-image {
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: linear-gradient(90deg, #fff6ef 25%, #ffe5ec 50%, #fff6ef 75%);
+  background: linear-gradient(90deg, #f3ece0 25%, #e8decb 50%, #f3ece0 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
@@ -604,24 +801,24 @@ useInfiniteScroll(infiniteScrollTrigger, loadMoreArticles, {
 .skeleton-date {
   width: 100px;
   height: 14px;
-  background: #ffe5ec;
-  border-radius: 4px;
+  background: #e9dfce;
+  border-radius: 2px;
   margin-bottom: 0.5rem;
 }
 
 .skeleton-title {
   width: 100%;
   height: 20px;
-  background: #ffe5ec;
-  border-radius: 4px;
+  background: #e9dfce;
+  border-radius: 2px;
   margin-bottom: 0.5rem;
 }
 
 .skeleton-title-short {
   width: 70%;
   height: 20px;
-  background: #ffe5ec;
-  border-radius: 4px;
+  background: #e9dfce;
+  border-radius: 2px;
   margin-bottom: 1rem;
 }
 
@@ -633,6 +830,6 @@ useInfiniteScroll(infiniteScrollTrigger, loadMoreArticles, {
 .skeleton-tag {
   width: 60px;
   height: 28px;
-  background: #ffe5ec;
-  border-radius: 6px;
+  background: #e9dfce;
+  border-radius: 2px;
 }</style>

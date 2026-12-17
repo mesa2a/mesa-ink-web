@@ -1,23 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="88" viewBox="0 0 80 88">
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="124" viewBox="0 0 120 124">
   <defs>
-    <radialGradient id="dry">
-      <stop stop-color="#fff" stop-opacity=".14"/>
-      <stop offset=".67" stop-color="#a59d85" stop-opacity=".07"/>
-      <stop offset=".89" stop-color="#708398" stop-opacity=".18"/>
-      <stop offset=".95" stop-color="#7e8591" stop-opacity=".34"/>
-      <stop offset="1" stop-color="#888579" stop-opacity="0"/>
+    <!-- 単発の涙が乾いたあとの、紙面のわずかな凹凸と無色寄りの潮目 -->
+    <radialGradient id="basin-ring" cx="38%" cy="35%" r="63%">
+      <stop offset="0%" stop-color="#806c52" stop-opacity=".13"/>
+      <stop offset="46%" stop-color="#fffef9" stop-opacity=".06"/>
+      <stop offset="76%" stop-color="#fffefb" stop-opacity=".26"/>
+      <stop offset="90%" stop-color="#76644e" stop-opacity=".24"/>
+      <stop offset="95%" stop-color="#62503b" stop-opacity=".42"/>
+      <stop offset="98%" stop-color="#fffefb" stop-opacity=".52"/>
+      <stop offset="100%" stop-color="#62503b" stop-opacity="0"/>
     </radialGradient>
-    <filter id="edge" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <radialGradient id="basin-speck" cx="36%" cy="35%" r="64%">
+      <stop offset="0%" stop-color="#7c674d" stop-opacity=".11"/>
+      <stop offset="74%" stop-color="#fffefa" stop-opacity=".22"/>
+      <stop offset="93%" stop-color="#695742" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#695742" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cockle-wave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#634f37" stop-opacity="0"/>
+      <stop offset="34%" stop-color="#634f37" stop-opacity=".25"/>
+      <stop offset="54%" stop-color="#fffefb" stop-opacity=".84"/>
+      <stop offset="80%" stop-color="#fffefb" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#fffefb" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cockle-blur" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".045 .06" numOctaves="3" seed="21" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <filter id="edge-fibres" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".07 .12" numOctaves="3" seed="29" result="grain"/>
-      <feDisplacementMap in="SourceGraphic" in2="grain" scale="9" xChannelSelector="R" yChannelSelector="G"/>
-      <feGaussianBlur stdDeviation=".35"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="8.5" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".32"/>
     </filter>
   </defs>
-  <g filter="url(#edge)">
-    <ellipse cx="39" cy="44" rx="33" ry="37" fill="url(#dry)"/>
-    <path d="M8 48Q12 78 41 79Q59 77 65 62M14 24Q26 3 49 11"
-          fill="none" stroke="#665f55" stroke-opacity=".23" stroke-width="1.4"/>
-    <path d="M12 48Q15 74 40 76" fill="none" stroke="white" stroke-opacity=".76" stroke-width="2"/>
-    <path d="M32 75Q51 69 64 54Q60 76 32 75" fill="#6b98b8" opacity=".25"/>
+
+  <!-- 外周の紙の引きつれ・波打ち -->
+  <g id="cockle" filter="url(#cockle-blur)">
+    <path d="M31 44 Q16 36 6 31 Q17 42 30 50 Z" fill="url(#cockle-wave)" opacity=".85"/>
+    <path d="M68 28 Q75 14 81 5 Q79 18 74 31 Z" fill="url(#cockle-wave)" opacity=".75"/>
+    <path d="M89 72 Q103 79 114 85 Q100 84 86 78 Z" fill="url(#cockle-wave)" opacity=".82"/>
+    <path d="M46 92 Q36 105 28 115 Q42 106 53 94 Z" fill="url(#cockle-wave)" opacity=".82"/>
+  </g>
+
+  <!-- 1滴の立体凹凸と乾き際の潮目 -->
+  <g id="tide" filter="url(#edge-fibres)">
+    <path d="M27 59 C28 35 49 23 71 29 C89 35 97 56 91 75 C85 93 63 102 45 94 C31 87 26 73 27 59 Z"
+          fill="none" stroke="#5c4934" stroke-opacity=".29" stroke-width="3.2" transform="translate(1.7 2)"/>
+    <path d="M27 59 C28 35 49 23 71 29 C89 35 97 56 91 75 C85 93 63 102 45 94 C31 87 26 73 27 59 Z"
+          fill="url(#basin-ring)"/>
+    <!-- 左上の内影・外ハイライト / 右下の内ハイライト -->
+    <path d="M29 58 C31 37 50 26 70 31" fill="none" stroke="#66533d" stroke-opacity=".38" stroke-width="1.5"/>
+    <path d="M26 59 C28 35 49 24 71 29" fill="none" stroke="#fffefb" stroke-opacity=".9" stroke-width="1.6" transform="translate(-1.2 -1.2)"/>
+    <path d="M44 92 C62 100 84 91 90 73 C93 64 92 55 89 48"
+          fill="none" stroke="#fffefb" stroke-opacity=".94" stroke-width="2"/>
+    <!-- 繊維に引っかかった極細の潮目 -->
+    <path d="M28 60 C29 37 49 25 70 30 M91 65 C91 75 85 86 74 93 M53 96 C41 94 32 85 29 74"
+          fill="none" stroke="#796753" stroke-opacity=".3" stroke-width=".9" stroke-linecap="round"/>
+
+    <!-- 脇の極小跳ね飛沫 -->
+    <path d="M97 34 C99 30 105 30 107 34 C108 38 104 42 100 41 C97 40 96 37 97 34 Z"
+          fill="url(#basin-speck)"/>
+    <path d="M99 40 C102 42 106 40 106 36" fill="none" stroke="#fffefb" stroke-opacity=".75" stroke-width=".9"/>
   </g>
 </svg>

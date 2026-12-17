@@ -1,40 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="156" height="110" viewBox="0 0 156 110">
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="170" viewBox="0 0 220 170">
   <defs>
-    <!-- 乾くと中心の色が抜け、水際にだけ顔料が残る。 -->
-    <radialGradient id="wash">
-      <stop stop-color="#f9fbff" stop-opacity=".12"/>
-      <stop offset=".55" stop-color="#bdd3e4" stop-opacity=".19"/>
-      <stop offset=".86" stop-color="#7d9ab7" stop-opacity=".25"/>
-      <stop offset=".93" stop-color="#849aad" stop-opacity=".44"/>
-      <stop offset=".96" stop-color="#aab4b5" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#7088a5" stop-opacity="0"/>
+    <!-- 無色透明な涙が紙に染みて乾いたときの、お椀型の凹凸と極細の潮目 -->
+    <radialGradient id="basin-main" cx="38%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#857054" stop-opacity=".14"/>
+      <stop offset="38%" stop-color="#fffef9" stop-opacity=".07"/>
+      <stop offset="74%" stop-color="#fffefb" stop-opacity=".28"/>
+      <stop offset="88%" stop-color="#806d55" stop-opacity=".22"/>
+      <stop offset="94%" stop-color="#65533e" stop-opacity=".42"/>
+      <stop offset="97.5%" stop-color="#fffef9" stop-opacity=".56"/>
+      <stop offset="100%" stop-color="#65533e" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="bleed">
-      <stop stop-color="#576e98" stop-opacity=".34"/>
-      <stop offset=".52" stop-color="#669bc4" stop-opacity=".19"/>
-      <stop offset="1" stop-color="#84b7d3" stop-opacity="0"/>
+    <radialGradient id="basin-sub" cx="40%" cy="36%" r="62%">
+      <stop offset="0%" stop-color="#806b50" stop-opacity=".12"/>
+      <stop offset="68%" stop-color="#fffefa" stop-opacity=".24"/>
+      <stop offset="89%" stop-color="#75634d" stop-opacity=".3"/>
+      <stop offset="95%" stop-color="#62513c" stop-opacity=".44"/>
+      <stop offset="100%" stop-color="#62513c" stop-opacity="0"/>
     </radialGradient>
-    <filter id="wick" x="-15%" y="-20%" width="130%" height="140%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".085 .11" numOctaves="4" seed="5" result="fibres"/>
-      <feDisplacementMap in="SourceGraphic" in2="fibres" scale="12" xChannelSelector="R" yChannelSelector="G"/>
-      <feGaussianBlur stdDeviation=".4"/>
+    <radialGradient id="basin-drop" cx="36%" cy="34%" r="64%">
+      <stop offset="0%" stop-color="#7c674d" stop-opacity=".11"/>
+      <stop offset="72%" stop-color="#fffefa" stop-opacity=".24"/>
+      <stop offset="92%" stop-color="#6b5944" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#6b5944" stop-opacity="0"/>
+    </radialGradient>
+    <!-- 乾いた紙が放射状に引きつれて波打つ起伏（光と影のペア） -->
+    <linearGradient id="cockle-ridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#634f37" stop-opacity="0"/>
+      <stop offset="32%" stop-color="#634f37" stop-opacity=".26"/>
+      <stop offset="52%" stop-color="#fffefb" stop-opacity=".86"/>
+      <stop offset="78%" stop-color="#fffefb" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#fffefb" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cockle-soft" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".04 .055" numOctaves="3" seed="11" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="2.1"/>
     </filter>
-    <g id="pool">
-      <ellipse rx="30" ry="32" fill="url(#wash)"/>
-      <path d="M-26 -9C-21 -33 8 -39 23 -18M27 5Q22 30 -2 30Q-22 28 -26 11"
-            stroke="#607b92" stroke-opacity=".31" stroke-width="1.2" fill="none"/>
-      <path d="M-25 2Q-24 19 -11 23M8 27Q23 21 24 7" fill="none"
-            stroke="#fff" stroke-opacity=".84" stroke-width="1.5"/>
-      <ellipse cx="17" cy="17" rx="17" ry="12" fill="url(#bleed)"/>
-    </g>
+    <!-- 紙の繊維に沿って毛細管現象でギザギザに止まった輪郭 -->
+    <filter id="fibres" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".065 .115" numOctaves="4" seed="7" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="9.5" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".35"/>
+    </filter>
   </defs>
-  <g filter="url(#wick)">
-    <use xlink:href="#pool" transform="translate(48 42) rotate(22)"/>
-    <use xlink:href="#pool" transform="translate(66 61) scale(.65 .78) rotate(50)" opacity=".63"/>
-    <use xlink:href="#pool" transform="translate(123 82) scale(.52 .58) rotate(112)"/>
-    <use xlink:href="#pool" transform="translate(96 19) scale(.21)"/>
-    <ellipse cx="126" cy="55" rx="4" ry="5" fill="url(#wash)"/>
-    <ellipse cx="21" cy="74" rx="5" ry="6" fill="url(#wash)"/>
+
+  <!-- 1. 外周の紙の波打ち（cockling：乾くときに繊維が縮んでできる柔らかい凹凸） -->
+  <g id="cockle" filter="url(#cockle-soft)">
+    <path d="M52 54 Q26 42 10 34 Q28 48 50 61 Z" fill="url(#cockle-ridge)" opacity=".9"/>
+    <path d="M74 34 Q71 17 69 6 Q79 18 82 35 Z" fill="url(#cockle-ridge)" opacity=".8"/>
+    <path d="M107 48 Q126 37 142 29 Q128 45 111 56 Z" fill="url(#cockle-ridge)" opacity=".85"/>
+    <path d="M114 96 Q131 106 146 116 Q126 112 108 102 Z" fill="url(#cockle-ridge)" opacity=".78"/>
+    <path d="M56 104 Q38 122 25 135 Q44 124 64 109 Z" fill="url(#cockle-ridge)" opacity=".88"/>
+    <path d="M167 110 Q186 105 201 102 Q187 112 169 117 Z" fill="url(#cockle-ridge)" opacity=".65"/>
+    <path d="M150 138 Q144 152 139 162 Q151 154 158 141 Z" fill="url(#cockle-ridge)" opacity=".62"/>
+  </g>
+
+  <!-- 2. 主滴（大粒と重なった2滴目）＋中粒＋小さな跳ね飛沫 -->
+  <g id="tide" filter="url(#fibres)">
+    <!-- 主滴の外側ドロップ影（右下へ落ちる紙の盛り上がり影） -->
+    <path d="M46 66 C48 36 82 26 106 42 C121 52 124 72 117 88 C126 98 122 118 104 124 C86 130 68 122 61 108 C46 102 44 82 46 66 Z"
+          fill="none" stroke="#5c4934" stroke-opacity=".3" stroke-width="3.6" transform="translate(2 2.4)"/>
+
+    <!-- 主滴の紙面お椀型陰影と潮目 -->
+    <path d="M45 65 C47 35 81 25 105 41 C120 51 123 71 116 87 C125 97 121 117 103 123 C85 129 67 121 60 107 C45 101 43 81 45 65 Z"
+          fill="url(#basin-main)"/>
+
+    <!-- 左上光源に対する立体リム（左上内影・右下内ハイライト） -->
+    <path d="M47 64 C50 38 80 28 103 42" fill="none" stroke="#66533d" stroke-opacity=".38" stroke-width="1.6"/>
+    <path d="M44 65 C46 36 79 25 104 40" fill="none" stroke="#fffefb" stroke-opacity=".92" stroke-width="1.7" transform="translate(-1.3 -1.3)"/>
+    <path d="M62 106 C71 120 91 126 108 119 C118 114 121 100 115 89"
+          fill="none" stroke="#fffefb" stroke-opacity=".94" stroke-width="2.1"/>
+
+    <!-- 重なった2滴目の内側潮目（乾いた時間差で残る細い段差） -->
+    <path d="M77 77 C86 71 104 74 114 86 C121 97 117 113 102 119 C88 124 73 115 72 101"
+          fill="url(#basin-sub)" opacity=".72"/>
+    <path d="M79 78 C89 72 104 76 113 87" fill="none" stroke="#75634d" stroke-opacity=".26" stroke-width="1.05"/>
+    <path d="M75 106 C81 117 95 121 108 115" fill="none" stroke="#fffefb" stroke-opacity=".75" stroke-width="1.35"/>
+
+    <!-- 極細の乾き際リング（紙繊維の毛羽に引っかかった潮目） -->
+    <path d="M46 66 C48 37 80 27 104 42 M116 61 C121 71 119 80 116 87 M119 102 C118 113 111 121 98 124 M74 120 C64 116 58 108 54 99"
+          fill="none" stroke="#786652" stroke-opacity=".32" stroke-width=".95" stroke-linecap="round"/>
+
+    <!-- 中粒（少し離れて落ちた別の1滴） -->
+    <path d="M148 112 C151 97 169 93 179 104 C187 114 184 131 170 135 C156 139 145 126 148 112 Z"
+          fill="none" stroke="#624f3a" stroke-opacity=".18" stroke-width="2.4" transform="translate(1.3 1.6)"/>
+    <path d="M148 112 C151 97 169 93 179 104 C187 114 184 131 170 135 C156 139 145 126 148 112 Z"
+          fill="url(#basin-sub)"/>
+    <path d="M150 111 C153 99 167 96 177 104" fill="none" stroke="#6f5c46" stroke-opacity=".28" stroke-width="1.15"/>
+    <path d="M155 129 C165 136 179 132 182 119" fill="none" stroke="#fffefb" stroke-opacity=".86" stroke-width="1.45"/>
+
+    <!-- 小さな跳ね飛沫（3粒、サイズと形が異なる） -->
+    <path d="M134 54 C136 48 144 47 147 53 C149 58 144 64 138 62 C133 61 132 57 134 54 Z"
+          fill="url(#basin-drop)"/>
+    <path d="M135 59 C139 63 145 61 146 56" fill="none" stroke="#fffefb" stroke-opacity=".8" stroke-width="1"/>
+
+    <path d="M29 103 C31 99 36 99 38 103 C39 106 36 110 32 109 C29 108 28 105 29 103 Z"
+          fill="url(#basin-drop)"/>
+    <path d="M31 108 C34 110 37 108 38 105" fill="none" stroke="#fffefb" stroke-opacity=".75" stroke-width=".9"/>
+
+    <path d="M188 86 C189 83 194 83 195 86 C196 89 193 91 190 90 C188 90 187 88 188 86 Z"
+          fill="url(#basin-drop)"/>
   </g>
 </svg>

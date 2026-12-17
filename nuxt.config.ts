@@ -2,17 +2,13 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveToolRouting, type ToolCatalogEntry } from './app/utils/toolVisibility'
 
 const npmLifecycleEvent = process.env.npm_lifecycle_event || ''
 const isDev = npmLifecycleEvent.startsWith('dev') || process.env.NODE_ENV === 'development'
 
-type ToolCatalogEntry = { path: string; public?: boolean; developmentOnly?: boolean }
 const toolCatalog = JSON.parse(readFileSync(join(process.cwd(), 'data', 'tool-catalog.json'), 'utf8')) as ToolCatalogEntry[]
-const publicToolRoutes = toolCatalog.filter(tool => tool.public).map(tool => tool.path)
-const hiddenToolRoutes = toolCatalog
-  .filter(tool => !tool.public && !(isDev && tool.developmentOnly))
-  .map(tool => tool.path)
-const retiredToolRoutes = ['/ro/tool/equip-builder']
+const toolRouting = resolveToolRouting(toolCatalog, { isDev })
 
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
@@ -71,12 +67,10 @@ export default defineNuxtConfig({
         '/motion/',
         '/ro',
         '/ro/about',
-        '/ro/tool',
-        '/ro/tool/updates',
-        ...publicToolRoutes,
+        ...toolRouting.prerenderRoutes,
       ],
       crawlLinks: true,
-      ignore: ['/api/**', ...hiddenToolRoutes, ...retiredToolRoutes],
+      ignore: ['/api/**', ...toolRouting.prerenderIgnore],
       failOnError: false
     },
     minify: true,
@@ -123,14 +117,7 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/ro/blog': { redirect: { to: '/ro', statusCode: 301 } },
-    ...Object.fromEntries(hiddenToolRoutes.map((path: string) => [
-      path,
-      { redirect: { to: '/ro/tool', statusCode: 302 } }
-    ])),
-    ...Object.fromEntries(retiredToolRoutes.map((path: string) => [
-      path,
-      { redirect: { to: '/ro/tool/enchant', statusCode: 301 } }
-    ])),
+    ...toolRouting.routeRules,
     '/author_icon.png': { redirect: { to: '/author_icon.webp', statusCode: 301 } },
     '/logo2.png': { redirect: { to: '/logo2.webp', statusCode: 301 } },
     '/top-hero-desk.png': { redirect: { to: '/top-hero-desk.webp', statusCode: 301 } },

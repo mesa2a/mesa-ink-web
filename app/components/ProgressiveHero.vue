@@ -1,9 +1,11 @@
 <template>
   <div ref="hero" class="progressive-hero">
     <img ref="poster" src="/top-hero-desk-poster.webp" alt="" width="1600" height="686"
-      loading="eager" fetchpriority="high" decoding="async" @load="scheduleVideo" />
-    <video v-if="source" ref="video" :src="source" class="hero-video" :class="{ visible: playingFrame }"
-      muted loop playsinline preload="auto" aria-hidden="true" @canplay="startPlayback"
+      loading="eager" fetchpriority="high" decoding="async" />
+    <video v-if="source" ref="video" :src="source" poster="/top-hero-desk-poster.webp"
+      class="hero-video" :class="{ visible: playingFrame }"
+      autoplay muted loop playsinline preload="auto" aria-hidden="true"
+      @loadeddata="startPlayback" @canplay="startPlayback"
       @playing="onPlaying" @pause="paused = true" @error="onError" />
     <button v-if="!failed" type="button" class="hero-playback" @click="togglePlayback"
       :aria-label="paused ? '背景動画を再生' : '背景動画を一時停止'"
@@ -15,7 +17,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { Play, Pause } from 'lucide-vue-next'
 const poster = ref(null)
 const hero = ref(null)
@@ -25,28 +27,33 @@ const playingFrame = ref(false)
 const paused = ref(true)
 const failed = ref(false)
 let mounted = false
-let timer
-let motion
 let visibilityObserver
 let inView = true
 let wantsPlayback = false
+let playInFlight = false
 const canPlay = () => mounted && inView && !document.hidden && wantsPlayback
-const loadVideo = () => { source.value = '/top-hero-desk.mp4' }
-const scheduleVideo = () => {
-  if (!mounted || source.value || timer || motion.matches || navigator.connection?.saveData) return
-  // Give the priority image a chance to paint before requesting the video.
-  timer = window.setTimeout(() => { timer = undefined; wantsPlayback = true; loadVideo() }, 200)
-}
 const startPlayback = async () => {
-  if (!canPlay() || !video.value) return
+  if (!canPlay() || !video.value || !video.value.paused || playInFlight) return
   video.value.muted = true
+  playInFlight = true
   try { await video.value.play() } catch (error) {
     // A visibility pause can interrupt a pending play request without cancelling user intent.
     if (canPlay() && error?.name !== 'AbortError') {
       paused.value = true
       wantsPlayback = false
     }
+  } finally {
+    playInFlight = false
   }
+}
+const loadVideo = () => {
+  source.value = '/top-hero-desk.mp4'
+  nextTick(() => { startPlayback() })
+}
+const beginAutoplay = () => {
+  if (!mounted || source.value || navigator.connection?.saveData) return
+  wantsPlayback = true
+  loadVideo()
 }
 const onPlaying = () => {
   if (!canPlay()) { video.value?.pause(); return }
@@ -58,8 +65,6 @@ const syncVisibility = () => {
   else video.value?.pause()
 }
 const togglePlayback = () => {
-  window.clearTimeout(timer)
-  timer = undefined
   if (!paused.value) {
     wantsPlayback = false
     video.value?.pause()
@@ -70,30 +75,18 @@ const togglePlayback = () => {
   }
 }
 const onError = () => { failed.value = true; playingFrame.value = false; wantsPlayback = false; source.value = '' }
-const onMotionChange = () => {
-  if (motion.matches) {
-    window.clearTimeout(timer)
-    timer = undefined
-    wantsPlayback = false
-    video.value?.pause()
-  } else scheduleVideo()
-}
 onMounted(() => {
   mounted = true
-  motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  motion.addEventListener('change', onMotionChange)
   visibilityObserver = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting
     syncVisibility()
   }, { threshold: 0 })
   visibilityObserver.observe(hero.value)
   document.addEventListener('visibilitychange', syncVisibility)
-  if (poster.value?.complete) scheduleVideo()
+  beginAutoplay()
 })
 onBeforeUnmount(() => {
   mounted = false
-  window.clearTimeout(timer)
-  motion?.removeEventListener('change', onMotionChange)
   visibilityObserver?.disconnect()
   document.removeEventListener('visibilitychange', syncVisibility)
   video.value?.pause()

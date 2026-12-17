@@ -218,12 +218,12 @@ describe('responsive UX regression guards', () => {
     expect(articlePage).toContain('immediate: import.meta.server')
   })
 
-  it('labels published and updated article dates in one responsive row', () => {
+  it('labels updated article dates with stamp styling while showing published dates in the notebook header', () => {
     const articlePage = source('app/pages/ro/blog/[slug].vue')
     const articleStyles = source('app/assets/css/ro-article.scss')
 
-    expect(articlePage).toContain('<div class="polaroid-dates" aria-label="記事の日付">')
-    expect(articlePage).toContain('<span class="polaroid-date-label">投稿</span>')
+    expect(articlePage).toContain('<div\n                        v-if="hasUpdatedDate"\n                        class="polaroid-dates"')
+    expect(articlePage).not.toContain('<span class="polaroid-date-label">投稿</span>')
     expect(articlePage).toContain('<span class="polaroid-date-label">更新</span>')
     expect(articlePage).toContain('class="polaroid-date-value"')
     expect(articleStyles).toMatch(/\.polaroid-dates\s*\{[\s\S]*?display: flex;[\s\S]*?flex-wrap: wrap;/)

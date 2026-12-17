@@ -12,6 +12,19 @@
           <article class="article">
             <template v-if="articleData">
               <div class="article-notebook" :data-paper="normalizeRoPaperCondition(articleData.paper_condition)">
+                <div v-if="notebookNo || notebookDate" class="notebook-header-writing" aria-label="ノート番号と投稿日">
+                  <span v-if="notebookNo" class="notebook-writing-no">{{ notebookNo }}</span>
+                  <time
+                    v-if="notebookDate"
+                    class="notebook-writing-date"
+                    :datetime="articleData.created_at"
+                    :aria-label="`投稿日 ${formatToJapaneseDate(articleData.created_at)}`"
+                  >
+                    <span class="notebook-writing-year">{{ notebookDate.year }}</span>
+                    <span class="notebook-writing-month">{{ notebookDate.month }}</span>
+                    <span class="notebook-writing-day">{{ notebookDate.day }}</span>
+                  </time>
+                </div>
                 <div id="eyecatch" class="article-desk-hero">
                 <section class="polaroid-stage" aria-labelledby="article-title">
                   <figure class="detail-polaroid">
@@ -37,13 +50,12 @@
                     </div>
                     <figcaption class="polaroid-caption">
                       <h1 id="article-title" class="article-title">{{ articleData.title }}</h1>
-                      <div class="polaroid-dates" aria-label="記事の日付">
-                        <time class="polaroid-date" :datetime="articleData.created_at">
-                          <span class="polaroid-date-label">投稿</span>
-                          <span class="polaroid-date-value">{{ formatToJapaneseDate(articleData.created_at) }}</span>
-                        </time>
+                      <div
+                        v-if="hasUpdatedDate"
+                        class="polaroid-dates"
+                        aria-label="記事の更新日"
+                      >
                         <time
-                          v-if="articleData.updated_at && formatToJapaneseDate(articleData.updated_at) !== formatToJapaneseDate(articleData.created_at)"
                           class="polaroid-date polaroid-date-updated"
                           :datetime="articleData.updated_at"
                         >
@@ -110,6 +122,7 @@
 import ProseTable from '~/components/content/ProseTable.vue'
 import { formatToJapaneseDate } from '~/utils/dateFormat'
 import { serializeJsonLd } from '~/utils/jsonLd'
+import { formatNotebookNo, parseNotebookDate } from '~/utils/roNotebookMeta'
 import { normalizeRoPaperCondition } from '~/utils/roPaper'
 
 defineOptions({ inheritAttrs: false })
@@ -243,6 +256,13 @@ const next = computed(() => {
 const articleData = data
 
 const articleTitle = computed(() => articleData.value?.title || '')
+const notebookNo = computed(() => formatNotebookNo(articleData.value?.article_number))
+const notebookDate = computed(() => parseNotebookDate(articleData.value?.created_at))
+const hasUpdatedDate = computed(() => {
+  const updatedAt = articleData.value?.updated_at
+  const createdAt = articleData.value?.created_at
+  return Boolean(updatedAt && formatToJapaneseDate(updatedAt) !== formatToJapaneseDate(createdAt))
+})
 
 let deferredArticleWorkCleanup = null
 

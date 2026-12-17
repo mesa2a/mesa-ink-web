@@ -5,7 +5,7 @@
     "featuredDescription": "出現マップ・配置数・ドロップを調べられます。",
     "path": "/ro/tool/monster-map",
     "priority": 0.8,
-    "public": true,
+    "public": false,
     "featured": false
   },
   {
@@ -14,7 +14,7 @@
     "featuredDescription": "欲しい効果から装備を探し、組み合わせも確認できます。",
     "path": "/ro/tool/enchant",
     "priority": 0.8,
-    "public": true,
+    "public": false,
     "featured": true
   },
   {

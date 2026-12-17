@@ -40,7 +40,8 @@
 import { ArrowRight } from 'lucide-vue-next'
 import toolCatalog from '~/data/tool-catalog.json'
 
-const publicTools = toolCatalog.filter(tool => tool.public)
+const runtimeConfig = useRuntimeConfig()
+const publicTools = toolCatalog.filter(tool => tool.public || runtimeConfig.public.isDev)
 
 definePageMeta({
   layout: 'game',
